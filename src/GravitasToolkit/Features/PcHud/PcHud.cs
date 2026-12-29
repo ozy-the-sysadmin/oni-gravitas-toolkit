@@ -41,6 +41,8 @@ namespace GravitasToolkit.Features.PcHud
             Postfix(AccessTools.Method(typeof(PlanScreen), nameof(PlanScreen.GetTooltipForRequirementsState)),
                 nameof(GetTooltipForRequirementsState_Postfix), "PlanScreen.GetTooltipForRequirementsState");
             PrefabComponents.KeepOnSaveGame<CritterInventoryPins>();
+            Postfix(AccessTools.Method(typeof(PrioritizeTool), nameof(PrioritizeTool.OnActivateTool)), nameof(PrioritizeSized_Postfix), "PrioritizeTool.OnActivateTool");
+            Postfix(AccessTools.Method(typeof(PrioritizeTool), nameof(PrioritizeTool.OnDeactivateTool)), nameof(PrioritizeSized_Postfix), "PrioritizeTool.OnDeactivateTool");
             Prefix(AccessTools.Method(typeof(TableScreen), nameof(TableScreen.ScreenUpdate)), nameof(ScreenUpdate_Prefix), "TableScreen.ScreenUpdate");
             Postfix(AccessTools.Method(typeof(Immigration), nameof(Immigration.ApplyDefaultPersonalPriorities)),
                 nameof(ApplyDefaultPersonalPriorities_Postfix), "Immigration.ApplyDefaultPersonalPriorities");
@@ -130,6 +132,22 @@ namespace GravitasToolkit.Features.PcHud
             if (__runOriginal && Serves)
             {
                 PcMessages.Show(__instance.messageDialog, mn.message);
+            }
+        }
+
+        /// <summary>The Priority tool gives the game's row of priorities a size each time it is taken up or put away.</summary>
+        private static void PrioritizeSized_Postfix()
+        {
+            try
+            {
+                if (Serves)
+                {
+                    PcHudLayer.KeepHidden(ToolMenu.Instance.PriorityScreen);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.PrioritizeSized", e);
             }
         }
 

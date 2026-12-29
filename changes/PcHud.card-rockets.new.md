@@ -1,1 +1,1 @@
-Rockets: launch, destination, crew, landing and modules are one page on the card, in the new look, and it says what a launch still needs.
+Rockets: a short page on the card with what keeps the rocket from launching, then destination, crew and module. The checklist, the crew and the landing pads open beside the card.

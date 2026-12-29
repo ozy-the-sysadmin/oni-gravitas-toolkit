@@ -50,17 +50,12 @@ namespace GravitasToolkit.Features.PcHud
         public static void DrawHead(RectTransform card, PcPage head, float width, System.Action redraw)
         {
             LifeRecord record = Waiting(asked);
-            LocText title = PcKit.Label(card, "Name", string.Empty, PcPage.Side, 14f, width - 80f, 40f, 28f, T.T0, false, true);
-            PcKit.SetFitted(title, PcPicksText.ChoosePerk, width - 80f, 28f, 22f, 40f);
-            PcButton close = PcKit.Button(card, "Close", width - 46f, 14f, 32f, 32f, PcGlyphs.Cross, 17f, null, PcSelectionText.Close, () =>
+            string track = string.Format(PcPicksText.PerkFor, LifeTracks.Name(record.PendingTrack), record.PendingMilestone);
+            PcSideCard.Head(card, head, width, PcPicksText.ChoosePerk, () => track, () =>
             {
                 asked = null;
                 redraw();
             });
-            close.IconTint = T.T2;
-            close.Refresh();
-            PcKit.Label(card, "For", string.Format(PcPicksText.PerkFor, LifeTracks.Name(record.PendingTrack), record.PendingMilestone), PcPage.Side, 54f, width - 60f, 24f, 16f, T.T2, true);
-            head.Space(90f);
         }
 
         public static void Draw(PcPage page, System.Action redraw)

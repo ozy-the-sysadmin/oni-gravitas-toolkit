@@ -24,19 +24,21 @@ namespace GravitasToolkit.Features.PcHud
             public bool Pilot, Near, Member;
         }
 
-        /// <summary>Those who can be added are listed; so are those on other asteroids.</summary>
-        private static bool choosing, far;
+        /// <summary>Those on other asteroids are listed.</summary>
+        private static bool far;
 
         private static PcTheme T => PcTheme.Current;
 
-        public static void Reset() => choosing = far = false;
+        public static void Reset() => far = false;
 
         public static bool Draw(PcPage page, SideScreenContent screen, System.Action redraw)
         {
             switch (screen)
             {
                 case AssignPilotAndCrewSideScreen crew: DrawCrew(page, crew.craftModuleInterface, redraw); return true;
-                case SummonCrewSideScreen summon: DrawAccess(page, summon, redraw); return true;
+                case SummonCrewSideScreen _:
+                    // Part of the crew's list.
+                    return PcSettings.Screens().Any(one => one is AssignPilotAndCrewSideScreen);
                 case RocketRestrictionSideScreen rules: DrawRestriction(page, rules); return true;
                 default: return false;
             }
@@ -103,55 +105,49 @@ namespace GravitasToolkit.Features.PcHud
             List<Person> people = cabin != null ? People(cabin) : new List<Person>();
             List<Person> members = people.Where(one => one.Member).ToList();
             bool pilot = members.Exists(one => one.Pilot);
-            page.Section(PcStarmapText.Crew);
-            if (!robot && !pilot)
+            string warning = robot || pilot ? null : members.Count == 0 ? (string)PcRocketText.NobodyChosen : PcRocketText.NobodyPilots;
+            string names = robot && members.Count == 0 ? PcRocketText.RoboPilot : string.Join(", ", members.Select(one => one.Name));
+            string value = members.Count > 2 || names.Length > 24 ? string.Format(PcRocketText.CrewCount, members.Count) : names;
+            Func<string> state = () => warning ?? Aboard(cabin);
+            RectTransform row = PcSettingsRockets.Line(page, cabin != null ? "crew" : null, PcGlyphs.People, T.T2, PcStarmapText.Crew, state, () => value, redraw, warning != null ? T.Att : T.T2);
+            PcKit.Tip(row.gameObject, warning != null ? (string)UI.UISIDESCREENS.SUMMON_CREW_SIDESCREEN.INFO_LABEL_TOOLTIP_NO_CREW_FOUND : cabin == null ? (string)UI.UISIDESCREENS.PILOT_AND_CREW_SIDESCREEN.EDIT_CREW_BUTTON_DISABLED_TOOLTIP : null);
+            PcSideCard.Offer("crew", PcStarmapText.Crew, state, side =>
             {
-                RectTransform row = PcSettingsRockets.Attention(page, members.Count == 0 ? PcRocketText.NobodyChosen : PcRocketText.NobodyPilots, T.Att);
-                PcKit.Tip(row.gameObject, UI.UISIDESCREENS.SUMMON_CREW_SIDESCREEN.INFO_LABEL_TOOLTIP_NO_CREW_FOUND);
-            }
-            if (robot)
-            {
-                // Without a cabin nobody can be chosen, and the game says why.
-                RectTransform row = page.Thing(Assets.GetSprite(AssignPilotAndCrewSideScreen.ROBOPILOT_SPRITE_NAME), null, PcRocketText.RoboPilot, null, () => Small(pilot ? PcRocketText.CoPilot : PcRocketText.Pilot), null, () => T.T2);
-                PcKit.Tip(row.gameObject, cabin == null ? UI.UISIDESCREENS.PILOT_AND_CREW_SIDESCREEN.EDIT_CREW_BUTTON_DISABLED_TOOLTIP : UI.UISIDESCREENS.SUMMON_CREW_SIDESCREEN.INFO_LABEL_TOOLTIP_NO_CREW_NEEDED);
-            }
-            if (cabin == null)
-            {
-                return;
-            }
-            foreach (Person one in members)
-            {
-                DrawPerson(page, cabin, one, redraw);
-            }
-            PcSettingsRockets.Opener(page, PcRocketText.ChooseCrew, null, choosing, () =>
-            {
-                choosing = !choosing;
-                redraw();
+                side.Space(8f);
+                DrawSummon(side, redraw);
+                if (robot)
+                {
+                    side.Thing(Assets.GetSprite(AssignPilotAndCrewSideScreen.ROBOPILOT_SPRITE_NAME), null, PcRocketText.RoboPilot, null, () => Small(pilot ? PcRocketText.CoPilot : PcRocketText.Pilot), null, () => T.T2);
+                }
+                DrawPeople(side, cabin, people, redraw);
             });
-            if (choosing)
-            {
-                DrawOthers(page, cabin, people.Where(one => !one.Member).ToList(), redraw);
-            }
         }
 
-        private static void DrawOthers(PcPage page, PassengerRocketModule cabin, List<Person> others, System.Action redraw)
+        private static string Aboard(PassengerRocketModule cabin)
         {
-            string search = others.Count >= SearchFrom ? PcSettings.DrawSearch(page, PcSelectionText.FindDuplicant, 0f, redraw) : string.Empty;
-            List<Person> shown = search.Length > 0 ? others.Where(one => DuplicantListSearch.Matches(one.Name, search)).ToList() : others;
+            if (cabin == null || cabin.GetCrewCount() == 0)
+            {
+                return string.Empty;
+            }
+            Tuple<int, int> boarded = cabin.GetCrewBoardedFraction();
+            return string.Format(cabin.PassengersRequested == PassengerRocketModule.RequestCrewState.Request ? PcRocketText.CrewOnly : PcRocketText.CrewAboard, boarded.first, boarded.second);
+        }
+
+        /// <summary>Everyone with a tick box, the crew first, those on other asteroids folded.</summary>
+        private static void DrawPeople(PcPage page, PassengerRocketModule cabin, List<Person> people, System.Action redraw)
+        {
+            string search = people.Count >= SearchFrom ? PcSettings.DrawSearch(page, PcSelectionText.FindDuplicant, 0f, redraw) : string.Empty;
+            List<Person> shown = search.Length > 0 ? people.Where(one => DuplicantListSearch.Matches(one.Name, search)).ToList() : people;
             if (shown.Count == 0)
             {
                 page.Paragraph(PcSelectionText.NoDuplicant, T.T2);
             }
-            foreach (Person one in shown.Where(one => one.Near))
+            foreach (Person one in shown.Where(one => one.Near || one.Member).OrderByDescending(one => one.Member))
             {
                 DrawPerson(page, cabin, one, redraw);
             }
-            List<Person> away = shown.Where(one => !one.Near).ToList();
-            if (away.Count == 0)
-            {
-                return;
-            }
-            if (search.Length == 0)
+            List<Person> away = shown.Where(one => !one.Near && !one.Member).ToList();
+            if (away.Count > 0 && search.Length == 0)
             {
                 string count = away.Count.ToString(CultureInfo.CurrentCulture);
                 PcSettingsRockets.Opener(page, PcSelectionText.OtherAsteroids, () => count, far, () =>
@@ -173,7 +169,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 cabin.GetComponent<AssignmentGroupController>().SetMember(one.Who, !one.Member);
                 redraw();
-            }, choice: one.Member, several: true, dim: !one.Near, tip: one.Near ? tip : tip + "\n\n" + UI.UISIDESCREENS.ASSIGNMENTGROUPCONTROLLER.TOOLTIPS.DIFFERENT_WORLD);
+            }, choice: one.Member, dim: !one.Near, tip: one.Near ? tip : tip + "\n\n" + UI.UISIDESCREENS.ASSIGNMENTGROUPCONTROLLER.TOOLTIPS.DIFFERENT_WORLD);
         }
 
         private static string Note(PassengerRocketModule cabin, Person one)
@@ -185,10 +181,11 @@ namespace GravitasToolkit.Features.PcHud
 
         private static string Small(string text) => "<size=14.5>" + text + "</size>";
 
-        /// <summary>Nothing to set without a crew: the part above says so.</summary>
-        private static void DrawAccess(PcPage page, SummonCrewSideScreen screen, System.Action redraw)
+        /// <summary>Calls the crew aboard and keeps the others out, or lets everyone in again. Nothing without a crew.</summary>
+        private static void DrawSummon(PcPage page, System.Action redraw)
         {
-            PassengerRocketModule cabin = screen.craftModuleInterface.GetPassengerModule();
+            SummonCrewSideScreen screen = PcSettings.Screens().OfType<SummonCrewSideScreen>().FirstOrDefault();
+            PassengerRocketModule cabin = screen != null ? screen.craftModuleInterface.GetPassengerModule() : null;
             if (cabin == null || cabin.GetCrewCount() == 0)
             {
                 return;
@@ -196,23 +193,13 @@ namespace GravitasToolkit.Features.PcHud
             // Writes the game's words and tooltips for the state it is in now.
             screen.Refresh();
             bool only = cabin.PassengersRequested == PassengerRocketModule.RequestCrewState.Request;
-            RectTransform row = page.Row(PcRocketText.Access, () =>
-            {
-                if (!only || cabin == null)
-                {
-                    return PcRocketText.AccessAll;
-                }
-                Tuple<int, int> boarded = cabin.GetCrewBoardedFraction();
-                return string.Format(PcRocketText.AccessCrew, boarded.first, boarded.second);
-            });
-            PcMirror.Tip(row.gameObject, screen.infoLabelTooltip);
-            page.Space(4f);
             PcButton button = page.Button(only ? PcRocketText.LetEveryoneIn : PcRocketText.SummonCrew, null, screen.button.isInteractable, () =>
             {
                 PcSettingsRockets.Press(screen.button);
                 redraw();
             });
             PcMirror.Tip(button.gameObject, screen.buttonTooltip);
+            page.Space(4f);
         }
 
         private static void DrawRestriction(PcPage page, RocketRestrictionSideScreen screen)

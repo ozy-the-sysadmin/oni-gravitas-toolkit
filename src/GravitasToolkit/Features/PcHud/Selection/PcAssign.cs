@@ -106,7 +106,7 @@ namespace GravitasToolkit.Features.PcHud
                 // As in the game, a click on the one who has it takes it back.
                 Assignable theirs = one.Owner ? pile.Find(thing => ReferenceEquals(thing.assignee, one.Who)) : free ?? (several ? null : item);
                 Row(page, one, one.Name, one.Has, one.Owner, theirs != null, Tip(item, one),
-                    theirs != null ? () => Give(theirs, one.Owner ? null : one.Who, redraw) : (System.Action)null, several);
+                    theirs != null ? () => Give(theirs, one.Owner ? null : one.Who, redraw) : (System.Action)null);
             }
             List<Person> away = people.Where(one => !one.Near).ToList();
             bool open = far || search.Length > 0;
@@ -123,19 +123,19 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 foreach (Person one in away.Where(one => open))
                 {
-                    Row(page, one, one.Name, search.Length > 0 ? (string)PcSelectionText.OtherAsteroid : one.Has, false, false, null, null, several);
+                    Row(page, one, one.Name, search.Length > 0 ? (string)PcSelectionText.OtherAsteroid : one.Has, false, false, null, null);
                 }
             }
             foreach (Person one in people.Where(one => one.Near && !one.Can))
             {
-                Row(page, one, one.Name, worn ? PcSelectionText.CannotWear : PcSelectionText.CannotUse, false, false, Tip(item, one), null, several);
+                Row(page, one, one.Name, worn ? PcSelectionText.CannotWear : PcSelectionText.CannotUse, false, false, Tip(item, one), null);
             }
         }
 
-        private static void Row(PcPage page, Person one, string name, string has, bool on, bool can, string tip, System.Action click, bool several = false)
+        private static void Row(PcPage page, Person one, string name, string has, bool on, bool can, string tip, System.Action click)
         {
             page.Thing(one != null ? Face(one.Who) : null, null, name, null, has == null ? (Func<string>)null : () => "<size=14.5>" + has + "</size>", null, () => T.T2, click,
-                choice: on, dim: !can, tip: tip, bare: one == null, several: several);
+                choice: on, dim: !can, tip: tip, bare: one == null);
         }
 
         private static string Tip(Assignable item, Person one)

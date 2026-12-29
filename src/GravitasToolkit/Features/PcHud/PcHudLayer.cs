@@ -291,6 +291,15 @@ namespace GravitasToolkit.Features.PcHud
             t.localScale = Vector3.zero;
         }
 
+        /// <summary>The game has just sized one of its pieces: if ours replaces it, it is not drawn even for a moment.</summary>
+        internal static void KeepHidden(Component piece)
+        {
+            if (piece != null && hidden.ContainsKey(piece.transform))
+            {
+                piece.transform.localScale = Vector3.zero;
+            }
+        }
+
         /// <summary>Shows again what a part (null: every part) kept from drawing.</summary>
         internal static void GiveBack(PcPart owner)
         {

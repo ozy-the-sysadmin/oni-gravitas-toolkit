@@ -12,20 +12,22 @@ namespace GravitasToolkit.Features.PcHud
     /// variant A): "PRIORITY", then 1-9 and the top-priority "!!" in one row, the chosen one lit. Shown while the game
     /// shows its own priority screen for a tool (the tools that make prioritised errands open it; Cancel, Disinfect and
     /// Disconnect do not) and no building is in hand. A click sets the game's priority screen as its own buttons do, so
-    /// the tool reads the same value. Publishes <see cref="PcLayout.RightStackTop"/>.
-    /// Replaces: the tool menu's priority screen (shrunk; it keeps working).
+    /// the tool reads the same value. Over it, what the tool works on (<see cref="PcToolFilter"/>). Publishes
+    /// <see cref="PcLayout.RightStackTop"/>.
+    /// Replaces: the tool menu's priority screen and tool filter (shrunk; they keep working).
     /// </summary>
     internal sealed class PcPriorityRow : PcPart
     {
         private const float RefreshSeconds = 0.1f;
         private const float Height = 64f;
-        private const float NumbersLeft = 96f;
+        public const float NumbersLeft = 96f;
         private const float CellPitch = 40f;
         private const float CellSize = 36f;
         private const float TopWidth = 42f;
-        private const float PanelWidth = 10f + 9f * CellPitch + 46f + 12f + NumbersLeft;
+        public const float PanelWidth = 10f + 9f * CellPitch + 46f + 12f + NumbersLeft;
 
         private RectTransform panel;
+        private PcToolFilter filter;
         private readonly PcPriorityCell[] cells = new PcPriorityCell[10];
         private float nextRefresh;
         private bool shown;
@@ -44,6 +46,7 @@ namespace GravitasToolkit.Features.PcHud
             if (ToolMenu.Instance != null && ToolMenu.Instance.PriorityScreen != null)
             {
                 hide(ToolMenu.Instance.PriorityScreen);
+                hide(ToolMenu.Instance.toolParameterMenu);
             }
         }
 
@@ -60,7 +63,7 @@ namespace GravitasToolkit.Features.PcHud
             cells[9] = Cell(new PrioritySetting(PriorityScreen.PriorityClass.topPriority, 1), PcToolsText.TopPriorityMark,
                 NumbersLeft + 9 * CellPitch, TopWidth, STRINGS.UI.PRIORITYSCREEN.TOP_PRIORITY, true);
             shown = true;
-            PcLayout.RightStackTop = y;
+            filter = new PcToolFilter(root);
             shownPriority = new PrioritySetting(PriorityScreen.PriorityClass.idle, -1);
             nextRefresh = 0f;
             Refresh();
@@ -113,8 +116,8 @@ namespace GravitasToolkit.Features.PcHud
             {
                 shown = want;
                 panel.gameObject.SetActive(want);
-                PcLayout.RightStackTop = want ? Top : PcLayout.SandboxTop;
             }
+            PcLayout.RightStackTop = filter.Refresh(want ? Top : PcLayout.SandboxTop);
             if (!want)
             {
                 return;
@@ -135,6 +138,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             PcLayout.RightStackTop = PcLayout.SandboxTop;
             panel = null;
+            filter = null;
             Array.Clear(cells, 0, cells.Length);
         }
     }
@@ -206,6 +210,7 @@ namespace GravitasToolkit.Features.PcHud
                 if (menu != null && menu.PriorityScreen != null)
                 {
                     menu.PriorityScreen.SetScreenPriority(Priority);
+                    PriorityScreen.PlayPriorityConfirmSound(Priority);
                 }
             }
             catch (Exception e)

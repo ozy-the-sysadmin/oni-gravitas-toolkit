@@ -9,8 +9,7 @@ namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
     /// What goes into an incubator, onto a pedestal or a shelf, into a critter cargo bay (ReceptacleSideScreen and all of its kind
-    /// but the farms, which <see cref="PcPlanter"/> has): the list of what fits, one click orders it; then what is awaited
-    /// or inside. The game's own panel stays the one that decides and orders.
+    /// but the farms, which <see cref="PcPlanter"/> has): the list of what fits, a tick orders it; then what is inside. The game's own panel stays the one that decides and orders.
     /// </summary>
     internal static class PcReceptacle
     {
@@ -27,11 +26,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return place.Occupant.GetInstanceID();
             }
-            int n = 1;
-            if (place.GetActiveRequest != null)
-            {
-                return n + place.requestedEntityTag.GetHash() * 2 + (screen.GetAvailableAmount(place.requestedEntityTag) > 0f ? 1 : 0);
-            }
+            int n = place.GetActiveRequest != null ? place.requestedEntityTag.GetHash() : 1;
             foreach (ReceptacleToggle toggle in screen.entityToggles)
             {
                 n = n * 31 + (!toggle.gameObject.activeSelf ? 0 : screen.depositObjectMap[toggle].lastAmount > 0f ? 2 : 1);
@@ -51,12 +46,7 @@ namespace GravitasToolkit.Features.PcHud
             page.Section(screen.GetTitle());
             if (place.Occupant != null)
             {
-                DrawOne(page, screen, place.Occupant.PrefabID(), place.Occupant, State(screen, place), redraw);
-            }
-            else if (place.GetActiveRequest != null)
-            {
-                bool any = screen.GetAvailableAmount(place.requestedEntityTag) > 0f;
-                DrawOne(page, screen, place.requestedEntityTag, null, any ? PcSelectionText.WaitingDelivery : PcPicksText.WaitingNone, redraw);
+                DrawInside(page, screen, place.Occupant, State(screen, place), redraw);
             }
             else
             {
@@ -78,18 +68,18 @@ namespace GravitasToolkit.Features.PcHud
                 : screen is SpecialCargoBayClusterSideScreen || place is ArtifactModule ? PcPicksText.Inside : PcPicksText.OnDisplay;
         }
 
-        /// <summary>What is inside, or waited for, with the game's words on it and its button (remove, cancel).</summary>
-        private static void DrawOne(PcPage page, ReceptacleSideScreen screen, Tag kind, GameObject inside, string state, System.Action redraw)
+        /// <summary>What is inside, with the game's words on it and its button.</summary>
+        private static void DrawInside(PcPage page, ReceptacleSideScreen screen, GameObject inside, string state, System.Action redraw)
         {
-            string name = UiText.Plain(inside != null ? inside.GetProperName() : screen.GetEntityName(kind));
-            AmountInstance hatching = inside != null && screen is IncubatorSideScreen && inside.HasTag(GameTags.Egg) ? Db.Get().Amounts.Incubation.Lookup(inside) : null;
+            string name = UiText.Plain(inside.GetProperName());
+            AmountInstance hatching = screen is IncubatorSideScreen && inside.HasTag(GameTags.Egg) ? Db.Get().Amounts.Incubation.Lookup(inside) : null;
             Func<string> value = hatching == null ? (Func<string>)null : () => inside != null ? GameUtil.GetFormattedPercent(hatching.value / hatching.GetMax() * 100f) : string.Empty;
-            RectTransform row = page.Thing(screen.GetEntityIcon(kind), null, name, () => state, value, picture: 40f);
+            RectTransform row = page.Thing(screen.GetEntityIcon(inside.PrefabID()), null, name, () => state, value, picture: 40f);
             if (hatching != null)
             {
                 row.gameObject.AddOrGet<ToolTip>().OnToolTip = () => inside != null ? hatching.GetTooltip() : string.Empty;
             }
-            screen.SetResultDescriptions(inside != null ? inside : Assets.GetPrefab(kind));
+            screen.SetResultDescriptions(inside);
             string words = screen.descriptionLabel.text;
             if (!string.IsNullOrEmpty(words))
             {
@@ -110,7 +100,7 @@ namespace GravitasToolkit.Features.PcHud
             foreach (Tag tag in place.possibleDepositObjectTags)
             {
                 Transform holder = screen.contentContainers[tag].transform;
-                List<PcPickList.Item> items = screen.entityToggles.Where(toggle => toggle.gameObject.activeSelf && toggle.transform.IsChildOf(holder)).Select(toggle => Entry(screen, toggle, redraw)).ToList();
+                List<PcPickList.Item> items = screen.entityToggles.Where(toggle => toggle.gameObject.activeSelf && toggle.transform.IsChildOf(holder)).Select(toggle => Entry(screen, place, toggle, redraw)).ToList();
                 if (items.Count > 0)
                 {
                     groups.Add(new PcPickList.Group { Name = UiText.Plain(tag.ProperName()), Items = items });
@@ -121,24 +111,35 @@ namespace GravitasToolkit.Features.PcHud
                 page.Paragraph(PcPicksText.NothingFits, T.T2);
                 return;
             }
-            PcPickList.Draw(page, null, groups, screen is IncubatorSideScreen ? PcPicksText.FindEgg : screen is SpecialCargoBayClusterSideScreen ? PcPicksText.FindCritter : PcPicksText.FindItem, redraw, false);
+            PcPickList.Draw(page, groups, screen is IncubatorSideScreen ? PcPicksText.FindEgg : screen is SpecialCargoBayClusterSideScreen ? PcPicksText.FindCritter : PcPicksText.FindItem, redraw);
         }
 
-        private static PcPickList.Item Entry(ReceptacleSideScreen screen, ReceptacleToggle toggle, System.Action redraw)
+        private static PcPickList.Item Entry(ReceptacleSideScreen screen, SingleEntityReceptacle place, ReceptacleToggle toggle, System.Action redraw)
         {
             ReceptacleSideScreen.SelectableEntity entity = screen.depositObjectMap[toggle];
+            bool on = place.GetActiveRequest != null && place.requestedEntityTag == entity.tag;
             return new PcPickList.Item
             {
                 Picture = new Tuple<Sprite, Color>(toggle.image.sprite, Color.white),
                 Name = UiText.Plain(screen.GetEntityName(entity.tag)),
                 Value = () => Mathf.Max(0f, entity.lastAmount).ToString("0"),
+                On = on,
+                Small = !on ? null : entity.lastAmount > 0f ? (string)PcSelectionText.WaitingDelivery : (string)PcPicksText.WaitingNone,
                 Missing = entity.lastAmount <= 0f,
                 Tip = screen.GetEntityTooltip(entity.tag),
                 // An egg or a critter can be ordered before there is one.
-                Click = !screen.CanDepositEntity(entity, true) ? (System.Action)null : () =>
+                Click = !on && !screen.CanDepositEntity(entity, true) ? (System.Action)null : () =>
                 {
-                    screen.ToggleClicked(toggle);
-                    screen.requestSelectedEntityBtn.SignalClick(KKeyCode.Mouse0);
+                    // While something is awaited the game's button cancels that.
+                    if (place.GetActiveRequest != null)
+                    {
+                        screen.requestSelectedEntityBtn.SignalClick(KKeyCode.Mouse0);
+                    }
+                    if (!on)
+                    {
+                        screen.ToggleClicked(toggle);
+                        screen.requestSelectedEntityBtn.SignalClick(KKeyCode.Mouse0);
+                    }
                     redraw();
                 },
             };

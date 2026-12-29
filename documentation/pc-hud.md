@@ -31,7 +31,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `PcScreensBar.cs` | Top-right: the management screens |
 | `PcBuild*.cs` | Bottom-left: search (recent buildings inside it), categories, Copy; the category drawer |
 | `PcOverlays.cs` | Bottom, beside the build block: the overlays |
-| `PcTools.cs`, `PcPriorityRow.cs` | Bottom-right: the tools in sections, Blueprints, the priority row while a tool is active |
+| `PcTools.cs`, `PcPriorityRow.cs`, `PcToolFilter.cs` | Bottom-right: the tools in sections, Blueprints; while a tool is active its priority row and, over it, its filter |
 | `PcCard*.cs` | The card of the building in hand |
 | `PcColumn*.cs` | Right: asteroids, rockets, Resources / Critters / Plants (`PcColumnList` is the three pinnable lists, `PcColumnSources` what each lists, `PcPlantPins` the saved plant pins) |
 | `Screens/PcWindow.cs` | The window that hangs from the screens bar in place of a management screen: title bar, pop-ups, Esc one step at a time, Ctrl+Z; `PcWindows` opens it with the game's screen |
@@ -50,6 +50,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Selection/PcPod.cs` | The Printing Pod: the printables under the header, the ways to Skills, Research and the summary, the colony goals |
 | `Selection/PcSettingsDials.cs`, `PcAccess.cs` | Settings drawn in place of the game's side screens: doors, valves, timers, switches, sensors, stations; who may pass a door or a rocket's hatch |
 | `Selection/PcSettingsPicks.cs`, `PcReceptacle.cs`, `PcFilterLists.cs`, `PcOwnables.cs`, `PcPerks.cs`, `PcPickList.cs` | Settings that choose from a list: eggs, displayed objects, filters, storage tiles, a Duplicant's suits, beds and boosters, perks; the list they share |
+| `Selection/PcTree.cs`, `PcSideCard.cs` | The tree with tick boxes every storage and picker is drawn with; the list a line of the card opens beside it (crew, checklist, clothes, boosters) |
 | `Selection/PcSettingsRockets.cs`, `PcRocketLaunch.cs`, `PcRocketCrew.cs`, `PcRocketCargo.cs` | A rocket's page: launch, platform, destination, crew, modules, cargo |
 | `Selection/PcProduction.cs` | A production building's settings: orders, recipes, the open recipe, the counts |
 | `Starmap/PcStarmap*.cs` | The starmap's panel (Spaced Out): list, search, what is selected, choosing a destination, Discoveries; its data and the tip under the mouse |
@@ -166,6 +167,11 @@ into the new card when the card is drawn again.
 - **No blur, so more opacity**: the glass theme's panels are near-opaque (card 0.96, alerts 0.90, glass 0.90) and
   the column's resting backing is 0.88, enough to read over magma, bright tiles and the bright overlays; it turns
   into the full panel on hover.
+- **Straight to the point**: a card says what is chosen and what is wrong, in one line each. What to choose from opens
+  beside the card (`PcSideCard`) when it is long or about something else than the building (crew, clothes, boosters,
+  landing pads, the full launch checklist). Nothing of the base game is left out, only one click further.
+- **Choosing is ticking**: every choice from a list has a tick box, unticking takes it back, and equal things are one
+  line with their number.
 - **No cut texts**: names (pinned resources, rockets, the copy slot, drawer tiles, search rows) never end in "…".
   A name too long for its line shrinks a step, then wraps at word boundaries; a single word too wide shrinks until
   it fits (`PcKit.SetFitted`) The card's description is the game text's first sentence, on one line or two; its

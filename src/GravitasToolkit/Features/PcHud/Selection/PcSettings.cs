@@ -46,6 +46,7 @@ namespace GravitasToolkit.Features.PcHud
             PcSettingsDials.Reset();
             PcSettingsPicks.Reset();
             PcSettingsRockets.Reset();
+            PcSideCard.Close();
             search = string.Empty;
             searchBox = null;
         }
@@ -526,7 +527,7 @@ namespace GravitasToolkit.Features.PcHud
                 page.Paragraph(filter.noDiscoveredTagsString, PcTheme.Current.T2);
                 return;
             }
-            DrawSearch(page, PcSelectionText.FindMaterial, 0f, redraw);
+            DrawSearch(page, all.TrueForAll(tag => Assets.TryGetPrefab(tag)?.HasTag(GameTags.Creature) == true) ? PcSelectionText.FindCritter : PcSelectionText.FindMaterial, 0f, redraw);
             Action<IEnumerable<Tag>, bool> set = (tags, on) =>
             {
                 HashSet<Tag> accepted = new HashSet<Tag>(filter.AcceptedTags);
@@ -542,11 +543,12 @@ namespace GravitasToolkit.Features.PcHud
                 page.Refresh();
             };
             bool searching = search.Length > 0;
+            PcTree tree = new PcTree(page);
             if (!searching)
             {
                 // As in the game, "everything" leaves the special categories (suits, medicine...) alone.
                 List<Tag> common = categories.Where(tag => !TUNING.STORAGEFILTERS.SPECIAL_STORAGE.Contains(tag)).SelectMany(tag => Members(filter, tag)).Distinct().ToList();
-                Check(page, PcSelectionText.Everything, null, 0f, () => StateOf(filter, common), () => set(common, StateOf(filter, common) != 1), null, null);
+                tree.Leaf(PcSelectionText.Everything, null, () => StateOf(filter, common), () => set(common, StateOf(filter, common) != 1), null, false);
             }
             foreach (Tag category in categories)
             {
@@ -557,15 +559,15 @@ namespace GravitasToolkit.Features.PcHud
                     continue;
                 }
                 bool open = searching || opened.Contains(category);
-                Check(page, TagManager.GetProperName(category, true), null, 0f, () => StateOf(filter, members), () => set(members, StateOf(filter, members) != 1),
-                    () => string.Format(PcSelectionText.OfTotal, members.Count(tag => filter.AcceptedTags.Contains(tag)), members.Count), () =>
+                tree.Branch(TagManager.GetProperName(category, true), () => StateOf(filter, members), () => set(members, StateOf(filter, members) != 1),
+                    () => string.Format(PcSelectionText.OfTotal, members.Count(tag => filter.AcceptedTags.Contains(tag)), members.Count), open, () =>
                     {
                         if (!opened.Remove(category))
                         {
                             opened.Add(category);
                         }
                         redraw();
-                    }, open);
+                    });
                 if (!open)
                 {
                     continue;
@@ -573,8 +575,8 @@ namespace GravitasToolkit.Features.PcHud
                 foreach (Tag tag in shown)
                 {
                     Tag item = tag;
-                    Check(page, TagManager.GetProperName(item, true), Def.GetUISprite(item), 30f, () => filter.AcceptedTags.Contains(item) ? 1 : 0,
-                        () => set(new[] { item }, !filter.AcceptedTags.Contains(item)), () => Amount(item), null);
+                    tree.Leaf(TagManager.GetProperName(item, true), Def.GetUISprite(item), () => filter.AcceptedTags.Contains(item) ? 1 : 0,
+                        () => set(new[] { item }, !filter.AcceptedTags.Contains(item)), () => Amount(item), true);
                 }
             }
             page.Space(6f);
@@ -673,38 +675,6 @@ namespace GravitasToolkit.Features.PcHud
             PcKit.Clear(field);
             page.Space(42f);
             return search;
-        }
-
-        /// <summary>A line with a tick box; <paramref name="open"/> set, the rest of the line opens and closes it.</summary>
-        private static void Check(PcPage page, string name, Tuple<Sprite, Color> icon, float indent, Func<int> state, System.Action toggle, Func<string> value, System.Action open,
-            bool isOpen = false)
-        {
-            PcTheme t = PcTheme.Current;
-            float y = page.Y;
-            RectTransform row = page.Row(name, value, t.T2, icon?.first, icon?.second, open ?? toggle, indent + 30f, open != null ? 20f : 0f);
-            if (open != null)
-            {
-                UnityEngine.UI.Image chevron = PcKit.Icon(page.Content, "Chevron", PcGlyphs.Chevron, PcPage.Side + page.Inner - 13f, y + 10f, 13f, 13f, t.T3);
-                chevron.rectTransform.localEulerAngles = new Vector3(0f, 0f, isOpen ? 0f : 90f);
-            }
-            RectTransform box = PcKit.Rect(page.Content, "Box", PcPage.Side + indent - 4f, y + 2f, 30f, 29f);
-            PcButton button = box.gameObject.AddComponent<PcButton>();
-            button.Back = UiKit.Image(box, Color.clear, null, true);
-            button.Plain = true;
-            button.HoverColour = Color.clear;
-            button.Clicked = toggle;
-            RectTransform tile = PcKit.Rect(box, "Tile", 4f, 4f, 21f, 21f);
-            UnityEngine.UI.Image back = UiKit.Image(tile, Color.clear, PcShapes.Fill(5f, 0f));
-            UnityEngine.UI.Image edge = UiKit.Image(UiKit.Fill(tile, "Edge"), t.Line2, PcShapes.Outline(5f, 0f, 1.5f));
-            UnityEngine.UI.Image mark = PcKit.Icon(tile, "Mark", UiGlyphs.Check, 3f, 3f, 15f, 15f, Color.white);
-            page.Every(() =>
-            {
-                int now = state();
-                back.color = now == 1 ? t.Acc : now == 2 ? PcTheme.A(t.Acc, 0.45f) : Color.clear;
-                edge.enabled = now == 0;
-                mark.enabled = now != 0;
-                mark.sprite = now == 2 ? PcGlyphs.Level(PcPriorityLevels.Standard) : UiGlyphs.Check;
-            });
         }
     }
 }

@@ -414,7 +414,7 @@ namespace GravitasToolkit.Features.PcHud
                 bool top = i == 9;
                 PcButton button = Clickable(row, "Priority", x + i * pitch, y, size, size, false, () => SetPriority(value),
                     top ? PcCardText.TopPriority.ToString() : null);
-                button.Plain = true;
+                button.Plain = button.Silent = true;
                 Image plate = PcKit.Plate(button.transform, "Plate", 0f, 0f, size, size, Color.clear);
                 plate.transform.SetAsFirstSibling();
                 priorityPlates[i] = plate;
@@ -440,8 +440,10 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            screen.SetScreenPriority(value == 10 ? new PrioritySetting(PriorityScreen.PriorityClass.topPriority, 1)
-                : new PrioritySetting(PriorityScreen.PriorityClass.basic, value), true);
+            PrioritySetting picked = value == 10 ? new PrioritySetting(PriorityScreen.PriorityClass.topPriority, 1)
+                : new PrioritySetting(PriorityScreen.PriorityClass.basic, value);
+            screen.SetScreenPriority(picked);
+            PriorityScreen.PlayPriorityConfirmSound(picked);
         }
 
         private void PollPriority(bool force = false)

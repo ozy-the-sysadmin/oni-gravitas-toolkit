@@ -305,7 +305,7 @@ namespace GravitasToolkit.Features.PcHud
             switch (of)
             {
                 case Tab.Overview: return PcSelectionText.Overview;
-                case Tab.Settings: return PcSelectionText.Settings;
+                case Tab.Settings: return IsPerson ? PcSelectionText.Equipment : PcSelectionText.Settings;
                 case Tab.Errands: return PcSelectionText.Errands;
                 case Tab.Skills: return PcSelectionText.Skills;
                 case Tab.About: return PcSelectionText.About;
@@ -417,8 +417,8 @@ namespace GravitasToolkit.Features.PcHud
             using PcTheme.Scope onPage = PcTheme.On(PcSurface.Page);
             float offset = scroll != null ? scroll.Offset : 0f;
             body.GiveBack();
-            second.Drop();
             PcSettings.HoldSearch(root);
+            second.Drop();
             UiKit.Destroy(card);
             embedHolder = null;
             ListTabs();
@@ -476,8 +476,9 @@ namespace GravitasToolkit.Features.PcHud
             PcKit.ThemeScrollbar(scroll);
             content = scroll.Content;
             page = new PcPage(content, CardWidth - UiScroll.BarWidth);
+            PcSideCard.Begin();
             DrawBody();
-            PcSettings.DropHeldSearch(root);
+            bool side = PcSideCard.End();
             page.Space(12f);
             ownHeight = page.Y;
             FitEmbedded();
@@ -485,6 +486,16 @@ namespace GravitasToolkit.Features.PcHud
             PcProduction.Reveal(scroll);
             PcPlanter.Reveal(scroll);
             second.Draw(root, card, page.Width - 20f, PcLayout.BarTop - 14f);
+            if (second.Card != null)
+            {
+                // The game's own list took the place.
+                PcSideCard.Close();
+            }
+            else if (side)
+            {
+                second.DrawOwn(root, card, CardWidth, PcLayout.BarTop - 14f, (own, top2) => PcSideCard.DrawHead(own, top2, CardWidth, Redraw), PcSideCard.Draw);
+            }
+            PcSettings.DropHeldSearch(root);
             if (second.Card == null && tab >= Tab.Added && PcPerks.OpenOn(target))
             {
                 second.DrawOwn(root, card, CardWidth, PcLayout.BarTop - 14f, (own, top2) => PcPerks.DrawHead(own, top2, CardWidth, Redraw), own => PcPerks.Draw(own, Redraw));

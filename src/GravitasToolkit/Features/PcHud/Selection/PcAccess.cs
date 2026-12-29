@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>
     /// Who may pass a door (the game's AccessControlSideScreen): a row per kind with its two directions, the Duplicants with a
     /// rule of their own under it, and the others when the row is opened or searched. An arrow pressed on a Duplicant gives
-    /// them their own rule. A rocket's hatch has its rules in <see cref="RocketHatchAccess"/>.
+    /// them their own rule. A rocket's hatch has its rules in <see cref="RocketHatchAccess"/>, in a list beside the card.
     /// </summary>
     internal static class PcAccess
     {
@@ -92,9 +92,25 @@ namespace GravitasToolkit.Features.PcHud
         {
             AccessControl door = target.GetComponent<AccessControl>();
             bool hatch = RocketHatchAccess.IsHatch(door);
-            bool ignored = !hatch && door.overrideAccess != Door.ControlState.Auto;
-            page.Section(hatch ? RocketHatchAccess.Title : PcDialsText.WhoMayPass,
+            bool ignored = door.overrideAccess != Door.ControlState.Auto;
+            if (hatch)
+            {
+                int own = Kinds(door).Sum(kind => kind.Value.Count(one => one.Own(door)));
+                PcSettingsRockets.Line(page, "hatch", PcGlyphs.To, T.T2, RocketHatchAccess.Title, own > 0 ? () => string.Format(PcDialsText.OwnRules, own) : (Func<string>)null, null, redraw);
+                PcSideCard.Offer("hatch", RocketHatchAccess.Title, null, side =>
+                {
+                    side.Space(8f);
+                    DrawKinds(side, door, true, redraw);
+                });
+                return;
+            }
+            page.Section(PcDialsText.WhoMayPass,
                 ignored ? () => door.overrideAccess == Door.ControlState.Locked ? PcDialsText.LockedForAll : PcDialsText.OpenForAll : (Func<string>)null);
+            DrawKinds(page, door, false, redraw);
+        }
+
+        private static void DrawKinds(PcPage page, AccessControl door, bool hatch, System.Action redraw)
+        {
             List<KeyValuePair<Tag, List<One>>> kinds = Kinds(door);
             string search = string.Empty;
             if (kinds.Sum(kind => kind.Value.Count) > ManyPeople)

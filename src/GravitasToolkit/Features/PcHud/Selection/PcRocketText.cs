@@ -12,7 +12,13 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString WaitingPilot = "Waiting for the pilot";
         public static LocString CountingDown = "Counting down";
         public static LocString TakingOff = "Taking off";
-        public static LocString Checked = "Done";
+        public static LocString Checklist = "Checklist";
+        public static LocString CrewCount = "{0} Duplicants";
+        public static LocString CrewAboard = "{0} of {1} aboard";
+        public static LocString CrewOnly = "{0} of {1} aboard, crew only";
+        public static LocString ChooseOnMap = "Choose on the map";
+        public static LocString Add = "Add";
+        public static LocString Change = "Change";
         public static LocString DestinationNotSet = "Destination not set";
         public static LocString DestinationTooFar = "Destination out of reach";
         public static LocString PilotNotAboard = "Pilot not aboard";
@@ -47,12 +53,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString RoboPilot = "Robo-Pilot";
         public static LocString Aboard = "aboard";
         public static LocString PilotAboard = "Pilot, aboard";
-        public static LocString ChooseCrew = "Choose crew";
-        public static LocString Access = "Access";
-        public static LocString AccessAll = "Everyone";
         public static LocString SummonCrew = "Summon crew";
         public static LocString LetEveryoneIn = "Let everyone in";
-        public static LocString AccessCrew = "Crew only, {0} of {1} aboard";
 
         public static LocString ViewOutside = "View outside";
         public static LocString BuildingsInside = "Buildings inside";
@@ -60,9 +62,6 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString WorkInFlight = "Only in flight";
 
         public static LocString Module = "Module";
-        public static LocString AddModule = "Add a module";
-        public static LocString ChangeModule = "Change this module";
-        public static LocString MoveModule = "Move";
 
         public static LocString Orbiting = "Rockets in orbit";
         public static LocString NoneInOrbit = "None";
@@ -82,12 +81,6 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Duplicant = "Duplicant";
         public static LocString InOtherModule = "in another module";
 
-        public static LocString Critter = "Critter";
-        public static LocString WaitingDelivery = "Waiting for delivery";
-        public static LocString Inside = "Inside";
-        public static LocString FindCritter = "Find a critter";
-        public static LocString CrittersNotHere = "Not here";
-        public static LocString NoCritterFound = "No critter found.";
 
         public static LocString GreenSignalAt = "Green signal at";
         public static LocString FindPlace = "Find a place";

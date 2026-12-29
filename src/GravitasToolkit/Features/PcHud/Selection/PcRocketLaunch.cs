@@ -27,12 +27,7 @@ namespace GravitasToolkit.Features.PcHud
             ProcessCondition.ProcessConditionType.RocketStorage, ProcessCondition.ProcessConditionType.RocketBoard,
         };
 
-        /// <summary>The conditions that are met are listed.</summary>
-        private static bool metOpen;
-
         private static PcTheme T => PcTheme.Current;
-
-        public static void Reset() => metOpen = false;
 
         public static bool Draw(PcPage page, SideScreenContent screen, System.Action redraw)
         {
@@ -156,25 +151,39 @@ namespace GravitasToolkit.Features.PcHud
             return n;
         }
 
+        /// <summary>
+        /// What keeps the rocket on the ground, but for what another line of the card already says; without that, what else
+        /// is to be seen to. The whole list opens beside the card.
+        /// </summary>
         private static void DrawChecks(PcPage page, List<Check> checks, System.Action redraw)
         {
-            // Two of the base game's conditions both say that no destination is selected.
-            foreach (Check one in checks.Where(one => one.Status != ProcessCondition.Status.Ready).GroupBy(Unmet).Select(same => same.First()))
+            bool place = DlcManager.FeatureClusterSpaceEnabled() && PcSettings.Screens().Any(screen => screen is ClusterDestinationSideScreen);
+            List<Check> unmet = Unmet(checks).ToList(), blocks = unmet.Where(one => one.Blocks && one.Status == ProcessCondition.Status.Failure).ToList();
+            foreach (Check one in blocks.Count > 0 ? blocks.Where(one => !(place && one.Condition is ConditionDestinationReachable)) : unmet.Where(one => one.Blocks))
             {
-                ConditionTip(PcSettingsRockets.Attention(page, Unmet(one), one.Blocks && one.Status == ProcessCondition.Status.Failure ? T.Bad : T.Att), one);
+                DrawUnmet(page, one);
             }
-            List<Check> met = checks.Where(one => one.Status == ProcessCondition.Status.Ready).ToList();
-            if (met.Count == 0)
+            string count = string.Format(PcSelectionText.OfTotal, checks.Count(one => one.Status == ProcessCondition.Status.Ready), checks.Count);
+            PcSettingsRockets.Line(page, "checklist", UiGlyphs.Check, T.T2, PcRocketText.Checklist, null, () => count, redraw);
+            PcSideCard.Offer("checklist", PcRocketText.Checklist, () => count, side => DrawAll(side, checks));
+        }
+
+        /// <summary>Two of the base game's conditions both say that no destination is selected.</summary>
+        private static IEnumerable<Check> Unmet(List<Check> checks) => checks.Where(one => one.Status != ProcessCondition.Status.Ready).GroupBy(Unmet).Select(same => same.First());
+
+        private static void DrawUnmet(PcPage page, Check one)
+        {
+            ConditionTip(PcSettingsRockets.Attention(page, Unmet(one), one.Blocks && one.Status == ProcessCondition.Status.Failure ? T.Bad : T.Att), one);
+        }
+
+        private static void DrawAll(PcPage page, List<Check> checks)
+        {
+            page.Space(8f);
+            foreach (Check one in Unmet(checks))
             {
-                return;
+                DrawUnmet(page, one);
             }
-            string count = met.Count.ToString(CultureInfo.CurrentCulture);
-            PcSettingsRockets.Opener(page, PcRocketText.Checked, () => count, metOpen, () =>
-            {
-                metOpen = !metOpen;
-                redraw();
-            });
-            foreach (Check one in met.Where(one => metOpen))
+            foreach (Check one in checks.Where(one => one.Status == ProcessCondition.Status.Ready))
             {
                 RectTransform row = page.Row(UiText.Plain(one.Condition.GetStatusMessage(one.Status)), null, null, null, null, null, 22f, 0f, T.T2);
                 PcKit.Icon(row, "Met", UiGlyphs.Check, -18f, (row.sizeDelta.y - 16f) / 2f, 16f, 16f, T.Good);

@@ -183,7 +183,7 @@ namespace GravitasToolkit.Features.PcHud
         /// right. <paramref name="choice"/>: one of a list, lit when picked. <paramref name="bare"/>: no room kept for a picture.
         /// </summary>
         public RectTransform Thing(Sprite icon, Color? tint, string name, Func<string> small, Func<string> value, Func<Color> smallColour = null, Func<Color> valueColour = null, System.Action click = null,
-            bool opens = false, bool line = false, bool? choice = null, bool dim = false, string tip = null, bool bare = false, bool several = false, float picture = 30f)
+            bool opens = false, bool line = false, bool? choice = null, bool dim = false, string tip = null, bool bare = false, float picture = 30f)
         {
             const float pad = 8f;
             float h = line || small == null ? ThingLine : ThingHeight, w = Inner + 2f * pad;
@@ -191,7 +191,7 @@ namespace GravitasToolkit.Features.PcHud
             bool on = choice == true;
             Image back = UiKit.Image(row, on ? PcTheme.A(T.Ink, 0.09f) : Color.clear, PcShapes.Fill(T.RadiusS, 0f), true);
             float x = pad;
-            if (choice != null && several)
+            if (choice != null)
             {
                 RectTransform box = PcKit.Rect(row, "Box", x, (h - 18f) / 2f, 18f, 18f);
                 UiKit.Image(box, on ? T.Acc : Color.clear, PcShapes.Fill(5f, 0f));
@@ -202,15 +202,6 @@ namespace GravitasToolkit.Features.PcHud
                 else
                 {
                     UiKit.Image(UiKit.Fill(box, "Edge"), PcTheme.A(T.T2, dim ? 0.45f : 1f), PcShapes.Outline(5f, 0f, 1.5f));
-                }
-                x += 28f;
-            }
-            else if (choice != null)
-            {
-                PcKit.Icon(row, "Ring", PcGlyphs.Ring, x, (h - 18f) / 2f, 18f, 18f, on ? T.Acc : T.T2);
-                if (on)
-                {
-                    PcKit.Icon(row, "Dot", PcGlyphs.Dot, x + 4f, (h - 10f) / 2f, 10f, 10f, T.Acc);
                 }
                 x += 28f;
             }

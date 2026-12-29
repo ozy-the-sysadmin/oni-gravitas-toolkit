@@ -8,17 +8,12 @@ using UnityEngine;
 namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
-    /// What a Duplicant wears and uses (OwnablesSidescreen) and a bionic's boosters (BionicSideScreen): one row a place
-    /// with what is in it; a click opens the list to choose from right under it, in place of the game's second panel.
+    /// What a Duplicant wears and uses (OwnablesSidescreen) and a bionic's boosters (BionicSideScreen): what is in
+    /// each place, a click opens what else could be there beside the card. Several of a kind are one line, for boosters with their count.
     /// </summary>
     internal static class PcOwnables
     {
-        /// <summary>The place whose list is open.</summary>
-        private static AssignableSlotInstance open;
-
         private static PcTheme T => PcTheme.Current;
-
-        public static void Reset() => open = null;
 
         // ---- Equipment and amenities ----
 
@@ -56,13 +51,11 @@ namespace GravitasToolkit.Features.PcHud
                     AssignableSlotInstance place = owner.GetSlot(slot);
                     if (place == null || !category.data.IsSlotApplicable(who, slot))
                     {
-                        page.Thing(null, null, slot.Name, null, () => PcPicksText.CannotHave, null, () => T.T3, dim: true,
-                            tip: string.Format(UI.UISIDESCREENS.OWNABLESSIDESCREEN.TOOLTIPS.NO_APPLICABLE, slot.Name));
+                        Tile(page.Thing(null, null, slot.Name, () => PcPicksText.CannotHave, null, () => T.T3, dim: true, picture: Picture,
+                            tip: string.Format(UI.UISIDESCREENS.OWNABLESSIDESCREEN.TOOLTIPS.NO_APPLICABLE, slot.Name)), false);
                         continue;
                     }
-                    Assignable has = In(place);
-                    string name = has != null ? UiText.Plain(has.GetProperName()) : PcPicksText.Nothing;
-                    DrawPlace(page, place, has != null ? Def.GetUISprite(has.gameObject).first : null, slot.Name, name, has == null, has != null ? About(has) : null, redraw);
+                    DrawPlace(page, place, slot.Name, redraw);
                 }
             }
             return true;
@@ -79,7 +72,15 @@ namespace GravitasToolkit.Features.PcHud
             int n = 1;
             foreach (BionicUpgradesMonitor.UpgradeComponentSlot slot in screen.upgradeMonitor.upgradeComponentSlots)
             {
-                n = (n * 31 + (slot.IsLocked ? 1 : slot.HasUpgradeInstalled ? 2 : 3)) * 31 + ShapeOf(slot.GetAssignableSlotInstance());
+                Assignable has = In(slot.GetAssignableSlotInstance());
+                n = (n * 31 + (slot.IsLocked ? 1 : slot.HasUpgradeInstalled ? 2 : 3)) * 31 + (has != null ? has.GetInstanceID() : 1);
+            }
+            if (PcSideCard.IsOpen(BoosterKey))
+            {
+                foreach (Assignable item in Free(screen.upgradeMonitor))
+                {
+                    n = n * 31 + item.GetInstanceID();
+                }
             }
             return n;
         }
@@ -90,34 +91,83 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return false;
             }
-            List<BionicUpgradesMonitor.UpgradeComponentSlot> slots = screen.upgradeMonitor.upgradeComponentSlots.ToList();
-            int locked = slots.Count(slot => slot.IsLocked), inside = slots.Count(slot => !slot.IsLocked && slot.HasUpgradeInstalled);
-            page.Section(screen.GetTitle(), () => string.Format(PcSelectionText.OfTotal, inside, slots.Count - locked));
-            List<AssignableSlotInstance> empty = new List<AssignableSlotInstance>();
-            foreach (BionicUpgradesMonitor.UpgradeComponentSlot slot in slots.Where(slot => !slot.IsLocked))
+            BionicUpgradesMonitor.Instance bionic = screen.upgradeMonitor;
+            List<BionicUpgradesMonitor.UpgradeComponentSlot> slots = Slots(bionic);
+            Func<string> used = () => string.Format(PcSelectionText.OfTotal, slots.Count(slot => In(slot.GetAssignableSlotInstance()) != null), slots.Count);
+            page.Section(screen.GetTitle(), used);
+            System.Action toggle = () => PcSideCard.Toggle(BoosterKey, redraw);
+            foreach (IGrouping<Tag, BionicUpgradesMonitor.UpgradeComponentSlot> kind in slots.Where(slot => In(slot.GetAssignableSlotInstance()) != null)
+                .GroupBy(slot => In(slot.GetAssignableSlotInstance()).PrefabID()).OrderBy(same => NameOf(In(same.First().GetAssignableSlotInstance())), StringComparer.CurrentCulture))
             {
-                AssignableSlotInstance place = slot.GetAssignableSlotInstance();
-                BionicUpgradeComponent booster = slot.HasUpgradeInstalled ? slot.installedUpgradeComponent : slot.HasUpgradeComponentAssigned && !place.IsUnassigning() ? slot.assignedUpgradeComponent : null;
-                if (booster == null)
-                {
-                    empty.Add(place);
-                    continue;
-                }
-                string tip = slot.HasUpgradeInstalled ? string.Format(BionicSideScreenUpgradeSlot.TEXT_TOOLTIP_INSTALLED, BionicUpgradeComponentConfig.GenerateTooltipForBooster(booster))
-                    : string.Format(BionicSideScreenUpgradeSlot.TEXT_TOOLTIP_ASSIGNED, booster.GetProperName());
-                DrawPlace(page, place, Def.GetUISprite(booster.gameObject).first, UiText.Plain(booster.GetProperName()), slot.HasUpgradeInstalled ? string.Empty : PcPicksText.ToInstall, true, tip, redraw);
+                Assignable booster = In(kind.First().GetAssignableSlotInstance());
+                int count = kind.Count(), awaited = kind.Count(slot => !slot.HasUpgradeInstalled || !slot.AssignedUpgradeMatchesInstalledUpgrade);
+                string number = "×" + count;
+                page.Thing(Def.GetUISprite(booster.gameObject).first, null, NameOf(booster), awaited > 0 ? () => PcPicksText.ToInstall : (Func<string>)null, count > 1 ? () => number : (Func<string>)null,
+                    click: toggle, line: true, tip: BionicUpgradeComponentConfig.GenerateTooltipForBooster((BionicUpgradeComponent)booster));
             }
-            if (empty.Count > 0)
-            {
-                // One row stands for them all; it fills the first, or the one whose list is open.
-                AssignableSlotInstance first = empty.Contains(open) ? open : empty[0];
-                DrawPlace(page, first, null, PcPicksText.EmptySlots, empty.Count.ToString(), true, null, redraw);
-            }
+            int locked = bionic.upgradeComponentSlots.Count(slot => slot.IsLocked);
             if (locked > 0)
             {
-                page.Thing(null, null, PcPicksText.LockedSlots, null, () => locked.ToString(), null, () => T.T3, dim: true, tip: BionicSideScreenUpgradeSlot.TEXT_TOOLTIP_BLOCKED);
+                page.Thing(null, null, PcPicksText.LockedSlots, null, () => locked.ToString(), null, () => T.T3, dim: true, line: true, bare: true, tip: BionicSideScreenUpgradeSlot.TEXT_TOOLTIP_BLOCKED);
             }
+            page.Space(6f);
+            page.Button(PcPicksText.ChangeBoosters, null, true, toggle);
+            PcSideCard.Offer(BoosterKey, UiText.Plain(screen.GetTitle()), used, side => DrawBoosters(side, bionic, redraw));
             return true;
+        }
+
+        private const string BoosterKey = "boosters";
+
+        private static List<BionicUpgradesMonitor.UpgradeComponentSlot> Slots(BionicUpgradesMonitor.Instance bionic) => bionic.upgradeComponentSlots.Where(slot => !slot.IsLocked).ToList();
+
+        /// <summary>The boosters nobody has, that this bionic could be given.</summary>
+        private static List<Assignable> Free(BionicUpgradesMonitor.Instance bionic)
+        {
+            BionicUpgradesMonitor.UpgradeComponentSlot any = bionic.upgradeComponentSlots.FirstOrDefault(slot => !slot.IsLocked);
+            return any == null ? new List<Assignable>() : Choices(any.GetAssignableSlotInstance()).Where(item => !item.IsAssigned()).ToList();
+        }
+
+        /// <summary>Every kind there is with how many this bionic has; one more takes the next empty slot.</summary>
+        private static void DrawBoosters(PcPage page, BionicUpgradesMonitor.Instance bionic, System.Action redraw)
+        {
+            List<BionicUpgradesMonitor.UpgradeComponentSlot> slots = Slots(bionic);
+            List<Assignable> free = Free(bionic), own = slots.Select(slot => In(slot.GetAssignableSlotInstance())).Where(item => item != null).ToList();
+            BionicUpgradesMonitor.UpgradeComponentSlot empty = slots.Find(slot => In(slot.GetAssignableSlotInstance()) == null);
+            List<IGrouping<Tag, Assignable>> kinds = own.Concat(free).GroupBy(item => item.PrefabID()).OrderBy(kind => NameOf(kind.First()), StringComparer.CurrentCulture).ToList();
+            page.Space(8f);
+            string search = kinds.Count > PcPickList.Few ? PcSettings.DrawSearch(page, PcPicksText.FindBooster, 0f, redraw) : string.Empty;
+            if (kinds.Count == 0)
+            {
+                page.Paragraph(PcPicksText.NoneFree, T.T2);
+            }
+            foreach (IGrouping<Tag, Assignable> kind in kinds.Where(kind => search.Length == 0 || PcPickList.Has(NameOf(kind.First()), search)))
+            {
+                Assignable next = free.Find(item => item.PrefabID() == kind.Key), one = kind.First();
+                int has = own.Count(item => item.PrefabID() == kind.Key);
+                string left = string.Format(PcPicksText.FreeCount, free.Count(item => item.PrefabID() == kind.Key));
+                RectTransform row = page.Thing(Def.GetUISprite(one.gameObject).first, null, NameOf(one), () => left, null, dim: has == 0 && next == null, tip: BionicUpgradeComponentConfig.GenerateTooltipForBooster((BionicUpgradeComponent)one));
+                const float size = 34f, number = 32f;
+                float x = row.sizeDelta.x - 8f - 2f * size - number, y = (row.sizeDelta.y - size) / 2f;
+                RectTransform name = (RectTransform)row.Find("Name");
+                name.sizeDelta = new Vector2(x - name.anchoredPosition.x - 8f, name.sizeDelta.y);
+                Step(row, "Less", UiGlyphs.Minus, x, y, size, has == 0 ? (System.Action)null : () =>
+                {
+                    // One still to be installed goes first.
+                    slots.Where(slot => In(slot.GetAssignableSlotInstance())?.PrefabID() == kind.Key).OrderBy(slot => slot.HasUpgradeInstalled && slot.AssignedUpgradeMatchesInstalledUpgrade).First().GetAssignableSlotInstance().Unassign();
+                    redraw();
+                });
+                PcKit.Label(row, "Count", has.ToString(), x + size, 0f, number, row.sizeDelta.y, 17f, has > 0 ? T.T0 : T.T3, true, false, TMPro.TextAlignmentOptions.Center);
+                Step(row, "More", UiGlyphs.Plus, x + size + number, y, size, next == null || empty == null ? (System.Action)null : () => Give(empty.GetAssignableSlotInstance(), next, redraw));
+            }
+        }
+
+        private static void Step(RectTransform row, string name, Sprite icon, float x, float y, float size, System.Action click)
+        {
+            PcButton button = PcKit.Button(row, name, x, y, size, size, icon, 16f, null, null, click);
+            button.RestColour = PcTheme.A(T.Ink, click != null ? 0.055f : 0.02f);
+            button.HoverColour = PcTheme.A(T.Ink, click != null ? 0.14f : 0.02f);
+            button.IconTint = click != null ? T.T1 : PcTheme.A(T.T3, 0.5f);
+            button.Refresh();
         }
 
         // ---- A place and its list ----
@@ -128,7 +178,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             Assignable has = place != null ? In(place) : null;
             int n = has != null ? has.GetInstanceID() : 1;
-            if (place != null && place == open)
+            if (place != null && PcSideCard.IsOpen(place.ID))
             {
                 foreach (Assignable item in Choices(place))
                 {
@@ -138,48 +188,53 @@ namespace GravitasToolkit.Features.PcHud
             return n;
         }
 
-        private static void DrawPlace(PcPage page, AssignableSlotInstance place, Sprite icon, string name, string value, bool faint, string tip, System.Action redraw)
+        private const float Picture = 40f;
+
+        private static string NameOf(Assignable item) => UiText.Plain(item.GetProperName());
+
+        /// <summary>What is in a place, with the name of the place under it; it opens the list beside the card.</summary>
+        private static void DrawPlace(PcPage page, AssignableSlotInstance place, string name, System.Action redraw)
         {
-            bool on = place == open;
-            float top = page.Y;
-            RectTransform box = on ? PcPlanter.Box(page) : null;
-            RectTransform row = page.Thing(icon, null, name, null, () => value, null, () => faint ? T.T2 : T.T0, () => Open(on ? null : place, redraw), opens: true, tip: tip);
-            PcPickList.Turn(row, on);
-            if (on)
-            {
-                DrawChoices(page, place, redraw);
-                page.Space(4f);
-                box.sizeDelta = new Vector2(box.sizeDelta.x, page.Y - top);
-                page.Space(6f);
-            }
+            Assignable has = In(place);
+            Tile(page.Thing(has != null ? Def.GetUISprite(has.gameObject).first : null, null, has != null ? NameOf(has) : PcPicksText.Nothing, () => name, null, dim: has == null, opens: true, picture: Picture,
+                tip: has != null ? About(has) : null, click: () => PcSideCard.Toggle(place.ID, redraw)), PcSideCard.IsOpen(place.ID));
+            PcSideCard.Offer(place.ID, name, () => has != null ? NameOf(has) : (string)PcPicksText.Nothing, side => DrawChoices(side, place, redraw));
         }
 
-        private static void Open(AssignableSlotInstance place, System.Action redraw)
+        /// <summary>A tile behind the picture, there too when the place is empty; <paramref name="on"/>: its list is open.</summary>
+        private static void Tile(RectTransform row, bool on)
         {
-            open = place;
-            PcSettings.ClearSearch();
-            redraw();
+            RectTransform tile = PcKit.Rect(row, "Tile", 8f, (row.sizeDelta.y - 44f) / 2f, 44f, 44f);
+            tile.SetAsFirstSibling();
+            UiKit.Image(tile, PcTheme.A(T.Ink, 0.06f), PcShapes.Fill(T.RadiusS, 0f));
+            if (on && row.TryGetComponent(out PcButton button))
+            {
+                button.RestColour = button.HoverColour = PcTheme.A(T.Ink, 0.09f);
+                button.Refresh();
+            }
         }
 
         private static void DrawChoices(PcPage page, AssignableSlotInstance place, System.Action redraw)
         {
             Assignable has = In(place);
+            page.Space(8f);
             List<PcPickList.Item> items = new List<PcPickList.Item>();
-            // What lies about in several identical pieces is one row, which gives the first of them.
-            foreach (IGrouping<object, Assignable> same in Choices(place).OrderBy(item => item == has ? 0 : item.IsAssigned() ? 2 : 1).ThenBy(item => UiText.Plain(item.GetProperName()), StringComparer.CurrentCulture)
-                .GroupBy(item => (item is Equippable || item is BionicUpgradeComponent) && !item.IsAssigned() ? (object)(item.PrefabID(), item.GetProperName()) : item))
+            // Beds and the like are told apart by where they stand; of clothes and suits any one does.
+            foreach (IGrouping<object, Assignable> same in Choices(place).OrderBy(item => item != has && item.IsAssigned()).ThenBy(NameOf, StringComparer.CurrentCulture).ThenBy(item => item != has)
+                .GroupBy(item => item is Equippable ? (object)(item.PrefabID(), item.GetProperName()) : item))
             {
                 Assignable item = same.First();
                 int count = same.Count();
                 items.Add(new PcPickList.Item
                 {
                     Picture = Def.GetUISprite(item.gameObject),
-                    Name = UiText.Plain(item.GetProperName()),
-                    Small = count > 1 ? "×" + count : item != has && item.IsAssigned() ? UiText.Plain(item.assignee.GetProperName()) : null,
+                    Name = NameOf(item),
+                    Small = item != has && item.IsAssigned() ? NameOf(item.assignee) : null,
+                    Value = count > 1 ? () => "×" + count : (Func<string>)null,
                     On = item == has,
                     Tip = item.customAssignmentUITooltipFunc != null ? item.customAssignmentUITooltipFunc(place.assignables) : About(item),
-                    Click = () => Give(place, item, redraw),
-                    Where = Holder(item),
+                    Click = () => Give(place, item == has ? null : item, redraw),
+                    Where = item is Equippable ? null : item.gameObject,
                 });
             }
             if (items.Count == 0)
@@ -187,20 +242,15 @@ namespace GravitasToolkit.Features.PcHud
                 page.Paragraph(PcPicksText.NoneFree, T.T2);
                 return;
             }
-            PcPickList.Item none = new PcPickList.Item { Name = PcPicksText.Nothing, On = has == null, Click = () => Give(place, null, redraw) };
-            PcPickList.Draw(page, new List<PcPickList.Item> { none }, new List<PcPickList.Group> { new PcPickList.Group { Items = items } }, PcPicksText.FindItem, redraw);
+            PcPickList.Draw(page, new List<PcPickList.Group> { new PcPickList.Group { Items = items } }, PcPicksText.FindItem, redraw);
         }
+
+        private static string NameOf(IAssignableIdentity who) => UiText.Plain(who.GetProperName());
 
         /// <summary>The game's description of an item, else its name.</summary>
         private static string About(Assignable item)
         {
             return item.TryGetComponent(out InfoDescription info) && !string.IsNullOrEmpty(info.description) ? info.description : item.GetProperName();
-        }
-
-        /// <summary>Who wears it, else the thing itself.</summary>
-        private static GameObject Holder(Assignable item)
-        {
-            return item.HasTag(GameTags.Equipped) && item.assignee != null ? Body(item.assignee) : item.gameObject;
         }
 
         private static GameObject Body(IAssignableIdentity who) => who.GetOwners()[0].GetComponent<MinionAssignablesProxy>().GetTargetGameObject();
@@ -243,7 +293,7 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 item.Assign(place.assignables.GetComponent<IAssignableIdentity>(), place);
             }
-            Open(null, redraw);
+            redraw();
         }
     }
 }

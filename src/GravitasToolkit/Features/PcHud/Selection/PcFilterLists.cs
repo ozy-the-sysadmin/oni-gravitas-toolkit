@@ -58,10 +58,10 @@ namespace GravitasToolkit.Features.PcHud
             }
             Tag chosen = Chosen(screen);
             FilterSideScreen filter = screen as FilterSideScreen;
-            page.Section(filter == null ? PcPicksText.Stores : filter.isLogicFilter ? PcPicksText.Detects : PcPicksText.Filters);
+            string name = chosen == GameTags.Void ? PcPicksText.Nothing : chosen.ProperNameStripLink();
+            page.Section(filter == null ? PcPicksText.Stores : filter.isLogicFilter ? PcPicksText.Detects : PcPicksText.Filters, filter != null && !filter.isLogicFilter ? (Func<string>)null : () => name);
             if (filter != null && !filter.isLogicFilter)
             {
-                string name = chosen == GameTags.Void ? PcPicksText.Nothing : chosen.ProperNameStripLink();
                 page.Row(PcPicksText.FilteredOutput, () => name, null, filter.outputIcon.sprite, filter.outputIcon.color);
                 page.Row(PcPicksText.OtherOutput, () => PcPicksText.EverythingElse, null, filter.everythingElseIcon.sprite, filter.everythingElseIcon.color);
                 page.Space(6f);
@@ -76,14 +76,7 @@ namespace GravitasToolkit.Features.PcHud
                 page.Paragraph(PcPicksText.NothingFits, T.T2);
                 return true;
             }
-            SingleItemSelectionRow none = filter != null ? filter.voidRow : ((SingleItemSelectionSideScreen)screen).noneOptionRow;
-            List<PcPickList.Item> first = new List<PcPickList.Item> { new PcPickList.Item { Name = PcPicksText.Nothing, On = chosen == GameTags.Void, Click = () => Pick(screen, none, redraw) } };
-            PcPickList.Item now = groups.Count > 1 ? groups.SelectMany(group => group.Items).FirstOrDefault(item => item.On) : null;
-            if (now != null)
-            {
-                first.Add(now);
-            }
-            PcPickList.Draw(page, first, groups, PcSelectionText.FindMaterial, redraw);
+            PcPickList.Draw(page, groups, PcSelectionText.FindMaterial, redraw);
             return true;
         }
 
@@ -98,7 +91,8 @@ namespace GravitasToolkit.Features.PcHud
                 // What the tile holds already stands above; the colony's free stock beside it would read as "none".
                 Value = tag == chosen && screen is SingleItemSelectionSideScreen ? (Func<string>)null : () => PcSettings.Amount(tag),
                 On = tag == chosen,
-                Click = () => Pick(screen, row, redraw),
+                // Unticked, it is nothing again.
+                Click = () => Pick(screen, tag != chosen ? row : screen is FilterSideScreen filter ? filter.voidRow : ((SingleItemSelectionSideScreen)screen).noneOptionRow, redraw),
             };
         }
 
@@ -142,16 +136,16 @@ namespace GravitasToolkit.Features.PcHud
                 page.Paragraph(screen.tagFilterable.TryGetComponent(out TreeFilterable tree) ? tree.noDiscoveredTagsString : STRINGS.UI.UISIDESCREENS.TREEFILTERABLESIDESCREEN.NO_DISCOVERED_ELEMENTS, T.T2);
             }
             string search = tags.Count > PcPickList.Few ? PcSettings.DrawSearch(page, PcPicksText.FindItem, 0f, redraw) : string.Empty;
+            PcTree rows = new PcTree(page);
             foreach (Tag tag in tags.Where(tag => search.Length == 0 || PcPickList.Has(tag.ProperNameStripLink(), search)))
             {
-                Tuple<Sprite, Color> picture = Def.GetUISprite(tag);
                 // A meteor to shoot at is nothing one has in stock.
                 bool stock = Assets.GetPrefab(tag)?.GetComponent<Pickupable>() != null;
-                page.Thing(picture.first, picture.second, tag.ProperNameStripLink(), null, stock ? () => PcSettings.Amount(tag) : (Func<string>)null, null, () => T.T2, () =>
+                rows.Leaf(tag.ProperNameStripLink(), Def.GetUISprite(tag), () => screen.tagFilterable.selectedTags.Contains(tag) ? 1 : 0, () =>
                 {
                     screen.tagFilterable.ToggleTag(tag);
                     redraw();
-                }, choice: screen.tagFilterable.selectedTags.Contains(tag), several: true);
+                }, stock ? () => PcSettings.Amount(tag) : (Func<string>)null, false);
             }
             return true;
         }

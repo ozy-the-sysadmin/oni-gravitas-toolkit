@@ -20,15 +20,11 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>The module whose Duplicants are listed.</summary>
         private static GameObject choosingFor;
 
-        /// <summary>The critters there are none of here are listed.</summary>
-        private static bool absentOpen;
-
         private static PcTheme T => PcTheme.Current;
 
         public static void Reset()
         {
             choosingFor = null;
-            absentOpen = false;
         }
 
         public static bool Draw(PcPage page, SideScreenContent screen, GameObject target, System.Action redraw)
@@ -38,7 +34,6 @@ namespace GravitasToolkit.Features.PcHud
                 case CargoModuleSideScreen cargo: DrawGathering(page, cargo, redraw); return true;
                 case HarvestModuleSideScreen harvest: DrawDrill(page, harvest); return true;
                 case ModuleFlightUtilitySideScreen utility: DrawDeployables(page, utility, redraw); return true;
-                case SpecialCargoBayClusterSideScreen critter: return DrawCritter(page, critter, target, redraw);
                 case SelfDestructButtonSideScreen end: DrawSelfDestruct(page, end, redraw); return true;
                 case TemporalTearSideScreen tear: DrawTear(page, tear); return true;
                 case WarpPortalSideScreen _: DrawTeleporter(page, target.GetComponent<WarpPortal>(), (WarpPortalSideScreen)screen, redraw); return true;
@@ -53,7 +48,6 @@ namespace GravitasToolkit.Features.PcHud
             {
                 case CargoModuleSideScreen cargo: return cargo.targetCraft == null ? 0 : cargo.GetCollectionModules(cargo.targetCraft).Length;
                 case ModuleFlightUtilitySideScreen utility: return ShapeOf(utility);
-                case SpecialCargoBayClusterSideScreen critter: return ShapeOf(critter, target);
                 case SelfDestructButtonSideScreen end: return end.acknowledgeWarnings ? 1 : 2;
                 case TemporalTearSideScreen _: return Tear.IsOpen() ? 1 : 2;
                 case WarpPortalSideScreen _:
@@ -212,96 +206,6 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        // ---- A critter to carry ----
-
-        private static bool Ready(SpecialCargoBayClusterSideScreen screen, GameObject target)
-        {
-            return screen.targetReceptacle != null && screen.targetReceptacle.gameObject == target && screen.depositObjectMap != null;
-        }
-
-        /// <summary>The critters of the game's grid, in its order.</summary>
-        private static IEnumerable<ReceptacleToggle> Critters(SpecialCargoBayClusterSideScreen screen) => screen.entityToggles.Where(toggle => toggle.gameObject.activeSelf);
-
-        private static int ShapeOf(SpecialCargoBayClusterSideScreen screen, GameObject target)
-        {
-            if (!Ready(screen, target))
-            {
-                return 0;
-            }
-            SingleEntityReceptacle bay = screen.targetReceptacle;
-            int n = (bay.Occupant != null ? bay.Occupant.GetInstanceID() : 0) + (bay.GetActiveRequest != null ? 1 : 2);
-            if (bay.Occupant == null && bay.GetActiveRequest == null)
-            {
-                foreach (ReceptacleToggle toggle in Critters(screen))
-                {
-                    n = n * 31 + screen.depositObjectMap[toggle].tag.GetHash() + (screen.depositObjectMap[toggle].lastAmount > 0f ? 1 : 0);
-                }
-            }
-            return n * 31 + PcSettingsRockets.ButtonText(screen.requestSelectedEntityBtn).GetHashCode();
-        }
-
-        private static bool DrawCritter(PcPage page, SpecialCargoBayClusterSideScreen screen, GameObject target, System.Action redraw)
-        {
-            if (!Ready(screen, target))
-            {
-                return false;
-            }
-            SingleEntityReceptacle bay = screen.targetReceptacle;
-            page.Section(PcRocketText.Critter);
-            if (bay.Occupant != null || bay.GetActiveRequest != null)
-            {
-                Tag kind = bay.Occupant != null ? bay.Occupant.PrefabID() : bay.GetActiveRequest.tagsFirst;
-                string state = bay.Occupant != null ? PcRocketText.Inside : PcRocketText.WaitingDelivery;
-                page.Thing(screen.GetEntityIcon(kind), null, UiText.Plain(screen.GetEntityName(kind)), () => state, null, tip: screen.GetEntityTooltip(kind), picture: 38f);
-                page.Space(4f);
-                page.Button(PcSettingsRockets.ButtonText(screen.requestSelectedEntityBtn), null, screen.requestSelectedEntityBtn.isInteractable, () =>
-                {
-                    PcSettingsRockets.Press(screen.requestSelectedEntityBtn);
-                    redraw();
-                });
-                return true;
-            }
-            List<ReceptacleToggle> critters = Critters(screen).ToList();
-            string search = critters.Count >= SearchFrom ? PcSettings.DrawSearch(page, PcRocketText.FindCritter, 0f, redraw) : string.Empty;
-            critters = critters.Where(toggle => Matches(UiText.Plain(screen.GetEntityName(screen.depositObjectMap[toggle].tag)), search)).ToList();
-            if (critters.Count == 0)
-            {
-                page.Paragraph(PcRocketText.NoCritterFound, T.T2);
-            }
-            foreach (ReceptacleToggle here in critters.Where(toggle => screen.depositObjectMap[toggle].lastAmount > 0f))
-            {
-                DrawCritter(page, screen, here, redraw);
-            }
-            // One that is not here can be asked for too: it is brought when there is one.
-            List<ReceptacleToggle> absent = critters.Where(toggle => screen.depositObjectMap[toggle].lastAmount <= 0f).ToList();
-            if (absent.Count > 0 && search.Length == 0)
-            {
-                string count = absent.Count.ToString(CultureInfo.CurrentCulture);
-                PcSettingsRockets.Opener(page, PcRocketText.CrittersNotHere, () => count, absentOpen, () =>
-                {
-                    absentOpen = !absentOpen;
-                    redraw();
-                });
-            }
-            foreach (ReceptacleToggle one in absent.Where(one => absentOpen || search.Length > 0))
-            {
-                DrawCritter(page, screen, one, redraw);
-            }
-            return true;
-        }
-
-        private static void DrawCritter(PcPage page, SpecialCargoBayClusterSideScreen screen, ReceptacleToggle toggle, System.Action redraw)
-        {
-            ReceptacleSideScreen.SelectableEntity critter = screen.depositObjectMap[toggle];
-            page.Thing(screen.GetEntityIcon(critter.tag), null, UiText.Plain(screen.GetEntityName(critter.tag)), null, () => Mathf.Max(0f, critter.lastAmount).ToString("0", CultureInfo.CurrentCulture),
-                null, () => critter.lastAmount > 0f ? T.T0 : T.T3, () =>
-                {
-                    screen.ToggleClicked(toggle);
-                    PcSettingsRockets.Press(screen.requestSelectedEntityBtn);
-                    redraw();
-                }, tip: screen.GetEntityTooltip(critter.tag));
-        }
-
         private static bool Matches(string name, string search) => search.Length == 0 || name.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0;
 
         // ---- Its end ----
@@ -391,7 +295,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     sensor.SetSpaceEnabled(!sensor.ActiveInSpace);
                     redraw();
-                }, choice: sensor.ActiveInSpace, several: true);
+                }, choice: sensor.ActiveInSpace);
             }
             else if (places.Count == 0)
             {
@@ -405,7 +309,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     sensor.SetLocationEnabled(at, !on);
                     redraw();
-                }, choice: on, several: true);
+                }, choice: on);
             }
         }
     }

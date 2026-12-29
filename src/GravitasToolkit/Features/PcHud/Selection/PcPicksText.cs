@@ -33,7 +33,9 @@ namespace GravitasToolkit.Features.PcHud
 
         // What a Duplicant has.
         public static LocString LockedSlots = "Locked slots";
-        public static LocString EmptySlots = "Empty slots";
+        public static LocString ChangeBoosters = "Change boosters";
+        public static LocString FindBooster = "Find a booster";
+        public static LocString FreeCount = "{0} free";
         public static LocString ToInstall = "To be installed";
         public static LocString CannotHave = "can't have one";
         public static LocString NoneFree = "None found";

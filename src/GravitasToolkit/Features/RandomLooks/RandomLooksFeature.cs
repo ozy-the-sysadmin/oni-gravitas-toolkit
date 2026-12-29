@@ -33,7 +33,7 @@ namespace GravitasToolkit.Features.RandomLooks
         internal static LocString HoverCount = "{0} to restyle";
         internal static LocString HoverOutside = "+{0} outside";
         private static LocString UndoLabel = "Undo ({0})";
-        private static LocString UndoTooltip = "Put back the looks the last drag changed.";
+        internal static LocString UndoTooltip = "Put back the looks the last drag changed.";
 
         private const string Icon = "icon_archetype_random";
         private const string UndoName = "GravitasToolkitRandomLooksUndo";
@@ -322,7 +322,7 @@ namespace GravitasToolkit.Features.RandomLooks
             return looks[index];
         }
 
-        private static void OnUndo()
+        internal static void OnUndo()
         {
             try
             {
@@ -387,10 +387,15 @@ namespace GravitasToolkit.Features.RandomLooks
 
         // ---- Undo button ----------------------------------------------------------------------------
 
+        private static bool CanUndo => IsActive && undo.Count > 0 && RandomLooksTool.IsActiveTool;
+
+        /// <summary>For an interface that draws the filter list itself; null: nothing to undo.</summary>
+        internal static string UndoText => CanUndo ? string.Format(UndoLabel, undo.Count) : null;
+
         /// <summary>Shown at the foot of the tool's filter list while the tool is in hand and a drag can be undone.</summary>
         internal static void RefreshUndoButton()
         {
-            bool show = IsActive && undo.Count > 0 && RandomLooksTool.IsActiveTool;
+            bool show = CanUndo;
             if (!show)
             {
                 if (undoButton != null)

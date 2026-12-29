@@ -16,7 +16,6 @@ namespace GravitasToolkit.Features.PcHud
         public static void Reset()
         {
             PcPickList.Reset();
-            PcOwnables.Reset();
             PcPerks.Reset();
         }
 
@@ -114,8 +113,7 @@ namespace GravitasToolkit.Features.PcHud
             screen.RefreshOptions();
             Geyser future = tuner.GetFutureGeyser();
             bool waits = tuner.GetAssignedGeyser() != future;
-            page.Section(PcPicksText.Geyser);
-            page.Thing(null, null, PcPicksText.Nothing, waits && future == null ? () => PcSelectionText.WaitingWorker : (Func<string>)null, null, click: () => Choose(null), line: true, choice: future == null, bare: true);
+            page.Section(PcPicksText.Geyser, waits && future == null ? () => PcSelectionText.WaitingWorker : (Func<string>)null);
             int at = 1;
             foreach (Geyser geyser in Geysers(tuner))
             {
@@ -125,7 +123,7 @@ namespace GravitasToolkit.Features.PcHud
                 bool can = studied && (on || tuners < MostTuners);
                 // The no-break hyphen of a geyser's number is not in the font: the name would end before it.
                 string small = !studied ? PcPicksText.NotAnalysed : on && waits ? PcSelectionText.WaitingWorker : Tuning(tuner, one);
-                RectTransform row = page.Thing(Def.GetUISprite(one.gameObject).first, null, UiText.Plain(one.GetProperName()).Replace('\u2011', '-'), () => small, null, click: can ? () => Choose(one) : (System.Action)null, choice: on, dim: !can);
+                RectTransform row = page.Thing(Def.GetUISprite(one.gameObject).first, null, UiText.Plain(one.GetProperName()).Replace('\u2011', '-'), () => small, null, click: can ? () => Choose(on ? null : one) : (System.Action)null, choice: on, dim: !can);
                 PcMirror.Tip(row.gameObject, screen.rowContainer.GetChild(at++).GetComponentInChildren<ToolTip>());
                 PcPickList.ShowButton(row, one.gameObject, tuners > 0 ? string.Format(PcSelectionText.OfTotal, tuners, MostTuners) : null);
             }
@@ -168,7 +166,7 @@ namespace GravitasToolkit.Features.PcHud
                 Name = UiText.Plain(artifact.GetProperName()),
                 Click = () => screen.OpenEvent(artifact),
             }).ToList();
-            PcPickList.Draw(page, null, new List<PcPickList.Group> { new PcPickList.Group { Items = items } }, PcPicksText.FindItem, redraw, false);
+            PcPickList.Draw(page, new List<PcPickList.Group> { new PcPickList.Group { Items = items } }, PcPicksText.FindItem, redraw, false);
         }
 
         // ---- One of a few ----
@@ -245,7 +243,6 @@ namespace GravitasToolkit.Features.PcHud
         {
             CreatureLure lure = screen.target_lure;
             page.Section(screen.GetTitle());
-            page.Thing(null, null, PcPicksText.Nothing, null, null, click: () => Choose(Tag.Invalid), choice: !lure.activeBaitSetting.IsValid, bare: true);
             foreach (Tag bait in lure.baitTypes)
             {
                 Tag tag = bait;
@@ -255,11 +252,8 @@ namespace GravitasToolkit.Features.PcHud
 
             void Choose(Tag tag)
             {
-                // The game's click on the chosen one takes it back.
-                if (tag != lure.activeBaitSetting)
-                {
-                    screen.SelectToggle(tag.IsValid ? tag : lure.activeBaitSetting);
-                }
+                // On the chosen one the game takes it back.
+                screen.SelectToggle(tag);
                 redraw();
             }
         }
@@ -275,7 +269,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     screen.rows[tag].GetComponent<HierarchyReferences>().GetReference<MultiToggle>("Toggle").onClick();
                     redraw();
-                }, choice: screen.targetMissileLauncher.AmmunitionIsAllowed(tag), several: true);
+                }, choice: screen.targetMissileLauncher.AmmunitionIsAllowed(tag));
             }
         }
 
@@ -385,7 +379,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     screen.target.SetSeedForbidden(tag, on);
                     redraw();
-                }, choice: on, several: true);
+                }, choice: on);
             }
         }
 
@@ -411,7 +405,7 @@ namespace GravitasToolkit.Features.PcHud
                     redraw();
                 },
             }).ToList();
-            PcPickList.Draw(page, null, new List<PcPickList.Group> { new PcPickList.Group { Items = looks } }, PcPicksText.FindItem, redraw);
+            PcPickList.Draw(page, new List<PcPickList.Group> { new PcPickList.Group { Items = looks } }, PcPicksText.FindItem, redraw);
         }
 
         private static void DrawRelated(PcPage page, RelatedEntitiesSideScreen screen)

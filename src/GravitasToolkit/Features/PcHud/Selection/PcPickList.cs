@@ -7,8 +7,8 @@ using UnityEngine;
 namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
-    /// One thing chosen from a list on the Settings tab: rows with picture, name and amount, the chosen one marked, a
-    /// search when there are many. Several groups fold; in one group alone what is not in stock folds away at the end.
+    /// One thing chosen from a tree of what there is: each with a tick box, picture, name and amount, a search when there
+    /// are many. Several groups fold, the one with what is chosen is open at first; in one group alone what is not in stock folds away at the end.
     /// </summary>
     internal static class PcPickList
     {
@@ -39,16 +39,23 @@ namespace GravitasToolkit.Features.PcHud
 
         private static readonly HashSet<string> opened = new HashSet<string>();
 
+        /// <summary>The group of what is chosen was opened once; the player may fold it.</summary>
+        private static bool shown;
+
         private static PcTheme T => PcTheme.Current;
 
-        public static void Reset() => opened.Clear();
+        public static void Reset()
+        {
+            opened.Clear();
+            shown = false;
+        }
 
-        /// <param name="first">Above the groups while nothing is searched ("Nothing", what is chosen now).</param>
-        /// <param name="marks">The rows carry the mark of a choice; without, a click on one is an order.</param>
-        public static void Draw(PcPage page, List<Item> first, List<Group> groups, string find, System.Action redraw, bool marks = true)
+        /// <param name="marks">The rows carry a tick box; without, a click on one only does something.</param>
+        public static void Draw(PcPage page, List<Group> groups, string find, System.Action redraw, bool marks = true)
         {
             int count = groups.Sum(group => group.Items.Count);
             string search = count > Few ? PcSettings.DrawSearch(page, find, 0f, redraw) : string.Empty;
+            PcTree tree = new PcTree(page);
             if (search.Length > 0)
             {
                 List<Item> found = groups.SelectMany(group => Has(group.Name, search) ? group.Items : group.Items.Where(item => Has(item.Name, search))).OrderBy(item => item.Missing).ToList();
@@ -56,63 +63,58 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     page.Paragraph(PcPicksText.NotFound, T.T2);
                 }
-                found.ForEach(item => DrawItem(page, item, marks));
+                found.ForEach(item => DrawItem(tree, item, marks, false));
                 return;
             }
-            first?.ForEach(item => DrawItem(page, item, marks));
             if (groups.Count == 1)
             {
-                List<Item> items = groups[0].Items, missing = items.Where(item => item.Missing).ToList();
+                List<Item> items = groups[0].Items, missing = items.Where(item => item.Missing && !item.On).ToList();
                 bool fold = missing.Count > 0 && count > Few;
-                foreach (Item item in items.Where(item => !item.Missing).Concat(fold ? new List<Item>() : missing))
+                foreach (Item item in items.Where(item => !item.Missing || item.On).Concat(fold ? new List<Item>() : missing))
                 {
-                    DrawItem(page, item, marks);
+                    DrawItem(tree, item, marks, false);
                 }
                 if (fold)
                 {
-                    DrawGroup(page, PcPicksText.NoneInStock, missing, missing.Count, redraw, marks);
+                    DrawGroup(tree, PcPicksText.NoneInStock, missing, missing.Count, redraw, marks);
                 }
                 return;
             }
+            Group chosen = shown ? null : groups.Find(group => group.Items.Exists(item => item.On));
+            if (chosen != null)
+            {
+                shown = true;
+                opened.Add(chosen.Name);
+            }
             foreach (Group group in groups)
             {
-                DrawGroup(page, group.Name, group.Items.OrderBy(item => item.Missing).ToList(), group.Items.Count(item => !item.Missing), redraw, marks);
+                DrawGroup(tree, group.Name, group.Items.OrderBy(item => item.Missing).ToList(), group.Items.Count(item => !item.Missing), redraw, marks);
             }
         }
 
         public static bool Has(string text, string search) => text != null && text.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0;
 
-        private static void DrawGroup(PcPage page, string name, List<Item> items, int count, System.Action redraw, bool marks)
+        private static void DrawGroup(PcTree tree, string name, List<Item> items, int count, System.Action redraw, bool marks)
         {
             bool open = opened.Contains(name);
-            string shown = count.ToString();
-            RectTransform row = page.Thing(null, null, name, null, () => shown, null, () => T.T2, () =>
+            string number = count.ToString();
+            tree.Branch(name, null, null, () => number, open, () =>
             {
                 if (!opened.Remove(name))
                 {
                     opened.Add(name);
                 }
                 redraw();
-            }, opens: true, bare: true);
-            Turn(row, open);
+            });
             if (open)
             {
-                items.ForEach(item => DrawItem(page, item, marks));
+                items.ForEach(item => DrawItem(tree, item, marks, true));
             }
         }
 
-        /// <summary>The arrow of a row that opens in place.</summary>
-        public static void Turn(RectTransform row, bool open) => row.Find("Opens").localEulerAngles = new Vector3(0f, 0f, open ? -90f : 0f);
-
-        public static void DrawItem(PcPage page, Item item, bool marks = true)
+        private static void DrawItem(PcTree tree, Item item, bool marks, bool under)
         {
-            string small = item.Small;
-            RectTransform row = page.Thing(item.Picture?.first, item.Picture?.second, item.Name, small != null ? () => small : (Func<string>)null, item.Value, null, () => item.Missing ? T.T3 : T.T2, item.Click,
-                line: true, choice: marks ? item.On : (bool?)null, dim: item.Missing || item.Click == null, tip: item.Tip, bare: item.Picture == null);
-            if (item.Where != null)
-            {
-                ShowButton(row, item.Where);
-            }
+            tree.Leaf(item.Name, item.Picture, marks ? () => item.On ? 1 : 0 : (Func<int>)null, item.Click, item.Value, under, item.Small, item.Missing || item.Click == null, item.Tip, item.Where);
         }
 
         /// <summary>A button at the row's end that shows <paramref name="where"/> on the map, after a <paramref name="value"/> if any; the texts end before them.</summary>

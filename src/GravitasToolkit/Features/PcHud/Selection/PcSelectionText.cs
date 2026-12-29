@@ -8,6 +8,7 @@ namespace GravitasToolkit.Features.PcHud
     {
         public static LocString Overview = "Overview";
         public static LocString Settings = "Settings";
+        public static LocString Equipment = "Equipment";
         public static LocString Errands = "Errands";
         public static LocString Skills = "Skills";
         public static LocString About = "About";
@@ -47,12 +48,12 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString OfTotal = "{0} of {1}";
         public static LocString Everything = "Everything";
         public static LocString FindMaterial = "Find a material";
+        public static LocString FindCritter = "Find a critter";
         public static LocString SweepOnly = "Sweep only";
         public static LocString SpicedOnly = "Spiced food only";
         public static LocString Now = "Now";
         public static LocString Above = "Above";
         public static LocString Below = "Below";
-        public static LocString NoSettings = "Nothing to set";
 
         // Vitals.
         public static LocString Temperature = "Temperature";

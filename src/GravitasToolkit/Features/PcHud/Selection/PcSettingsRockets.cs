@@ -15,16 +15,16 @@ namespace GravitasToolkit.Features.PcHud
     /// </summary>
     internal static class PcSettingsRockets
     {
-        /// <summary>The landing pads are listed.</summary>
-        private static bool padsOpen;
+        /// <summary>Where the last line ended: the next one follows without a rule between them.</summary>
+        private static PcPage linesOn;
+        private static float linesEnd;
 
         private static PcTheme T => PcTheme.Current;
 
         /// <summary>Another object is selected.</summary>
         public static void Reset()
         {
-            padsOpen = false;
-            PcRocketLaunch.Reset();
+            linesOn = null;
             PcRocketCrew.Reset();
             PcRocketCargo.Reset();
         }
@@ -44,6 +44,7 @@ namespace GravitasToolkit.Features.PcHud
                 case SummonCrewSideScreen _: return 0.55f;
                 case RocketInteriorSectionSideScreen _: return 0.6f;
                 case RocketRestrictionSideScreen _: return 0.65f;
+                case AccessControlSideScreen hatch when hatch.target != null && RocketHatchAccess.IsHatch(hatch.target): return 0.58f;
                 case ModuleFlightUtilitySideScreen _: return 0.7f;
                 case RocketModuleSideScreen _: return 0.8f;
                 case SelfDestructButtonSideScreen _: return 5f;
@@ -81,6 +82,29 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         // ---- Shared by the parts of the page ----
+
+        /// <summary>
+        /// A line of the page: what it is about, how that stands, what is chosen. It opens the list called
+        /// <paramref name="key"/> beside the card, or does <paramref name="click"/>.
+        /// </summary>
+        public static RectTransform Line(PcPage page, string key, Sprite picture, Color? tint, string name, Func<string> small, Func<string> value, System.Action redraw, Color? smallColour = null, System.Action click = null)
+        {
+            if (linesOn != page || !Mathf.Approximately(linesEnd, page.Y))
+            {
+                page.Section(null);
+                page.Space(-6f);
+            }
+            System.Action act = click ?? (key != null ? () => PcSideCard.Toggle(key, redraw) : (System.Action)null);
+            RectTransform row = page.Thing(picture, tint, name, small, value, () => smallColour ?? T.T2, () => T.T1, act, opens: act != null);
+            if (key != null && PcSideCard.IsOpen(key) && row.TryGetComponent(out PcButton button))
+            {
+                button.RestColour = button.HoverColour = PcTheme.A(T.Ink, 0.09f);
+                button.Refresh();
+            }
+            linesOn = page;
+            linesEnd = page.Y;
+            return row;
+        }
 
         /// <summary>A line that opens something: a list under it (<paramref name="open"/> set) or another panel.</summary>
         public static RectTransform Opener(PcPage page, string name, Func<string> value, bool? open, System.Action click, bool enabled = true)
@@ -178,12 +202,12 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>A button at the right end of a line, over its name if that is long.</summary>
-        private static void RowButton(RectTransform row, string text, string tooltip, bool enabled, System.Action click)
+        private static RectTransform RowButton(RectTransform row, string text, string tooltip, bool enabled, System.Action click, float? end = null)
         {
             float w = UiText.Width(text, UiText.Body(15, T.T0, true)) + 28f;
-            RectTransform rt = PcKit.Rect(row, "Button " + text, row.sizeDelta.x - 8f - w, (row.sizeDelta.y - 34f) / 2f, w, 34f);
+            RectTransform rt = PcKit.Rect(row, "Button " + text, (end ?? row.sizeDelta.x - 8f) - w, (row.sizeDelta.y - 34f) / 2f, w, 34f);
             LocText name = row.Find("Name").GetComponent<LocText>();
-            name.rectTransform.sizeDelta = new Vector2(name.rectTransform.sizeDelta.x - w - 10f, name.rectTransform.sizeDelta.y);
+            name.rectTransform.sizeDelta = new Vector2(Mathf.Min(name.rectTransform.sizeDelta.x, rt.anchoredPosition.x - name.rectTransform.anchoredPosition.x - 10f), name.rectTransform.sizeDelta.y);
             PcButton button = rt.gameObject.AddComponent<PcButton>();
             button.Back = UiKit.Image(rt, Color.clear, PcShapes.Fill(8f, 0f), true);
             button.RestColour = enabled ? T.Button : PcTheme.A(T.Ink, 0.03f);
@@ -192,6 +216,7 @@ namespace GravitasToolkit.Features.PcHud
             button.Refresh();
             PcKit.Label(rt, "Text", text, 0f, 0f, w, 34f, 15f, enabled ? PcTheme.Of(PcSurface.Button).T1 : T.T3, true, false, TextAlignmentOptions.Center);
             PcKit.Tip(rt.gameObject, tooltip);
+            return rt;
         }
 
         // ---- Where it goes ----
@@ -228,62 +253,77 @@ namespace GravitasToolkit.Features.PcHud
             RocketClusterDestinationSelector rocket = screen.targetRocketSelector;
             Clustercraft craft = rocket != null ? rocket.GetComponent<Clustercraft>() : null;
             bool away = Away(selector), back = craft != null && PcStarmapData.Returning(craft);
-            page.Section(back ? PcStarmapText.ReturnsTo : rocket != null ? PcStarmapText.Destination : UiText.Plain(selector.sidescreenTitleString),
-                away || back ? null : () => PcStarmapText.NoDestination);
+            string title = back ? PcStarmapText.ReturnsTo : rocket != null ? PcStarmapText.Destination : UiText.Plain(selector.sidescreenTitleString);
+            Sprite picture = null;
+            string place = PcStarmapText.NoDestination;
+            Func<string> way = () => PcRocketText.ChooseOnMap;
+            bool bad = false;
             if (away || back)
             {
-                DrawPlace(page, selector, craft, back ? rocket.PreviousDestination : selector.GetDestination(), away);
+                Place(selector, craft, back ? rocket.PreviousDestination : selector.GetDestination(), away, out picture, out place, out way, out bad);
             }
-            if (rocket != null)
+            bool can = selector.assignable && screen.changeDestinationButton.isInteractable;
+            System.Action choose = () => Press(screen.changeDestinationButton);
+            // Without a destination there is nothing to set but that.
+            bool list = away || rocket != null && rocket.Repeat;
+            RectTransform row = Line(page, list ? "destination" : null, picture ?? PcGlyphs.Pin, picture != null ? (Color?)null : T.T2, title,
+                () => way() + (rocket != null && rocket.Repeat ? ", " + PcStarmapText.RoundTrip.ToString().ToLower(CultureInfo.CurrentCulture) : string.Empty), () => place, redraw, bad ? T.Bad : rocket != null && !away && !back ? T.Att : T.T2, list || !can ? null : choose);
+            PcKit.Tip(row.gameObject, list ? null : UiText.Plain(selector.changeTargetButtonTooltipString));
+            PcSideCard.Offer("destination", title, () => place, side =>
             {
+                side.Space(8f);
+                side.Button(away ? PcStarmapText.ChangeDestination : PcStarmapText.ChooseDestination, UiText.Plain(selector.changeTargetButtonTooltipString), can, choose, true);
                 if (away)
                 {
-                    DrawPads(page, screen, craft, rocket, redraw);
+                    side.Button(PcStarmapText.ClearDestination, UiText.Plain(selector.clearTargetButtonTooltipString), screen.clearDestinationButton.isInteractable, () =>
+                    {
+                        Press(screen.clearDestinationButton);
+                        redraw();
+                    });
                 }
-                page.Switch(PcStarmapText.RoundTrip, () => rocket != null && rocket.Repeat, on =>
+                if (rocket == null)
+                {
+                    return;
+                }
+                side.Space(4f);
+                side.Switch(PcStarmapText.RoundTrip, () => rocket != null && rocket.Repeat, on =>
                 {
                     if (rocket.Repeat != on)
                     {
                         Press(screen.repeatButton);
+                        redraw();
                     }
                 }, UI.UISIDESCREENS.CLUSTERDESTINATIONSIDESCREEN.ROUNDTRIP_BUTTON_TOOLTIP_ROUNDTRIP);
-            }
-            page.Space(4f);
-            page.Button(away ? PcStarmapText.ChangeDestination : PcStarmapText.ChooseDestination, UiText.Plain(selector.changeTargetButtonTooltipString),
-                selector.assignable && screen.changeDestinationButton.isInteractable, () => Press(screen.changeDestinationButton), !away);
-            if (away)
-            {
-                page.Button(PcStarmapText.ClearDestination, UiText.Plain(selector.clearTargetButtonTooltipString), screen.clearDestinationButton.isInteractable, () =>
+                if (away)
                 {
-                    Press(screen.clearDestinationButton);
-                    redraw();
-                });
-            }
+                    DrawPads(side, craft, rocket, redraw);
+                }
+            });
         }
 
-        private static void DrawPlace(PcPage page, ClusterDestinationSelector selector, Clustercraft craft, AxialI place, bool away)
+        private static void Place(ClusterDestinationSelector selector, Clustercraft craft, AxialI at, bool away, out Sprite picture, out string name, out Func<string> way, out bool bad)
         {
             ClusterGridEntity target = away ? selector.GetClusterEntityTarget() : null;
-            ClusterGrid.Instance.GetLocationDescription(place, out Sprite picture, out string label, out _);
-            bool far = away && PcStarmapData.TooFar(craft);
+            ClusterGrid.Instance.GetLocationDescription(at, out picture, out string label, out _);
+            name = target != null ? PcStarmapData.NameOf(target) : UiText.Plain(label);
+            picture = target != null ? PcStarmapData.PictureOf(target) : picture;
             bool lost = away && craft != null && PcStarmapData.Traveler(craft).CurrentPath == null;
-            Func<string> small = null;
+            bad = lost || away && PcStarmapData.TooFar(craft);
+            way = () => string.Empty;
             if (away && craft != null)
             {
-                small = () => lost ? PcRocketText.NoRoute : PcStarmapData.WayLeft(craft);
+                way = () => lost ? PcRocketText.NoRoute : PcStarmapData.WayLeft(craft);
             }
             else if (away)
             {
-                int hexes = PcStarmapData.Way(selector, place, out _);
-                lost = hexes < 0;
-                string way = lost ? (string)PcRocketText.NoRoute : PcStarmapData.Hexes(hexes);
-                small = () => way;
+                int hexes = PcStarmapData.Way(selector, at, out _);
+                bad = hexes < 0;
+                string text = bad ? (string)PcRocketText.NoRoute : PcStarmapData.Hexes(hexes);
+                way = () => text;
             }
-            page.Thing(target != null ? PcStarmapData.PictureOf(target) : picture, null, target != null ? PcStarmapData.NameOf(target) : UiText.Plain(label), small, null,
-                () => far || lost ? T.Bad : T.T2, tip: far ? (string)PcStarmapText.TooFarTip : null, picture: 38f);
         }
 
-        private static void DrawPads(PcPage page, ClusterDestinationSideScreen screen, Clustercraft craft, RocketClusterDestinationSelector rocket, System.Action redraw)
+        private static void DrawPads(PcPage page, Clustercraft craft, RocketClusterDestinationSelector rocket, System.Action redraw)
         {
             List<LaunchPad> pads = LaunchPad.GetLaunchPadsForDestination(rocket.GetDestination());
             if (pads.Count == 0)
@@ -291,19 +331,10 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             LaunchPad chosen = rocket.GetDestinationPad();
-            Opener(page, PcStarmapText.LandingPad, () => chosen != null ? UiText.Plain(chosen.GetProperName()) : (string)PcStarmapText.AnyPad, padsOpen, () =>
-            {
-                padsOpen = !padsOpen;
-                redraw();
-            });
-            if (!padsOpen)
-            {
-                return;
-            }
+            page.Section(PcStarmapText.LandingPad);
             Action<LaunchPad> take = pad =>
             {
                 PcStarmapData.TakePad(rocket, pad);
-                padsOpen = false;
                 redraw();
             };
             page.Thing(Assets.GetBuildingDef("LaunchPad").GetUISprite(), null, PcStarmapText.AnyPad, null, null, click: () => take(null), choice: chosen == null,
@@ -335,10 +366,8 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            page.Section(null);
-            page.Space(-6f);
             // The other world and what is selected in it draw the card again.
-            RectTransform row = Opener(page, screen.IsInterior ? PcRocketText.ViewOutside : PcStarmapText.ViewInside, null, null, () => Press(screen.button), screen.button.isInteractable);
+            RectTransform row = Line(page, null, PcGlyphs.Eye, T.T2, screen.IsInterior ? PcRocketText.ViewOutside : PcStarmapText.ViewInside, null, null, null, null, screen.button.isInteractable ? () => Press(screen.button) : (System.Action)null);
             PcMirror.Tip(row.gameObject, screen.tooltip);
         }
 
@@ -346,23 +375,25 @@ namespace GravitasToolkit.Features.PcHud
         private static void DrawModule(PcPage page, RocketModuleSideScreen screen, System.Action redraw)
         {
             screen.UpdateButtonStates();
-            page.Section(PcRocketText.Module);
-            Opened(page, PcRocketText.AddModule, screen.addNewModuleButton);
-            Opened(page, PcRocketText.ChangeModule, screen.changeModuleButton);
-            RectTransform row = page.Row(PcRocketText.MoveModule, null);
-            Move(row, screen.moveModuleUpButton, 76f, 180f, redraw);
-            Move(row, screen.moveModuleDownButton, 36f, 0f, redraw);
+            RectTransform row = Line(page, null, screen.reorderable.GetComponent<Building>().Def.GetUISprite(), null, PcRocketText.Module, null, null, null);
+            Move(row, screen.moveModuleUpButton, 78f, 180f, redraw);
+            Move(row, screen.moveModuleDownButton, 38f, 0f, redraw);
+            float end = row.sizeDelta.x - 88f;
+            end = Opened(row, end, PcRocketText.Change, screen.changeModuleButton);
+            Opened(row, end, PcRocketText.Add, screen.addNewModuleButton);
         }
 
-        private static void Opened(PcPage page, string name, KButton game)
+        private static float Opened(RectTransform row, float end, string name, KButton game)
         {
-            PcMirror.Tip(Opener(page, name, null, null, () => Press(game), game.isInteractable).gameObject, game.GetComponent<ToolTip>());
+            RectTransform button = RowButton(row, name, null, game.isInteractable, () => Press(game), end);
+            PcMirror.Tip(button.gameObject, game.GetComponent<ToolTip>());
+            return button.anchoredPosition.x - 5f;
         }
 
         private static void Move(RectTransform row, KButton game, float fromRight, float turned, System.Action redraw)
         {
             bool can = game.isInteractable;
-            PcButton button = PcKit.Button(row, turned == 0f ? "Down" : "Up", row.sizeDelta.x - 6f - fromRight, 1f, 36f, row.sizeDelta.y - 2f, PcGlyphs.Chevron, 18f, null, null, can ? () =>
+            PcButton button = PcKit.Button(row, turned == 0f ? "Down" : "Up", row.sizeDelta.x - 6f - fromRight, (row.sizeDelta.y - 34f) / 2f, 36f, 34f, PcGlyphs.Chevron, 18f, null, null, can ? () =>
             {
                 Press(game);
                 redraw();
