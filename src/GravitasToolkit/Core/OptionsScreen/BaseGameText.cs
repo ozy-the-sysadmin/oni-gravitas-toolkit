@@ -95,6 +95,7 @@ namespace GravitasToolkit.Core
         public static LocString UnifiedRates = "Each rate is shown either per second or per cycle, depending on where it appears.";
         public static LocString DispenserDropGuard = "Duplicants and Auto-Sweepers may carry what an Automatic Dispenser drops straight back into it.";
         public static LocString RocketNotices = "Rockets give no notice when they reach a space point of interest or empty hex, nor when nothing is left to collect there.";
+        public static LocString GeyserNotice = "Geysers come out of dormancy without any notice.";
         public static LocString FoodStorageDefaults = "A new Ration Box, Refrigerator or Mini Fridge accepts nothing until you tick foods in its filter.";
         public static LocString ZoomOut = "The camera stops zooming out at a fixed limit of 20.";
         public static LocString SandboxUnlock = "Once sandbox is unlocked for a colony, its button greys out and the colony stays a sandbox colony for good.";

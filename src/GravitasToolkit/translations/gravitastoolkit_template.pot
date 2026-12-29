@@ -6619,6 +6619,26 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_CALCULATOR.ERUPTION_TOOLTIP"
 msgid "Mass released by one eruption."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_NOTICE.ACTIVE_FOR
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_NOTICE.ACTIVE_FOR"
+msgid "It stays active for {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_NOTICE.CLICK_HINT
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_NOTICE.CLICK_HINT"
+msgid "Click to go to it."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_NOTICE.ON_WORLD
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_NOTICE.ON_WORLD"
+msgid "It is on {0}."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.GEYSER_NOTICE.TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_NOTICE.TITLE"
+msgid "Active again: {0}"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.BUTTON_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.GEYSER_OVERLAY.BUTTON_TEXT"
 msgid "Geysers"
@@ -11279,6 +11299,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_CALCULATOR.TOOLTIP"
 msgid "Adds more figures to a geyser's information.\n• Mass per eruption, average output while active, output per active period, stock needed for a dormancy."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_NOTICE.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_NOTICE.NAME"
+msgid "Geyser awake notice"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_NOTICE.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_NOTICE.TOOLTIP"
+msgid "A notice appears when a revealed geyser, vent or volcano comes out of dormancy.\n• Once per dormancy, on every asteroid. Click it to go there."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.GEYSER_OVERLAY.NAME"
 msgid "Geysers overlay"
@@ -13427,6 +13457,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_CALCULATOR
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_CALCULATOR"
 msgid "A geyser's panel lists its eruption rate and timings, plus its lifetime average once analysed."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_NOTICE
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_NOTICE"
+msgid "Geysers come out of dormancy without any notice."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.GEYSER_OVERLAY

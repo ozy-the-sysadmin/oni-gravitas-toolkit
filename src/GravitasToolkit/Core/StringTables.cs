@@ -105,6 +105,7 @@ namespace GravitasToolkit.Core
             T(typeof(ResearchQueue), "RESEARCH_QUEUE"),
             T(typeof(RobotBoosters), "ROBOT_BOOSTERS"),
             T(typeof(RocketNotices), "ROCKET_NOTICES"),
+            T(typeof(GeyserNotice), "GEYSER_NOTICE"),
             T(typeof(RoverRecharge), "ROVER_RECHARGE"),
             T(typeof(SafeRowDeconstruct), "SAFE_ROW_DECONSTRUCT"),
             T(typeof(SandboxDebug), "SANDBOX_DEBUG"),

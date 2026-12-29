@@ -106,6 +106,7 @@ namespace GravitasToolkit.Core
             new CrittersFallThroughOpenDoors(),
             new ReplacePowerBridges(),
             new RocketNotices(),
+            new GeyserNotice(),
             new GravitasToolkit.Features.Discord.DiscordStatus(),
             new FoodStorageDefaults(),
             new GravitasToolkit.Features.Space.ExpandedStarmap(),

@@ -1219,6 +1219,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool RocketNoticesSound { get; set; } = false;
 
+        // [GeyserNotice]
+        [Option("Geyser awake notice", "A notice appears when a revealed geyser, vent or volcano comes out of dormancy.\n• Once per dormancy, on every asteroid. Click it to go there.", Interface)]
+        [JsonProperty]
+        public bool GeyserNotice { get; set; } = false;
+
         // [SweepyDockPorts]
         [Option("Sweepy's Dock outputs", "Adds a conveyor output and a liquid output to Sweepy's Dock, so what Sweepy sweeps and mops leaves by rail and pipe.\n• On the top row: a conveyor output (right) for debris, a liquid output (left) for mopped liquid.\n• With a rail or pipe on it, Duplicants no longer empty that part, and Sweepy never waits at a full dock.", Buildings)]
         [JsonProperty]
