@@ -49,6 +49,8 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Selection/PcInside.cs` | What is inside a building, under its problems; what it cannot use is in red |
 | `Selection/PcPod.cs` | The Printing Pod: the printables under the header, the ways to Skills, Research and the summary, the colony goals |
 | `Selection/PcSettingsDials.cs`, `PcAccess.cs` | Settings drawn in place of the game's side screens: doors, valves, timers, switches, sensors, stations; who may pass a door or a rocket's hatch |
+| `Selection/PcSettingsPicks.cs`, `PcReceptacle.cs`, `PcFilterLists.cs`, `PcOwnables.cs`, `PcPerks.cs`, `PcPickList.cs` | Settings that choose from a list: eggs, displayed objects, filters, storage tiles, a Duplicant's suits, beds and boosters, perks; the list they share |
+| `Selection/PcSettingsRockets.cs`, `PcRocketLaunch.cs`, `PcRocketCrew.cs`, `PcRocketCargo.cs` | A rocket's page: launch, platform, destination, crew, modules, cargo |
 | `Selection/PcProduction.cs` | A production building's settings: orders, recipes, the open recipe, the counts |
 | `Starmap/PcStarmap*.cs` | The starmap's panel (Spaced Out): list, search, what is selected, choosing a destination, Discoveries; its data and the tip under the mouse |
 | `Starmap/PcStarmapMap.cs`, `PcStarmapNames.cs`, `PcStarmapVeil.cs` | On the map itself: the names, the outlines, the veil over what is out of reach or not found |
@@ -307,6 +309,7 @@ into the new card when the card is drawn again.
   hidden panel still holds the choice, and its own button plants, cancels and uproots. Facts are read from the plant's
   parts; needs it does not know are written as the game words them.
 - **Other settings** (`PcSettingsDials`): one that fails to draw is remembered and the game's own control is borrowed for it.
+- **Rockets** (`PcSettingsRockets`): the game words a launch condition the same whether met or not, so unmet ones have their own words. `SetDestinationPad(null)` keeps the chosen pad: "Any" clears it itself. Adding or changing a module still opens the game's picker.
 - **Errands nobody takes**: "Waiting for someone free" when all are busy or the same is brought elsewhere first, else "Nobody
   can do it", with the reasons under it. The game's list leaves deliveries out for a Duplicant when the way is blocked or
   a better one brings the same, so those two are worked out (`PcSelectionErrands.WhyNot`).
