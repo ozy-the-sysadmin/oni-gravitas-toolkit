@@ -344,6 +344,18 @@ namespace GravitasToolkit.Features.Blueprints
             }
         }
 
+        public bool WorldBounds(out Bounds bounds)
+        {
+            bounds = default;
+            if (root == null || !visible || partsMesh.vertexCount == 0)
+            {
+                return false;
+            }
+            bounds = partsMesh.bounds;
+            bounds.center += root.transform.position;
+            return true;
+        }
+
         public void SetVisible(bool show)
         {
             if (root != null && visible != show)

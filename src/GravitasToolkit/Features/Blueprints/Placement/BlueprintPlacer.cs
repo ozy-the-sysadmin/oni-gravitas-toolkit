@@ -93,6 +93,9 @@ namespace GravitasToolkit.Features.Blueprints
 
         public bool IsPlacing => placing;
 
+        /// <summary>Where the ghost stands in the world; false when none is shown.</summary>
+        public bool GhostBounds(out Bounds bounds) => ghost.WorldBounds(out bounds);
+
         public bool CanUndoLast => undo.Count > 0;
 
         public int OutlineCount

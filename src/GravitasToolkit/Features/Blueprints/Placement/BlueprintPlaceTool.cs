@@ -173,11 +173,18 @@ namespace GravitasToolkit.Features.Blueprints
         }
     }
 
-    /// <summary>The cursor card: title, the game's click/back instructions, then the placer's cached lines.</summary>
+    /// <summary>
+    /// The placement card: title, the game's click/back instructions, then the placer's cached lines. It stands beside
+    /// the ghost, not at the pointer, which is in the middle of what the player is placing.
+    /// </summary>
     internal sealed class BlueprintPlaceHoverCard : HoverTextConfiguration
     {
         private const int LineHeight = 26;
         private const int Indent = 8;
+        private const float Gap = 16f;
+
+        /// <summary>The card as last drawn; before that, about its usual size.</summary>
+        private Vector2 size = new Vector2(280f, 160f);
 
         public override void UpdateHoverElements(List<KSelectable> hoverObjects)
         {
@@ -208,6 +215,10 @@ namespace GravitasToolkit.Features.Blueprints
                 drawer.EndDrawing();
                 return;
             }
+            if (placer.GhostBounds(out Bounds ghost))
+            {
+                drawer.BeginDrawing(Beside(screen, drawer.skin, ghost));
+            }
             drawer.BeginShadowBar();
             ToolName = placer.HoverTitle;
             ActionName = placer.HoverAction;
@@ -223,7 +234,54 @@ namespace GravitasToolkit.Features.Blueprints
                 drawer.DrawText(placer.HoverText[i], placer.HoverWarn[i] && warning != null ? warning : body);
             }
             drawer.EndShadowBar();
+            size = drawer.shadowBars.entries[0].rect.sizeDelta;
             drawer.EndDrawing();
+        }
+
+        /// <summary>
+        /// Where to start drawing so that the card is clear of the ghost: right of it, else left, below or above; for a
+        /// ghost that fills the screen, the screen's side away from the pointer.
+        /// </summary>
+        private Vector2 Beside(HoverTextScreen screen, HoverTextDrawer.Skin skin, Bounds ghost)
+        {
+            RectTransform area = (RectTransform)screen.transform.parent;
+            Camera view = area.GetComponent<Canvas>().worldCamera;
+            Vector2 low = Point(area, view, Camera.main.WorldToScreenPoint(ghost.min));
+            Vector2 high = Point(area, view, Camera.main.WorldToScreenPoint(ghost.max));
+            Vector2 pointer = Point(area, view, KInputManager.GetMousePos());
+            float lastX = area.rect.width - size.x - Gap;
+            float lastY = size.y + Gap - area.rect.height;
+            // The card's top left corner; y is 0 at the top of the screen and goes down to minus its height.
+            float x = Mathf.Clamp(pointer.x, Gap, Mathf.Max(Gap, lastX));
+            float y = Mathf.Clamp(pointer.y, Mathf.Min(-Gap, lastY), -Gap);
+            if (high.x + Gap <= lastX)
+            {
+                x = Mathf.Max(Gap, high.x + Gap);
+            }
+            else if (low.x - Gap - size.x >= Gap)
+            {
+                x = Mathf.Min(lastX, low.x - Gap - size.x);
+            }
+            else if (low.y - Gap >= lastY)
+            {
+                y = Mathf.Min(-Gap, low.y - Gap);
+            }
+            else if (high.y + Gap + size.y <= -Gap)
+            {
+                y = Mathf.Max(lastY, high.y + Gap + size.y);
+            }
+            else
+            {
+                x = pointer.x < area.rect.width / 2f ? lastX : Gap;
+            }
+            return new Vector2(x + skin.shadowBarBorder.x, y - skin.shadowBarBorder.y) - skin.baseOffset;
+        }
+
+        /// <summary>A screen point in the drawer's coordinates, from the top left corner (as HoverTextScreen.BeginDrawing).</summary>
+        private static Vector2 Point(RectTransform area, Camera view, Vector2 screenPoint)
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(area, screenPoint, view, out Vector2 local);
+            return new Vector2(local.x - area.rect.xMin, local.y - area.rect.yMax);
         }
     }
 }
