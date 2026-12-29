@@ -2,6 +2,26 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.49.0 - 2026-12-28
+
+### New
+- Building cards: doors, door access, valves, timers, switches, critter sensors and more are drawn in the new look. <!-- PcHud -->
+- Building cards: storage, incubators, pedestals, filters, storage tiles and the like all choose from one kind of list, a tree with tick boxes and a search. <!-- PcHud -->
+- Rockets: a short page on the card with what keeps the rocket from launching, then destination, crew and module. The checklist, the crew and the landing pads open beside the card. <!-- PcHud -->
+- Errands tab: when no Duplicant can do an errand, it now says why. <!-- PcHud -->
+- Production buildings: each material of a recipe has its own count and forever, so one can run forever while you order a few of another. <!-- PcHud -->
+- Skills: morale is drawn as blocks, one per point; pointing at a skill shows the blocks it would take. <!-- PcHud -->
+- A Duplicant card: an Equipment tab for suits, clothes, beds and boosters. A click opens the choices beside the card, and items of a kind are one line with their number. <!-- PcHud -->
+
+### Changed
+- Rock Crusher and the like: each recipe names what comes out, under what goes in. <!-- PcHud -->
+- Tools: the filter of the Priority, Dig, Cancel and other tools is drawn in the new look, above the priority. <!-- PcHud -->
+
+### Fixed
+- Rockets: choosing "Any" landing pad works again after a pad was chosen. <!-- PcHud -->
+- Priority tool: the game's own row of priorities no longer shows for a moment. <!-- PcHud -->
+- Changing the priority on a card, for a tool or for a new building plays the sound of the level again. <!-- PcHud -->
+
 ## v0.48.0 - 2026-12-28
 
 ### New
