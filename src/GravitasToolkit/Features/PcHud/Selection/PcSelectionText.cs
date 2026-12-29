@@ -8,6 +8,10 @@ namespace GravitasToolkit.Features.PcHud
     {
         public static LocString Overview = "Overview";
         public static LocString Settings = "Settings";
+        public static LocString RecipesTab = "Recipes";
+        public static LocString PlantsTab = "Plants";
+        public static LocString StorageTab = "Storage";
+        public static LocString FilterTab = "Filter";
         public static LocString Equipment = "Equipment";
         public static LocString Errands = "Errands";
         public static LocString Skills = "Skills";

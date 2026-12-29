@@ -61,6 +61,7 @@ namespace GravitasToolkit.Features.PcHud
         /// <summary>Its card went wrong: the game's own panel shows until something else is selected.</summary>
         private GameObject failed;
         private Tab tab;
+        private List<SideScreenContent> drawn;
         private Tag tabOf;
         private bool renaming;
         private int shape;
@@ -257,9 +258,10 @@ namespace GravitasToolkit.Features.PcHud
                 if (alive)
                 {
                     tabs.Add(Tab.Overview);
-                    settings &= !PcSettings.OnlyButtons();
+                    settings &= !PcSettings.OnlyButtons() && PcSettings.Screens().Exists(screen => !(screen is LoreBearerSideScreen));
                 }
-                if (settings)
+                // One of the two: what there is to set stands on the Overview.
+                if (settings && !alive)
                 {
                     tabs.Add(Tab.Settings);
                 }
@@ -305,7 +307,7 @@ namespace GravitasToolkit.Features.PcHud
             switch (of)
             {
                 case Tab.Overview: return PcSelectionText.Overview;
-                case Tab.Settings: return IsPerson ? PcSelectionText.Equipment : PcSelectionText.Settings;
+                case Tab.Settings: return IsPerson ? (string)PcSelectionText.Equipment : PcSettings.TabName();
                 case Tab.Errands: return PcSelectionText.Errands;
                 case Tab.Skills: return PcSelectionText.Skills;
                 case Tab.About: return PcSelectionText.About;
@@ -349,6 +351,25 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        private int SettingsShape()
+        {
+            int n = 1;
+            n = n * 31 + PcSettings.ButtonShape(target);
+            foreach (SideScreenContent screen in PcSettings.Screens())
+            {
+                n = (n * 31 + screen.GetInstanceID()) * 31 + PcSettings.Shape(screen, target);
+            }
+            foreach (Tag tag in PcSettings.Stored(target))
+            {
+                n += tag.GetHash() * (PcSettings.HasCondition(target, tag) ? 3 : 1);
+            }
+            if (PcProduction.Serves(target))
+            {
+                n = n * 31 + PcProduction.Shape(target);
+            }
+            return n;
+        }
+
         /// <summary>A number that changes when the card must be drawn again (not when a value in it changes).</summary>
         private int Shape()
         {
@@ -367,7 +388,7 @@ namespace GravitasToolkit.Features.PcHud
             n = n * 31 + StatusShape() + (PcSettings.Prioritised(target) ? 1 : 0);
             switch (tab)
             {
-                case Tab.Overview: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : PcAssign.OnItem(target) ? PcAssign.Shape(target) : PcSettings.ButtonShape(target)); break;
+                case Tab.Overview: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : SettingsShape()); break;
                 case Tab.Skills:
                 case Tab.About: n = n * 31 + PcGamePanel.Shape(PcGamePanel.Person); break;
                 case Tab.Details:
@@ -378,21 +399,7 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     break;
                 case Tab.Errands: n = n * 31 + errands.Shape(target); break;
-                case Tab.Settings:
-                    n = n * 31 + PcSettings.ButtonShape(target);
-                    foreach (SideScreenContent screen in PcSettings.Screens())
-                    {
-                        n = (n * 31 + screen.GetInstanceID()) * 31 + PcSettings.Shape(screen, target);
-                    }
-                    foreach (Tag tag in PcSettings.Stored(target))
-                    {
-                        n += tag.GetHash() * (PcSettings.HasCondition(target, tag) ? 3 : 1);
-                    }
-                    if (PcProduction.Serves(target))
-                    {
-                        n = n * 31 + PcProduction.Shape(target);
-                    }
-                    break;
+                case Tab.Settings: n = n * 31 + SettingsShape(); break;
             }
             if (tab >= Tab.Added)
             {
@@ -1004,24 +1011,37 @@ namespace GravitasToolkit.Features.PcHud
                 case Tab.Overview when PcVent.Serves(target):
                     PcVent.Draw(page, target);
                     DrawStates();
+                    if (!PcSettings.OnlyButtons() && !DrawSettings())
+                    {
+                        BorrowSettings();
+                    }
                     break;
                 case Tab.Overview when PcAssign.OnItem(target):
+                    bool whole = DrawSettings();
                     PcAssign.Draw(page, target, Redraw);
+                    if (!whole)
+                    {
+                        BorrowSettings();
+                    }
                     break;
                 case Tab.Overview:
-                    if (!IsPerson && PcSettings.OnlyButtons())
-                    {
-                        PcSettings.DrawButtons(page, target, Redraw, true);
-                    }
+                    bool all = IsPerson || DrawSettings();
                     PcGamePanel.DrawVitals(page, target);
                     if (IsPerson)
                     {
                         errands.DrawNext(page, target);
                     }
                     DrawInfo();
+                    if (!all)
+                    {
+                        BorrowSettings();
+                    }
                     break;
                 case Tab.Settings:
-                    DrawSettings();
+                    if (!DrawSettings())
+                    {
+                        BorrowSettings();
+                    }
                     break;
                 case Tab.Errands:
                     errands.Draw(page, target);
@@ -1129,14 +1149,17 @@ namespace GravitasToolkit.Features.PcHud
             page.Button(PcSelectionText.OpenSkills, null, true, () => ManagementMenu.Instance.OpenSkills(target.GetComponent<MinionIdentity>()));
         }
 
-        private void DrawSettings()
+        /// <summary>The settings drawn in the card's look; false when one is left that only the game can show (<see cref="BorrowSettings"/>).</summary>
+        private bool DrawSettings()
         {
             List<SideScreenContent> screens = PcSettings.Screens();
-            List<SideScreenContent> drawn = screens.OrderBy(PcSettings.Order).Where(screen => PcSettings.Draw(page, screen, target, Redraw)).ToList();
-            if (drawn.Count == screens.Count)
-            {
-                return;
-            }
+            drawn = screens.OrderBy(PcSettings.Order).Where(screen => PcSettings.Draw(page, screen, target, Redraw)).ToList();
+            return drawn.Count == screens.Count;
+        }
+
+        /// <summary>The game's own controls for the settings left, at the end of the page.</summary>
+        private void BorrowSettings()
+        {
             Borrow(DetailsScreen.SidescreenTabTypes.Config);
             foreach (SideScreenContent screen in drawn)
             {

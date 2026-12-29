@@ -53,6 +53,8 @@ namespace GravitasToolkit.Features.PcHud
             Postfix(AccessTools.Method(typeof(NotificationScreen), nameof(NotificationScreen.ShowMessage)), nameof(ShowMessage_Postfix), "NotificationScreen.ShowMessage");
             Postfix(AccessTools.Method(typeof(PauseScreen), nameof(PauseScreen.OnShow)), nameof(PopupShown_Postfix), "PauseScreen.OnShow");
             Postfix(AccessTools.Method(typeof(ImmigrantScreen), nameof(ImmigrantScreen.OnShow)), nameof(PopupShown_Postfix), "ImmigrantScreen.OnShow");
+            // Every use of it sets a header first.
+            Postfix(AccessTools.Method(typeof(InfoDialogScreen), nameof(InfoDialogScreen.SetHeader)), nameof(InfoDialog_Postfix), "InfoDialogScreen.SetHeader");
             Postfix(AccessTools.Method(typeof(ConfirmDialogScreen), nameof(ConfirmDialogScreen.PopupConfirmDialog)), nameof(PopupConfirmDialog_Postfix), "ConfirmDialogScreen.PopupConfirmDialog");
             Prefix(AccessTools.Method(typeof(ReportScreen), nameof(ReportScreen.ScreenUpdate)), nameof(ReportScreenUpdate_Prefix), "ReportScreen.ScreenUpdate");
             Prefix(AccessTools.Method(typeof(ReportScreen), nameof(ReportScreen.ShowReport)), nameof(ShowReport_Prefix), "ReportScreen.ShowReport");
@@ -173,6 +175,21 @@ namespace GravitasToolkit.Features.PcHud
                 if (Serves)
                 {
                     PcPopups.Ask(__instance);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("PcHud.Question", e);
+            }
+        }
+
+        private static void InfoDialog_Postfix(InfoDialogScreen __instance)
+        {
+            try
+            {
+                if (Serves)
+                {
+                    PcPopups.Tell(__instance);
                 }
             }
             catch (Exception e)

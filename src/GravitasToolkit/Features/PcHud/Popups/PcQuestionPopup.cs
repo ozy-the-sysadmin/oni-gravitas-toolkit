@@ -72,7 +72,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             if (body.Length > 0)
             {
-                y += DrawBody(body, y, inner, Room.y - y - 160f - (row ? 0f : buttons.Count * 55f));
+                y += Body(body, Pad, y, inner, Room.y - y - 160f - (row ? 0f : buttons.Count * 55f));
             }
             y += 20f;
             if (row)
@@ -98,23 +98,6 @@ namespace GravitasToolkit.Features.PcHud
                 y -= Gap;
             }
             Size(y + 22f);
-        }
-
-        private float DrawBody(string text, float y, float w, float room)
-        {
-            float h = Wrapped(Window, "Text", text, Pad, y, w, 17f, T.T1, out LocText label);
-            label.AllowLinks = true;
-            if (h <= room)
-            {
-                return h;
-            }
-            UiScroll scroll = UiScroll.Create(Window, "Scroll", Pad, y, w + 12f, room);
-            PcKit.ThemeScrollbar(scroll);
-            label.transform.SetParent(scroll.Content, false);
-            h = Mathf.Ceil(label.GetPreferredValues(label.text, w - 8f, 0f).y);
-            UiKit.Place(label.rectTransform, 0f, 0f, w - 8f, h);
-            scroll.ContentHeight = h;
-            return room;
         }
 
         private void Add(List<(string, Look, System.Action)> buttons, GameObject made, Look look)

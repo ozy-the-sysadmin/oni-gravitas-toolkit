@@ -26,7 +26,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `PcTimePanel.cs` | Top-left: clock, speeds, PAUSED, the game row's small buttons, meters, frame rate and time; the button for the game's All Diagnostics window |
 | `PcAlerts*.cs` | Top-left under the time panel: the alerts list, the line of finished researches and the news line |
 | `PcMessages.cs` | The message window beside the alerts, in place of the look of the game's `MessageDialogFrame` |
-| `Popups/` | The game's pop-ups: the Printing Pod's choice (`PcPrintPopup`), the pause menu (`PcPausePopup`), the yes/no questions (`PcQuestionPopup`). Each is drawn inside the game's own screen, whose panel a `CanvasGroup` hides, and presses the game's buttons, so its keys, pause, sounds and the rows other mods add stay. The pod borrows the game's moving pictures and gives them back before every redraw. One that throws gives the game's panel back until the colony is left (`PcPopups`) |
+| `Popups/` | The game's pop-ups: the Printing Pod's choice (`PcPrintPopup`), the pause menu (`PcPausePopup`), the yes/no questions (`PcQuestionPopup`), what inspecting something says (`PcInfoPopup`). Each is drawn inside the game's own screen, whose panel a `CanvasGroup` hides, and presses the game's buttons, so its keys, pause, sounds and the rows other mods add stay. The pod borrows the game's moving pictures and gives them back before every redraw. One that throws gives the game's panel back until the colony is left (`PcPopups`) |
 | `PcResearchNotice.cs` | The notice over the build bar when a research completes; its queue and clock are `Core/Notice.cs`, shared with the achievement toast |
 | `PcScreensBar.cs` | Top-right: the management screens |
 | `PcBuild*.cs` | Bottom-left: search (recent buildings inside it), categories, Copy; the category drawer |
@@ -49,7 +49,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Selection/PcInside.cs` | What is inside a building, under its problems; what it cannot use is in red |
 | `Selection/PcPod.cs` | The Printing Pod: the printables under the header, the ways to Skills, Research and the summary, the colony goals |
 | `Selection/PcSettingsDials.cs`, `PcAccess.cs` | Settings drawn in place of the game's side screens: doors, valves, timers, switches, sensors, stations; who may pass a door or a rocket's hatch |
-| `Selection/PcSettingsPicks.cs`, `PcReceptacle.cs`, `PcFilterLists.cs`, `PcOwnables.cs`, `PcPerks.cs`, `PcPickList.cs` | Settings that choose from a list: eggs, displayed objects, filters, storage tiles, a Duplicant's suits, beds and boosters, perks; the list they share |
+| `Selection/PcSettingsPicks.cs`, `PcReceptacle.cs`, `PcFilterLists.cs`, `PcOwnables.cs`, `PcPerks.cs`, `PcCompost.cs`, `PcPickList.cs` | Settings that choose from a list: eggs, what a compost takes, displayed objects, filters, storage tiles, a Duplicant's suits, beds and boosters, perks; the list they share |
 | `Selection/PcTree.cs`, `PcSideCard.cs` | The tree with tick boxes every storage and picker is drawn with; the list a line of the card opens beside it (crew, checklist, clothes, boosters) |
 | `Selection/PcSettingsRockets.cs`, `PcRocketLaunch.cs`, `PcRocketCrew.cs`, `PcRocketCargo.cs` | A rocket's page: launch, platform, destination, crew, modules, cargo |
 | `Selection/PcProduction.cs` | A production building's settings: orders, recipes, the open recipe, the counts |
@@ -309,7 +309,7 @@ into the new card when the card is drawn again.
   one always shows. Power opens the circuit in a second card (`PcCircuit`), which stays open from building to building.
 - **Vent** (`PcVent`): Overview is ours; Details keeps every line of the game, also Geyser Calculator's.
 - **Material by itself** (`PcMatter`: loose piece, natural tile, liquid, gas): one page, so no tabs.
-- **Who uses it** (`PcAssign`, the game's AssignableSideScreen): on Overview for items, among the Settings of a building. Only Duplicants the game lets have it can be clicked; those on other asteroids are folded. The game's room rule is kept.
+- **Who uses it** (`PcAssign`, the game's AssignableSideScreen): on Overview for items, among the settings of a building. Only Duplicants the game lets have it can be clicked; those on other asteroids are folded. The game's room rule is kept.
 - **Farms and planters** (`PcPlanter`, the game's PlanterSideScreen): one searchable list of plants, by name, by what they
   give or use. Too cold or too warm ones come last, those without a seed or for another facing are folded. The game's
   hidden panel still holds the choice, and its own button plants, cancels and uproots. Facts are read from the plant's
@@ -320,7 +320,7 @@ into the new card when the card is drawn again.
   can do it", with the reasons under it. The game's list leaves deliveries out for a Duplicant when the way is blocked or
   a better one brings the same, so those two are worked out (`PcSelectionErrands.WhyNot`).
 - **Stored food**: each row says how fresh it is (a range when pieces differ) and its germs; amber when stale or germy.
-- **Game buttons**: when they are all there is to set, they stand on Overview and there is no Settings tab; on a vent (Analyze) above the tabs.
+- **No Settings tab**: a card with an Overview has its settings there; the first tab of the others is named after what it holds (`PcSettings.TabName`: Recipes, Storage, Plants, Filter, Accepts), Overview otherwise. Only a Duplicant's own is apart: Equipment. Inspect (lore) and the game's buttons (Rummage) come first; a vent's Analyze stands above the tabs.
 - **Production** (every `ComplexFabricator`): the rules for what is listed, the default material and the counts are those
   of `ComplexFabricatorSideScreen` and `SelectedRecipeQueueScreen`. In the game each choice of material is a recipe of
   its own with its own count: a line of Recipes shows the total and changes the chosen material's; Orders has a line for

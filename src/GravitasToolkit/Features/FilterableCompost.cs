@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using GravitasToolkit.Core;
 using UnityEngine;
@@ -37,7 +38,7 @@ namespace GravitasToolkit.Features
         private static LocString StopText = "Stop Auto-Compost";
         private static LocString StopTooltip = "Stop marking {0} for compost automatically. Stacks already marked stay marked.";
         internal static LocString ListTitle = "Auto-Compost";
-        internal static LocString ListHeader = "Checked items are marked for compost whenever they are found lying on the floor. Rot Piles are always composted.";
+        internal static LocString ListHeader = "Checked items are marked for compost whenever they are found lying on the floor. Polluted Dirt and Rot Piles are always composted.";
         internal static LocString ListHeaderShort = "Compost when found on the floor";
         internal static LocString ListEmpty = "No compostable items discovered yet";
 
@@ -56,6 +57,7 @@ namespace GravitasToolkit.Features
 
         private readonly List<Pickupable> scratch = new List<Pickupable>();
         private List<Tag> kinds;
+        private List<Tag> always;
 
         /// <summary>True while Compostable.OnToggleCompost runs, so the stack it makes can be exempted.</summary>
         private bool playerToggling;
@@ -154,6 +156,14 @@ namespace GravitasToolkit.Features
                 instance.kinds = found;
             }
             return instance.kinds;
+        }
+
+        /// <summary>What every Compost takes unasked (Polluted Dirt, Rot Piles): it carries the tag itself and is no marked twin.</summary>
+        internal static List<Tag> AlwaysComposted()
+        {
+            return instance.always ?? (instance.always = Assets.GetPrefabsWithTag(GameTags.Compostable)
+                .Where(prefab => !(prefab.TryGetComponent(out Compostable twin) && twin.originalPrefab != null && twin.originalPrefab != prefab))
+                .Select(prefab => prefab.PrefabID()).OrderBy(tag => tag.ProperNameStripLink()).ToList());
         }
 
         internal static bool ShowsList(GameObject target)

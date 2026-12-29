@@ -67,11 +67,23 @@ namespace GravitasToolkit.Features.PcHud
 
         public static void Ask(ConfirmDialogScreen dialog)
         {
-            if (part != null && !part.Failed && !questions.Exists(question => question.Screen == dialog))
+            if (Add(dialog, () => new PcQuestionPopup(dialog)))
             {
-                questions.Add(new PcQuestionPopup(dialog));
                 Now();
             }
+        }
+
+        /// <summary>Its texts and buttons are added after this: it is drawn at the end of the frame.</summary>
+        public static void Tell(InfoDialogScreen dialog) => Add(dialog, () => new PcInfoPopup(dialog));
+
+        private static bool Add(KScreen dialog, Func<PcPopup> make)
+        {
+            if (part == null || part.Failed || questions.Exists(question => question.Screen == dialog))
+            {
+                return false;
+            }
+            questions.Add(make());
+            return true;
         }
 
         /// <summary>The colony is left: a pop-up that failed is tried again in the next one.</summary>
@@ -306,6 +318,24 @@ namespace GravitasToolkit.Features.PcHud
             float h = Mathf.Ceil(label.GetPreferredValues(label.text, w, 0f).y);
             UiKit.Place(label.rectTransform, x, y, w, h);
             return h;
+        }
+
+        /// <summary>What a pop-up says; more than <paramref name="room"/> scrolls. Returns its height.</summary>
+        protected float Body(string text, float x, float y, float w, float room)
+        {
+            float h = Wrapped(Window, "Text", text, x, y, w, 17f, T.T1, out LocText label);
+            label.AllowLinks = true;
+            if (h <= room)
+            {
+                return h;
+            }
+            UiScroll scroll = UiScroll.Create(Window, "Scroll", x, y, w + 12f, room);
+            PcKit.ThemeScrollbar(scroll);
+            label.transform.SetParent(scroll.Content, false);
+            h = Mathf.Ceil(label.GetPreferredValues(label.text, w - 8f, 0f).y);
+            UiKit.Place(label.rectTransform, 0f, 0f, w - 8f, h);
+            scroll.ContentHeight = h;
+            return room;
         }
 
         /// <summary>The tooltip the game gave to a piece of its own.</summary>

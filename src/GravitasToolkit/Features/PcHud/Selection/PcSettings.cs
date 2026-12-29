@@ -30,10 +30,22 @@ namespace GravitasToolkit.Features.PcHud
                 .Select(screen => screen.Key.screenInstance).ToList();
         }
 
-        /// <summary>The capacity first, a rocket's page in its own order, then the long lists after the short settings, and last who may deliver; the long list of plants after that.</summary>
+        /// <summary>The tab is named after the list it is about; "Overview" when it holds only settings.</summary>
+        public static string TabName()
+        {
+            List<SideScreenContent> screens = Screens();
+            return screens.Exists(screen => screen is ComplexFabricatorSideScreen) ? (string)PcSelectionText.RecipesTab
+                : screens.Exists(screen => screen is PlanterSideScreen) ? (string)PcSelectionText.PlantsTab
+                : screens.Exists(screen => screen is FilterableCompostSideScreen) ? (string)PcSelectionText.Accepts
+                : screens.Exists(screen => screen is TreeFilterableSideScreen || screen is SingleItemSelectionSideScreen) ? (string)PcSelectionText.StorageTab
+                : screens.Exists(screen => screen is FilterSideScreen) ? (string)PcSelectionText.FilterTab
+                : (string)PcSelectionText.Overview;
+        }
+
+        /// <summary>Inspect and the capacity first, a rocket's page in its own order, then the long lists after the short settings, and last who may deliver; the long list of plants after that.</summary>
         public static float Order(SideScreenContent screen)
         {
-            return PcSettingsRockets.Order(screen) ?? (screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen || screen is AssignableSideScreen || screen is SingleItemSelectionSideScreenBase ? 2 : screen is AutomatableSideScreen ? 3 : screen is PlanterSideScreen ? 4 : 1);
+            return PcSettingsRockets.Order(screen) ?? (screen is LoreBearerSideScreen ? -1 : screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen || screen is AssignableSideScreen || screen is SingleItemSelectionSideScreenBase ? 2 : screen is AutomatableSideScreen ? 3 : screen is PlanterSideScreen ? 4 : 1);
         }
 
         /// <summary>Another object is selected.</summary>
@@ -42,6 +54,7 @@ namespace GravitasToolkit.Features.PcHud
             opened.Clear();
             PcProduction.Reset();
             PcAssign.Reset();
+            PcCompost.Reset();
             PcPlanter.Reset();
             PcSettingsDials.Reset();
             PcSettingsPicks.Reset();
@@ -111,7 +124,7 @@ namespace GravitasToolkit.Features.PcHud
             }
             try
             {
-                return screen is AssignableSideScreen ? PcAssign.Shape(target) : screen is PlanterSideScreen planter ? PcPlanter.Shape(planter, target)
+                return screen is AssignableSideScreen ? PcAssign.Shape(target) : screen is PlanterSideScreen planter ? PcPlanter.Shape(planter, target) : screen is FilterableCompostSideScreen ? PcCompost.Shape()
                     : TagShape(screen) + PcSettingsDials.Shape(screen, target) + PcSettingsPicks.Shape(screen, target) + PcSettingsRockets.Shape(screen, target);
             }
             catch (Exception e)
@@ -186,27 +199,22 @@ namespace GravitasToolkit.Features.PcHud
                     on => automatable.SetAutomationOnly(!on));
                 PcMirror.Tip(line.gameObject, row.GetComponent<ToolTip>());
             }
+            else if (type == typeof(FilterableCompostSideScreen))
+            {
+                PcCompost.Draw(page, redraw);
+            }
             else if (screen is TagListSideScreen)
             {
                 return DrawTags(page, screen, redraw);
             }
             else if (type == typeof(LoreBearerSideScreen))
             {
-                LoreBearer lore = target.GetComponent<LoreBearer>();
-                // On the pod, which has more to offer, only while there is something to read.
-                if (lore.SidescreenButtonInteractable() || !PcPod.Serves(target))
-                {
-                    page.Section(screen.GetTitle());
-                    page.Button(lore.SidescreenButtonText, lore.SidescreenButtonTooltip, lore.SidescreenButtonInteractable(), () =>
-                    {
-                        lore.OnSidescreenButtonPressed();
-                        redraw();
-                    });
-                }
+                DrawLore(page, target, redraw);
             }
             else if (type == typeof(ButtonMenuSideScreen))
             {
-                DrawButtons(page, target, redraw);
+                // On what is no building (a locker, a wreck) they are why one clicks it.
+                DrawButtons(page, target, redraw, !target.TryGetComponent(out Building _));
             }
             else
             {
@@ -215,7 +223,7 @@ namespace GravitasToolkit.Features.PcHud
             return true;
         }
 
-        // ---- This mod's own lists (boosters of a robot, germs of a sensor, a compost's materials) ----
+        // ---- This mod's own lists (boosters of a robot, germs of a sensor) ----
 
         /// <summary>The list's rows as switches, with their pictures; a click is the list's own.</summary>
         private static bool DrawTags(PcPage page, SideScreenContent screen, System.Action redraw)
@@ -460,10 +468,28 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- Buttons ----
 
-        /// <summary>Whether all there is to set are the game's buttons (Analyze on a vent): they then stand on the first tab, not under Settings.</summary>
+        /// <summary>Inspect, on what has something to read: most Gravitas objects.</summary>
+        public static void DrawLore(PcPage page, GameObject target, System.Action redraw)
+        {
+            LoreBearer lore = target.GetComponent<LoreBearer>();
+            bool unread = lore.SidescreenButtonInteractable();
+            // On the pod, which has more to offer, only while there is something to read.
+            if (!unread && PcPod.Serves(target))
+            {
+                return;
+            }
+            page.Section(null);
+            page.Button(lore.SidescreenButtonText, lore.SidescreenButtonTooltip, unread, () =>
+            {
+                lore.OnSidescreenButtonPressed();
+                redraw();
+            }, unread);
+        }
+
+        /// <summary>Whether all there is to set, besides Inspect, are the game's buttons (Analyze on a vent): they then stand on the first tab, not under Settings.</summary>
         public static bool OnlyButtons()
         {
-            List<SideScreenContent> screens = Screens();
+            List<SideScreenContent> screens = Screens().Where(screen => !(screen is LoreBearerSideScreen)).ToList();
             return screens.Count > 0 && screens.All(screen => screen.GetType() == typeof(ButtonMenuSideScreen));
         }
 
@@ -495,7 +521,11 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
-            page.Section(buttons.Select(button => button.SidescreenTitle).FirstOrDefault(title => title != null));
+            string title = buttons.Select(button => button.SidescreenTitle).FirstOrDefault(text => text != null);
+            if (title != null || !Screens().Exists(screen => screen is LoreBearerSideScreen))
+            {
+                page.Section(title);
+            }
             foreach (ISidescreenButtonControl button in buttons)
             {
                 page.Button(Calm(button.SidescreenButtonText), button.SidescreenButtonTooltip, button.SidescreenButtonInteractable(), () =>

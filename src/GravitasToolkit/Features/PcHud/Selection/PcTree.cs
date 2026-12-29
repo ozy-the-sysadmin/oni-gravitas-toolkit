@@ -100,7 +100,7 @@ namespace GravitasToolkit.Features.PcHud
             page.Every(() =>
             {
                 int now = state();
-                fill.color = now == 1 ? t.Acc : now == 2 ? PcTheme.A(t.Acc, 0.45f) : Color.clear;
+                fill.color = now == 1 ? PcTheme.A(t.Acc, toggle != null ? 1f : 0.45f) : now == 2 ? PcTheme.A(t.Acc, 0.45f) : Color.clear;
                 edge.enabled = now == 0;
                 mark.enabled = now != 0;
                 mark.sprite = now == 2 ? PcGlyphs.Level(PcPriorityLevels.Standard) : UiGlyphs.Check;
