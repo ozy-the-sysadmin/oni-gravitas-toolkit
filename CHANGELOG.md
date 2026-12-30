@@ -2,6 +2,16 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.51.0 - 2026-12-30
+
+### New
+- Jorge: handy and charming (off by default): Jorge has the Mechatronics Engineering skill from the start, and chatting with Jorge can make Duplicants Overjoyed. <!-- JorgeEngineer -->
+- Minnow: born diver (off by default): Minnow has both swimming skills from the start and breathes in any kind of water. <!-- MinnowDiver -->
+- Better Breathing Stations (off by default): Duplicants low on breath prefer a nearby station to open air, which each station can turn off, and a station holds an amount of oxygen instead of 3 charges. <!-- PreferBreathingStations -->
+
+### Changed
+- Material values say "Heat conductivity" instead of only "Conductivity". <!-- PcHud -->
+
 ## v0.50.3 - 2026-12-30
 
 ### Changed
