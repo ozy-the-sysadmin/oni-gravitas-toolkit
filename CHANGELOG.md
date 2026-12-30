@@ -2,6 +2,15 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.50.2 - 2026-12-30
+
+### Changed
+- Compost: the Auto-Compost list has the same categories as a storage, with Polluted Dirt and Rot Piles in it, and you can untick them to keep them out of every Compost. <!-- FilterableCompost+PcHud -->
+
+### Fixed
+- Extra Duplicants: seen from behind, long hair and ponytails fall over the clothes instead of being cut off at the collar. <!-- ExtraDuplicants -->
+- Extra Duplicants: wide hair tucks under a hat instead of sticking out at the brim. <!-- ExtraDuplicants -->
+
 ## v0.50.1 - 2026-12-30
 
 ### Changed
