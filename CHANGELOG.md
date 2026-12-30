@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.50.3 - 2026-12-30
+
+### Changed
+- Critter cards show what the critter eats and leaves with live amounts, its mood, comfortable temperatures, what a ranch gets from it and when the next egg comes. <!-- PcHud -->
+
 ## v0.50.2 - 2026-12-30
 
 ### Changed
