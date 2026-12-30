@@ -2,6 +2,12 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.50.1 - 2026-12-30
+
+### Changed
+- PC interface: the first page of a building has it all: a plan of what goes in, what comes out and what is missing, its next errand, its settings, limits and material. Only buildings with a long list, such as recipes, keep a Details tab. <!-- PcHud -->
+- PC interface: the card of a building site shows the building as a blueprint that colours in as it is built, with its materials, what was brought and what is in stock. <!-- PcHud -->
+
 ## v0.50.0 - 2026-12-29
 
 ### New
