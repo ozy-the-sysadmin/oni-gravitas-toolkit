@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using GravitasToolkit.Core;
 using UnityEngine;
 
@@ -88,7 +89,7 @@ namespace GravitasToolkit.Features
             {
                 return;
             }
-            foreach (Tag kind in FilterableCompost.CompostableKinds())
+            foreach (Tag kind in FilterableCompost.AlwaysComposted().Concat(FilterableCompost.CompostableKinds()))
             {
                 HierarchyReferences refs = AddRow(kind, forceActive: false);
                 SetFixedText(refs.GetReference<LocText>("Label"), kind.ProperNameStripLink());
@@ -112,11 +113,10 @@ namespace GravitasToolkit.Features
         {
             SetHeader(FilterableCompost.ListHeader, FilterableCompost.ListHeaderShort);
             bool any = false;
-            DiscoveredResources discovered = DiscoveredResources.Instance;
             foreach (KeyValuePair<Tag, GameObject> row in rows)
             {
                 bool chosen = FilterableCompost.IsChosen(row.Key);
-                bool show = chosen || (discovered != null && discovered.IsDiscovered(row.Key));
+                bool show = FilterableCompost.IsListed(row.Key);
                 row.Value.GetComponent<HierarchyReferences>().GetReference<MultiToggle>("Toggle").ChangeState(chosen ? 1 : 0);
                 if (row.Value.activeSelf != show)
                 {

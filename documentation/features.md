@@ -128,7 +128,7 @@ Numbers and reasons of the `BuildingReworks*` features: [building-reworks.md](bu
 | `FoodStorageDefaults` | New Ration Boxes accept only foods that never spoil (and medicine), new Refrigerators and Mini Fridges only foods that spoil; foods discovered later follow while the filter is untouched. | on | no | `FoodStorageDefaultFilter` marker on storages built with the default | acceptance/FoodStorageDefaults.feature | Moono |
 | `BottleTransport` | Auto-Sweepers and Conveyor Loaders carry bottles and canisters. | **off** | yes | bottles held in Conveyor Loaders (game storage) | — | orig |
 | `EfficientSupply` + `…Detour` (12), `…BinTopUp` (100 kg) | Supply trips pick up more stacks nearby; bins top up in bigger steps. | on | no | nothing | — | orig |
-| `FilterableCompost` | Auto-Compost by item kind. | on | no | `FilterableCompostData` on the colony | — | orig |
+| `FilterableCompost` | Auto-Compost by item kind; Polluted Dirt and Rot Piles are ticked by default and can be unticked (then no Compost takes them). | on | no | `FilterableCompostData` on the colony | — | orig |
 | `NoManualDelivery` | "Allow Manual Deliveries" checkbox on hand-supplied buildings. | **off** | yes | the game's `Automatable` box | — | orig |
 | `RefuelWhenDisabled` + `…Fabricators` | Duplicants keep supplying buildings that are switched off. | on | no | nothing | — | orig |
 | `StorageCapacity` + `…Solid`, `…Food`, `…Liquid`, `…Gas` (1×) + `…ConveyorLoader` (1×) | Storage capacity multipliers; 1 = base game. | on | no | nothing | — | orig |

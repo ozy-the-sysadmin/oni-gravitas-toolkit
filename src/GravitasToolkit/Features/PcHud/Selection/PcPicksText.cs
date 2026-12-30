@@ -32,8 +32,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString EverythingElse = "Everything else";
 
         // A compost.
-        public static LocString AlwaysComposted = "always";
-        public static LocString CompostedFromFloor = "Ticked items are composted when found on the floor.";
+        public static LocString CompostedFromFloor = "Composted when found on the floor:";
+        public static LocString EveryCompost = "The choice counts for every Compost of the colony.";
         public static LocString Seeds = "Seeds";
         public static LocString Food = "Food";
         public static LocString OtherItems = "Other";

@@ -18,21 +18,33 @@ namespace GravitasToolkit.Features
         [Serialize]
         private List<string> kinds = new List<string>();
 
+        /// <summary>What a Compost takes unasked (Polluted Dirt, Rot Piles) and the player unticked.</summary>
+        [Serialize]
+        private List<string> refused = new List<string>();
+
         private readonly HashSet<Tag> chosen = new HashSet<Tag>();
+        private readonly HashSet<Tag> refusedKinds = new HashSet<Tag>();
 
         public int Count => chosen.Count;
 
         public bool Contains(Tag kind) => chosen.Contains(kind);
 
-        public void Set(Tag kind, bool on)
+        public void Set(Tag kind, bool on) => Set(chosen, kinds, kind, on);
+
+        public bool Refuses(Tag kind) => refusedKinds.Contains(kind);
+
+        public void SetRefused(Tag kind, bool on) => Set(refusedKinds, refused, kind, on);
+
+        public IEnumerable<Tag> Refused => refusedKinds;
+
+        private static void Set(HashSet<Tag> set, List<string> saved, Tag kind, bool on)
         {
-            bool changed = on ? chosen.Add(kind) : chosen.Remove(kind);
-            if (changed)
+            if (on ? set.Add(kind) : set.Remove(kind))
             {
-                kinds.Clear();
-                foreach (Tag tag in chosen)
+                saved.Clear();
+                foreach (Tag tag in set)
                 {
-                    kinds.Add(tag.Name);
+                    saved.Add(tag.Name);
                 }
             }
         }
@@ -49,16 +61,20 @@ namespace GravitasToolkit.Features
         [OnDeserialized]
         private void OnDeserialized()
         {
-            chosen.Clear();
-            if (kinds == null)
-            {
-                kinds = new List<string>();
-            }
-            foreach (string id in kinds)
+            kinds = kinds ?? new List<string>();
+            refused = refused ?? new List<string>();
+            Read(kinds, chosen);
+            Read(refused, refusedKinds);
+        }
+
+        private static void Read(List<string> saved, HashSet<Tag> set)
+        {
+            set.Clear();
+            foreach (string id in saved)
             {
                 if (!string.IsNullOrEmpty(id))
                 {
-                    chosen.Add(new Tag(id));
+                    set.Add(new Tag(id));
                 }
             }
         }

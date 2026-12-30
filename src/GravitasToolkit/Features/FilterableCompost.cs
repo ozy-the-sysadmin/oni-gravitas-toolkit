@@ -14,7 +14,7 @@ namespace GravitasToolkit.Features
     /// How the game composts: an item that can be composted has a Compostable component and a twin
     /// prefab "Compost&lt;id&gt;" carrying the Compostable tag, which is what the Compost building
     /// requests. The Compost button converts a stack into its twin with EntitySplitter.Split; Cancel
-    /// Compost converts it back. Rot Piles carry the Compostable tag themselves and are always composted.
+    /// Compost converts it back. Polluted Dirt and Rot Piles carry the Compostable tag themselves: every Compost takes them.
     /// The base game has no automatic marking.
     ///
     /// This feature:
@@ -25,7 +25,9 @@ namespace GravitasToolkit.Features
     ///    storage or a Duplicant), and one frame later converts a chosen, unmarked stack that is still
     ///    loose, as the Compost button would. Stacks loaded from the save, stacks the player has just
     ///    cancelled, mutant seeds and stacks marked for moving are left alone.
-    /// Turning the option off stops the marking; marked stacks stay marked and the choice is kept.
+    ///  - lets the player untick Polluted Dirt and Rot Piles, which every Compost then refuses (ManualDeliveryKG.ForbiddenTags,
+    ///    nothing the game saves or uses on a Compost).
+    /// Turning the option off stops the marking and the refusing; marked stacks stay marked and the choice is kept.
     /// </summary>
     [FeatureInfo(FeatureCategory.Storage, "building:Compost", Tags = FeatureTags.SavedWithColony, IdeaBy = "Sanchozz", IdeaMod = "Filterable Auto-Compost")]
     internal sealed class FilterableCompost : Feature
@@ -38,7 +40,7 @@ namespace GravitasToolkit.Features
         private static LocString StopText = "Stop Auto-Compost";
         private static LocString StopTooltip = "Stop marking {0} for compost automatically. Stacks already marked stay marked.";
         internal static LocString ListTitle = "Auto-Compost";
-        internal static LocString ListHeader = "Checked items are marked for compost whenever they are found lying on the floor. Polluted Dirt and Rot Piles are always composted.";
+        internal static LocString ListHeader = "Checked items are marked for compost whenever they are found lying on the floor. Unchecked, Polluted Dirt and Rot Piles are not brought to any Compost.";
         internal static LocString ListHeaderShort = "Compost when found on the floor";
         internal static LocString ListEmpty = "No compostable items discovered yet";
 
@@ -94,6 +96,8 @@ namespace GravitasToolkit.Features
                 nameof(OnRefreshUserMenu_Postfix), "Compostable.OnRefreshUserMenu");
             Postfix(AccessTools.Method(typeof(DetailsScreen), nameof(DetailsScreen.OnPrefabInit)),
                 nameof(DetailsScreen_OnPrefabInit_Postfix), "DetailsScreen.OnPrefabInit");
+            Postfix(AccessTools.Method(typeof(Compost), nameof(Compost.OnSpawn)),
+                nameof(Compost_OnSpawn_Postfix), "Compost.OnSpawn");
             Ticker.Update += OnFrame;
         }
 
@@ -102,7 +106,14 @@ namespace GravitasToolkit.Features
         internal static bool IsChosen(Tag kind)
         {
             FilterableCompostData data = FilterableCompostData.Instance;
-            return data != null && data.Contains(kind);
+            return data != null && (AlwaysComposted().Contains(kind) ? !data.Refuses(kind) : data.Contains(kind));
+        }
+
+        /// <summary>In the list once discovered, or when the player ticked it.</summary>
+        internal static bool IsListed(Tag kind)
+        {
+            return DiscoveredResources.Instance != null && DiscoveredResources.Instance.IsDiscovered(kind)
+                || FilterableCompostData.Instance != null && FilterableCompostData.Instance.Contains(kind);
         }
 
         internal static void ToggleKind(Tag kind)
@@ -110,6 +121,12 @@ namespace GravitasToolkit.Features
             FilterableCompostData data = FilterableCompostData.Instance;
             if (data == null)
             {
+                return;
+            }
+            if (AlwaysComposted().Contains(kind))
+            {
+                data.SetRefused(kind, !data.Refuses(kind));
+                instance.RefuseEverywhere();
                 return;
             }
             bool on = !data.Contains(kind);
@@ -156,6 +173,48 @@ namespace GravitasToolkit.Features
                 instance.kinds = found;
             }
             return instance.kinds;
+        }
+
+        // ---- Refusing ---------------------------------------------------------------------------
+
+        private static readonly Tag[] None = Array.Empty<Tag>();
+
+        /// <summary>Walks all buildings once, on a player's click or a toggle only.</summary>
+        private void RefuseEverywhere()
+        {
+            foreach (BuildingComplete building in Components.BuildingCompletes.Items)
+            {
+                if (building != null && building.TryGetComponent(out Compost compost))
+                {
+                    Refuse(compost);
+                }
+            }
+        }
+
+        /// <summary>Setting the tags cancels a delivery on its way, so only when they change.</summary>
+        private void Refuse(Compost compost)
+        {
+            FilterableCompostData data = FilterableCompostData.Instance;
+            Tag[] refused = Active && data != null ? data.Refused.ToArray() : None;
+            if (compost.TryGetComponent(out ManualDeliveryKG delivery) && !refused.SequenceEqual(delivery.ForbiddenTags ?? None))
+            {
+                delivery.ForbiddenTags = refused.Length > 0 ? refused : null;
+            }
+        }
+
+        private static void Compost_OnSpawn_Postfix(Compost __instance)
+        {
+            try
+            {
+                if (instance.Active)
+                {
+                    instance.Refuse(__instance);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("FilterableCompost.Compost", e);
+            }
         }
 
         /// <summary>What every Compost takes unasked (Polluted Dirt, Rot Piles): it carries the tag itself and is no marked twin.</summary>
@@ -311,12 +370,14 @@ namespace GravitasToolkit.Features
                 pending.Clear();
                 pendingFrame.Clear();
                 pendingSet.Clear();
+                RefuseEverywhere();
                 return;
             }
             if (SaveGame.Instance != null)
             {
                 SaveGame.Instance.gameObject.AddOrGet<FilterableCompostData>();
             }
+            RefuseEverywhere();
             // Stacks that appeared while the option was off.
             FilterableCompostData data = FilterableCompostData.Instance;
             if (data != null && data.Count != 0 && Game.Instance != null)

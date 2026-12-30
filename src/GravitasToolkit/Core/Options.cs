@@ -525,7 +525,7 @@ namespace GravitasToolkit.Core
         public bool WrangleAndCarry { get; set; } = true;
 
         // [FilterableCompost]
-        [Option("Filterable auto-compost", "Choose kinds of items to be marked for compost whenever they lie on the floor.\n• An Auto-Compost button on compostable items, a checklist on the Compost (seeds, shells, foods...).", Buildings)]
+        [Option("Filterable auto-compost", "Choose kinds of items to be marked for compost whenever they lie on the floor.\n• An Auto-Compost button on compostable items, a checklist on the Compost (seeds, shells, foods...).\n• Untick Polluted Dirt or Rot Piles to keep them out of every Compost.", Buildings)]
         [JsonProperty]
         public bool FilterableCompost { get; set; } = true;
 

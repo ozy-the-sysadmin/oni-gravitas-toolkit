@@ -70,7 +70,7 @@ namespace GravitasToolkit.Core
         public static LocString RefuelWhenDisabled = "Duplicants stop refuelling or stocking a building while automation or a power cut keeps it off.";
         public static LocString InstantSwitchToggle = "To flip a switch you select it and press the button in its side panel.";
         public static LocString MaterialProperties = "When choosing a building's material you see its decor and overheat effects; conductivity, heat capacity and melting point are only in the database.";
-        public static LocString FilterableCompost = "You mark each stack for compost with its Compost button; only Rot Piles are composted without being marked.";
+        public static LocString FilterableCompost = "You mark each stack for compost with its Compost button; Polluted Dirt and Rot Piles are always composted.";
         public static LocString CritterInventory = "The All Resources window lists no living critters; only the daily report counts wild and tame critters.";
         public static LocString AutoSuitDelivery = "A dock whose suit was taken stays empty until that suit is returned or you press Deliver Suit again.";
         public static LocString SpacePoiInfo = "A space point of interest shows its remaining mass and each element's share, not its maximum, refill rate or time until full.";

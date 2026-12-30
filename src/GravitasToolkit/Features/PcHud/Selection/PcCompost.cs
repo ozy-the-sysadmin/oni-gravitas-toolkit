@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace GravitasToolkit.Features.PcHud
 {
-    /// <summary>What a Compost takes: what it always accepts, then the kinds Auto-Compost (<see cref="FilterableCompost"/>) may mark for it.</summary>
+    /// <summary>What the colony's Composts take (<see cref="FilterableCompost"/>): Polluted Dirt and Rot Piles, then the kinds marked for them, in groups.</summary>
     internal static class PcCompost
     {
         private enum Group
@@ -25,7 +25,7 @@ namespace GravitasToolkit.Features.PcHud
         public static int Shape()
         {
             int n = 1;
-            foreach (Tag kind in Always().Concat(Kinds()))
+            foreach (Tag kind in Waste().Concat(Kinds()))
             {
                 n = n * 31 + kind.GetHash() + (FilterableCompost.IsChosen(kind) ? 1 : 0);
             }
@@ -38,16 +38,20 @@ namespace GravitasToolkit.Features.PcHud
             string search = kinds.Count > PcPickList.Few ? PcSettings.DrawSearch(page, PcPicksText.FindItem, 0f, redraw) : string.Empty;
             PcTree tree = new PcTree(page);
             bool any = false;
-            foreach (Tag tag in Always().Where(tag => Fits(tag, search)))
+            List<Tag> waste = Waste(), all = waste.Concat(kinds).ToList();
+            opened = opened ?? new HashSet<Group>(kinds.Where(FilterableCompost.IsChosen).Select(GroupOf));
+            if (all.Count > 0)
+            {
+                page.Section(FilterableCompost.ListTitle, () => string.Format(PcSelectionText.OfTotal, all.Count(FilterableCompost.IsChosen), all.Count));
+            }
+            foreach (Tag tag in waste.Where(tag => Fits(tag, search)))
             {
                 any = true;
-                tree.Leaf(tag.ProperNameStripLink(), Def.GetUISprite(tag), () => 1, null, () => PcSettings.Amount(tag), false, PcPicksText.AlwaysComposted);
+                Kind(tag, false);
             }
-            opened = opened ?? new HashSet<Group>(kinds.Where(FilterableCompost.IsChosen).Select(GroupOf));
-            if (kinds.Count > 0)
+            if (kinds.Count > 0 && search.Length == 0)
             {
-                page.Space(6f);
-                page.Section(FilterableCompost.ListTitle, () => string.Format(PcSelectionText.OfTotal, kinds.Count(FilterableCompost.IsChosen), kinds.Count));
+                page.Space(4f);
                 page.Paragraph(PcPicksText.CompostedFromFloor, PcTheme.Current.T2, 15f);
                 page.Space(4f);
             }
@@ -73,26 +77,29 @@ namespace GravitasToolkit.Features.PcHud
                 });
                 foreach (Tag tag in open ? shown : new List<Tag>())
                 {
-                    tree.Leaf(tag.ProperNameStripLink(), Def.GetUISprite(tag), () => FilterableCompost.IsChosen(tag) ? 1 : 0, () =>
-                    {
-                        FilterableCompost.ToggleKind(tag);
-                        redraw();
-                    }, () => PcSettings.Amount(tag), true);
+                    Kind(tag, true);
                 }
             }
             if (!any)
             {
                 page.Paragraph(PcPicksText.NotFound, PcTheme.Current.T2);
             }
+
+            void Kind(Tag tag, bool under)
+            {
+                tree.Leaf(tag.ProperNameStripLink(), Def.GetUISprite(tag), () => FilterableCompost.IsChosen(tag) ? 1 : 0, () =>
+                {
+                    FilterableCompost.ToggleKind(tag);
+                    redraw();
+                }, () => PcSettings.Amount(tag), under, tip: PcPicksText.EveryCompost);
+            }
         }
 
         private static bool Fits(Tag tag, string search) => search.Length == 0 || PcPickList.Has(tag.ProperNameStripLink(), search);
 
-        private static bool Known(Tag tag) => DiscoveredResources.Instance.IsDiscovered(tag);
+        private static List<Tag> Waste() => FilterableCompost.AlwaysComposted().Where(FilterableCompost.IsListed).ToList();
 
-        private static List<Tag> Always() => FilterableCompost.AlwaysComposted().Where(Known).ToList();
-
-        private static List<Tag> Kinds() => FilterableCompost.CompostableKinds().Where(tag => Known(tag) || FilterableCompost.IsChosen(tag)).ToList();
+        private static List<Tag> Kinds() => FilterableCompost.CompostableKinds().Where(FilterableCompost.IsListed).ToList();
 
         private static Group GroupOf(Tag tag)
         {

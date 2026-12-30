@@ -6026,7 +6026,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FILTERABLE_COMPOST.LIST_HEADER
 msgctxt "STRINGS.GRAVITASTOOLKIT.FILTERABLE_COMPOST.LIST_HEADER"
-msgid "Checked items are marked for compost whenever they are found lying on the floor. Polluted Dirt and Rot Piles are always composted."
+msgid "Checked items are marked for compost whenever they are found lying on the floor. Unchecked, Polluted Dirt and Rot Piles are not brought to any Compost."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.FILTERABLE_COMPOST.LIST_HEADER_SHORT
@@ -11161,7 +11161,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.FILTERABLE_COMPOST.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.FILTERABLE_COMPOST.TOOLTIP"
-msgid "Choose kinds of items to be marked for compost whenever they lie on the floor.\n• An Auto-Compost button on compostable items, a checklist on the Compost (seeds, shells, foods...)."
+msgid "Choose kinds of items to be marked for compost whenever they lie on the floor.\n• An Auto-Compost button on compostable items, a checklist on the Compost (seeds, shells, foods...).\n• Untick Polluted Dirt or Rot Piles to keep them out of every Compost."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.FOOD_STORAGE_DEFAULTS.NAME
@@ -13426,7 +13426,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FILTERABLE_COMPOST
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FILTERABLE_COMPOST"
-msgid "You mark each stack for compost with its Compost button; only Rot Piles are composted without being marked."
+msgid "You mark each stack for compost with its Compost button; Polluted Dirt and Rot Piles are always composted."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.FOOD_STORAGE_DEFAULTS
@@ -15864,11 +15864,6 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.PAUSED"
 msgid "PAUSED"
 msgstr ""
 
-#. STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.ALWAYS_COMPOSTED
-msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.ALWAYS_COMPOSTED"
-msgid "always"
-msgstr ""
-
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.ANALYSED_ARTIFACTS
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.ANALYSED_ARTIFACTS"
 msgid "Analyzed artifacts"
@@ -15896,7 +15891,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.COMPOSTED_FROM_FLOOR
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.COMPOSTED_FROM_FLOOR"
-msgid "Ticked items are composted when found on the floor."
+msgid "Composted when found on the floor:"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.DETECTS
@@ -15907,6 +15902,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.EVERYTHING_ELSE
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.EVERYTHING_ELSE"
 msgid "Everything else"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.EVERY_COMPOST
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.EVERY_COMPOST"
+msgid "The choice counts for every Compost of the colony."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.PICKS.FILTERED_OUTPUT
