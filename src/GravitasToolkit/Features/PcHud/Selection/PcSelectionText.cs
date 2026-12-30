@@ -74,8 +74,11 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString ClearingPlace = "Clearing the place first";
         /// <summary>{0}: how far it is, such as 35%.</summary>
         public static LocString BeingBuilt = "Being built, {0}";
-        public static LocString Materials = "Materials";
         public static LocString Delivered = "Delivered";
+        public static LocString NobodyReaches = "No Duplicant can reach it";
+        public static LocString TilesToClear = "Tiles to clear: {0}";
+        public static LocString WillNeed = "It will need";
+        public static LocString WillGive = "It will give";
         public static LocString NoneHere = "None in stock";
         public static LocString BuildingSite = "Building site";
         public static LocString HaveInStock = "{0} in stock";
@@ -106,11 +109,14 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString OfFull = "of {0}";
         public static LocString InTheWay = "{0} is in the way";
         public static LocString TooLittle = "Not enough coming in";
+        /// <summary>{0}: a rate ("up to 2000 g/s").</summary>
+        public static LocString UpTo = "up to {0}";
+        /// <summary>Of a steam turbine.</summary>
+        public static LocString InletsOpen = "{0} of {1} inlets open";
         public static LocString NoneInside = "None inside";
-        public static LocString InsideIt = "Inside";
         public static LocString NotUsed = "Not used here";
         public static LocString OrHotter = "{0} or hotter";
-        public static LocString InsideAt = "{0} inside, {1}";
+        public static LocString InsideAt = "Has {0}, {1}";
         public static LocString Power = "Power";
         public static LocString Heat = "Heat";
         public static LocString OverheatsAt = "Overheats at";
@@ -120,7 +126,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString GasPressure = "Gas pressure";
         public static LocString StopsAbove = "Stops above {0}";
         public static LocString Uptime = "Uptime";
-        public static LocString UptimeBefore = "Last cycle {0}, last 5 cycles {1}";
+        public static LocString UptimeBefore = "{0} over 5 cycles";
+        public static LocString UptimeLast = "Last cycle: {0}";
         public static LocString Conductivity = "Conductivity";
         public static LocString ConductivityValue = "Conductivity {0}";
         public static LocString HeatCapacity = "Heat capacity";

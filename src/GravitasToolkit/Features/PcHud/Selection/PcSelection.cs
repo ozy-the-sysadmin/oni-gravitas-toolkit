@@ -812,7 +812,7 @@ namespace GravitasToolkit.Features.PcHud
                 LocText label = PcKit.Label(row, "Text", string.Empty, textX - 3f, 0f, w - textX - 12f, 20f, 17f, T.T0, true);
                 label.textWrappingMode = TextWrappingModes.Normal;
                 label.overflowMode = TextOverflowModes.Overflow;
-                string first = UiText.Plain(entry.GetName());
+                string first = PcSite.Problem(target, entry);
                 UiKit.SetText(label, first);
                 float textH = Mathf.Ceil(label.GetPreferredValues(first, w - textX - 12f, 0f).y);
                 float h = textH + 12f;
@@ -833,7 +833,7 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 ToolTip tip = row.gameObject.AddOrGet<ToolTip>();
                 tip.OnToolTip = () => entry.item.GetTooltip(entry.data);
-                head.Every(() => UiKit.SetText(label, UiText.Plain(entry.GetName())));
+                head.Every(() => UiKit.SetText(label, PcSite.Problem(target, entry)));
                 y += h;
             }
             box.sizeDelta = new Vector2(w, y + 4f);

@@ -302,14 +302,13 @@ into the new card when the card is drawn again.
   stay clickable. A status another part of the card already shows is left out (`PcProduction.Tells`).
 - **Contents**: buildings with a capacity setting (storage bins) have none, their own settings show it. An item is "not used
   here" only when nothing in the building takes it, gives it or cools with it (`PcInside.Unwanted`).
-- **Details of a building** (`PcDetails`): Inside (only what it cannot use, or what a reservoir holds), Uses, Makes, its
-  limits, then whatever else the game or another mod says, then its material (`PcMaterialFacts`) with Change, which
-  replaces the game's Material tab (kept for a building site). A rate is "620 of 1000 g/s" and one value when full.
-  A line of the game is left out only when a row of ours says the same (`ownLines`, `ownStates`, `told`); an unknown
-  one always shows. Power opens the circuit in a second card (`PcCircuit`), which stays open from building to building.
+- **Details of a building** (`PcDetails`, drawn by `PcPlan`): the building on blueprint paper, with what it uses at its left and what it makes at its right (now, of what it can; what is inside, or in
+  colour why it gets too little). A building nothing flows through has its requirements and effects there instead. Under it, tiles: its limits, uptime and the game's
+  other requirements and effects, with an icon found by the game's own text, so in every language. Then the statuses and its material (`PcMaterialFacts`), with Change. A line
+  of the game is left out only when the card says the same (`ownLines`, `ownStates`, `told`); an unknown one always shows. Power opens the circuit in a second card (`PcCircuit`), which stays open from building to building.
 - **Vent** (`PcVent`): Overview is ours; Details keeps every line of the game, also Geyser Calculator's.
 - **Material by itself** (`PcMatter`: loose piece, natural tile, liquid, gas): one page, so no tabs.
-- **Building site** (`PcSite`): how far it is under the name, each material with what was brought (its germs) or what is in stock, then the game's requirements, effects and description. The site's own properties and germs are a placeholder, so left out.
+- **Building site** (`PcSite`): how far it is under the name, the building as a blueprint that colours in from the bottom as it is built (its size, the tiles to clear), each material with what was brought (its germs) or what is in stock, then the game's requirements and effects as tiles, and its description. The site's own properties and germs are a placeholder, so left out.
 - **Who uses it** (`PcAssign`, the game's AssignableSideScreen): on Overview for items, among the settings of a building. Only Duplicants the game lets have it can be clicked; those on other asteroids are folded. The game's room rule is kept.
 - **Farms and planters** (`PcPlanter`, the game's PlanterSideScreen): one searchable list of plants, by name, by what they
   give or use. Too cold or too warm ones come last, those without a seed or for another facing are folded. The game's

@@ -9,8 +9,8 @@ using UnityEngine;
 namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
-    /// The Details of a building: what it uses and makes now, against what it can, why it gets too little, its limits and
-    /// its material. What the game or another mod says beyond that follows as lines (<see cref="Rest"/>).
+    /// The Details of a building: its plan with what it uses and makes now, against what it can, and why it gets too little
+    /// (<see cref="PcPlan"/>), its limits and effects, and its material. What the game or another mod says beyond that follows as lines (<see cref="Rest"/>).
     /// </summary>
     internal static class PcDetails
     {
@@ -73,10 +73,12 @@ namespace GravitasToolkit.Features.PcHud
         public static void Draw(PcPage page, GameObject target, System.Action redraw, System.Action others)
         {
             told.Clear();
-            Inside(page, target);
-            Uses(page, target, redraw);
-            Makes(page, target, redraw);
-            Limits(page, target);
+            PcPlan plan = new PcPlan();
+            List<PcPlan.Tile> tiles = new List<PcPlan.Tile>();
+            Inside(plan, target);
+            Uses(plan, target, redraw);
+            Makes(plan, target, redraw);
+            Limits(tiles, target);
             foreach (LocString line in new[]
             {
                 UI.BUILDINGEFFECTS.DECORPROVIDED, UI.BUILDINGEFFECTS.REQUIRESLIQUIDINPUT, UI.BUILDINGEFFECTS.REQUIRESLIQUIDOUTPUT, UI.BUILDINGEFFECTS.REQUIRESLIQUIDOUTPUTS, UI.BUILDINGEFFECTS.REQUIRESGASINPUT,
@@ -86,19 +88,60 @@ namespace GravitasToolkit.Features.PcHud
                 told.Add(PcGamePanel.NameOf(UiText.Plain(line)));
             }
             Known(target);
-            if (target.TryGetComponent(out LogicPorts ports))
+            Ports(target, told);
+            SimpleInfoScreen info = PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info);
+            HashSet<string> written = new HashSet<string>();
+            List<LocText> needs = Lines(info.requirementsPanel, told, written), effects = Lines(info.effectsPanel, told, written);
+            // Where nothing flows, what it needs or does stands beside it instead.
+            bool still = plan.In.Count + plan.Out.Count == 0;
+            if (still)
             {
-                // The automation overlay shows them on the building.
-                told.Add(UiText.Plain(UI.LOGIC_PORTS.INPUT_PORTS).Trim());
-                told.Add(UiText.Plain(UI.LOGIC_PORTS.OUTPUT_PORTS).Trim());
-                foreach (LogicPorts.Port port in (ports.inputPortInfo ?? Array.Empty<LogicPorts.Port>()).Concat(ports.outputPortInfo ?? Array.Empty<LogicPorts.Port>()))
+                plan.In.AddRange(Taken(needs).Select(PcPlan.FlowOf));
+            }
+            if (plan.Out.Count == 0)
+            {
+                plan.Out.AddRange(Taken(effects).Select(PcPlan.FlowOf));
+                if (still && plan.Out.Count < MostLines && target.TryGetComponent(out DecorProvider decor) && decor.decor.GetTotalValue() > 0f)
                 {
-                    told.Add(PcGamePanel.NameOf(UiText.Plain(port.description).Trim()));
+                    PcPage.Fact fact = PcMaterialFacts.Decor(decor);
+                    plan.Out.Add(new PcPlan.Flow { Icon = Assets.GetSprite("overlay_decor"), Name = fact.Name, Value = fact.Value, Small = () => fact.Tip });
                 }
             }
-            Rest(page, target, ownLines, told);
+            plan.Draw(page, target);
+            tiles.AddRange(needs.Concat(effects).Select(PcPlan.TileOf));
+            if (tiles.Count > 0)
+            {
+                page.Space(plan.In.Count + plan.Out.Count > 0 ? 10f : 14f);
+                PcPlan.Tiles(page, tiles);
+            }
+            Rest(page, target, ownLines, null);
             others();
             PcMaterialFacts.Draw(page, target, redraw);
+        }
+
+        private const int MostLines = 4;
+
+        /// <summary>The first lines, taken out of the list.</summary>
+        private static List<LocText> Taken(List<LocText> lines)
+        {
+            List<LocText> first = lines.Take(MostLines).ToList();
+            lines.RemoveRange(0, first.Count);
+            return first;
+        }
+
+        /// <summary>The names of its automation ports: the automation overlay shows them on the building.</summary>
+        public static void Ports(GameObject building, HashSet<string> names)
+        {
+            if (!building.TryGetComponent(out LogicPorts ports))
+            {
+                return;
+            }
+            names.Add(UiText.Plain(UI.LOGIC_PORTS.INPUT_PORTS).Trim());
+            names.Add(UiText.Plain(UI.LOGIC_PORTS.OUTPUT_PORTS).Trim());
+            foreach (LogicPorts.Port port in (ports.inputPortInfo ?? Array.Empty<LogicPorts.Port>()).Concat(ports.outputPortInfo ?? Array.Empty<LogicPorts.Port>()))
+            {
+                names.Add(PcGamePanel.NameOf(UiText.Plain(port.description).Trim()));
+            }
         }
 
         /// <summary>Lines of the game that another part of the card tells.</summary>
@@ -198,7 +241,9 @@ namespace GravitasToolkit.Features.PcHud
 
         private static string Watts(float now, float full) => Part(now, full, watts => GameUtil.GetFormattedWattage(watts));
 
-        private static void Thing(PcPage page, Tag tag, Func<string> small, Func<Color> smallColour, Func<string> value, float full, Storage storage = null)
+        /// <param name="supply">What it has of it or lacks, for something that goes in; in <paramref name="colour"/> when it is trouble.</param>
+        /// <param name="leaves">A third line, for something that comes out.</param>
+        private static PcPlan.Flow Thing(Tag tag, Func<string> value, float full, Storage storage = null, Func<string> supply = null, Func<Color> colour = null, Func<string> leaves = null)
         {
             // A group of materials (filtration medium) has no picture: the one inside, else the first there is.
             GameObject one = ElementLoader.GetElement(tag) != null || Assets.TryGetPrefab(tag) != null ? null
@@ -206,7 +251,12 @@ namespace GravitasToolkit.Features.PcHud
             Tuple<Sprite, Color> picture = one != null ? Def.GetUISprite(one) : Def.GetUISprite(tag);
             string name = UiText.Plain(tag.ProperName());
             told.Add(name);
-            page.Thing(picture?.first, picture?.second, name, small, value, smallColour, tip: PerCycle(full));
+            told.Add(UiText.Plain(string.Format(UI.BUILDINGEFFECTS.REQUIRESELEMENT, name)));
+            return new PcPlan.Flow
+            {
+                Icon = picture?.first, Tint = picture?.second ?? Color.white, Name = name, Value = value, Small = supply ?? (string.IsNullOrEmpty(leaves?.Invoke()) ? null : leaves), SmallColour = colour,
+                Tip = () => string.Join("\n", new[] { name, PerCycle(full), supply?.Invoke() ?? leaves?.Invoke() }.Where(line => !string.IsNullOrEmpty(line))),
+            };
         }
 
         private static bool Runs(GameObject target) => target != null && target.TryGetComponent(out Operational operational) && operational.IsActive;
@@ -250,9 +300,8 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>What it cannot use, and what a reservoir holds.</summary>
-        private static void Inside(PcPage page, GameObject target)
+        private static void Inside(PcPlan plan, GameObject target)
         {
-            Block block = new Block(page, PcSelectionText.InsideIt);
             bool store = target.TryGetComponent(out Reservoir reservoir);
             foreach (PcInside.Item item in PcInside.Items(target))
             {
@@ -264,14 +313,16 @@ namespace GravitasToolkit.Features.PcHud
                 bool unwanted = item.Unwanted;
                 Func<PcInside.Item> now = () => target == null ? item : PcInside.Items(target).Find(one => one.Tag == tag) ?? item;
                 Tuple<Sprite, Color> picture = Def.GetUISprite(tag);
-                block.Page.Thing(picture?.first, picture?.second, item.Name, () => unwanted ? string.Format(PcSelectionText.Subtitle, PcSelectionText.NotUsed, GameUtil.GetFormattedTemperature(now().Temperature)) : GameUtil.GetFormattedTemperature(now().Temperature),
-                    () => store ? Part(now().Mass, reservoir.storage.capacityKg, mass => GameUtil.GetFormattedMass(mass)) : now().AmountText, () => unwanted ? T.Bad : T.T2, () => unwanted ? T.Bad : T.T0);
+                plan.In.Add(new PcPlan.Flow
+                {
+                    Icon = picture?.first, Tint = picture?.second ?? Color.white, Name = item.Name, Value = () => store ? Part(now().Mass, reservoir.storage.capacityKg, mass => GameUtil.GetFormattedMass(mass)) : now().AmountText,
+                    Small = () => unwanted ? PcSelectionText.NotUsed : GameUtil.GetFormattedTemperature(now().Temperature), SmallColour = () => unwanted ? T.Bad : T.T2, Tip = () => now().Tip,
+                });
             }
         }
 
-        private static void Uses(PcPage page, GameObject target, System.Action redraw)
+        private static void Uses(PcPlan plan, GameObject target, System.Action redraw)
         {
-            Block block = new Block(page, PcSelectionText.Uses);
             HashSet<Tag> drawn = new HashSet<Tag>();
             bool several = target.GetComponents<ElementConverter>().Length > 1;
             foreach (ElementConverter converter in target.GetComponents<ElementConverter>())
@@ -287,8 +338,8 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     Color colour = T.T2;
                     // With several conversions each takes something else: the one it does without is no trouble.
-                    Thing(block.Page, tag, () => of == null ? string.Empty : Supply(target, tag, of.storage, of.GetMassConsumptionRateWithModifiers(of.consumedElements[at]), of.consumedElements[at].Rate, out colour), () => several && colour == T.Att ? T.T2 : colour,
-                        () => of == null ? string.Empty : Rate(of.consumedElements[at].Rate, of.GetMassConsumptionRateWithModifiers(of.consumedElements[at])), of.GetMassConsumptionRateWithModifiers(of.consumedElements[at]), of.storage);
+                    plan.In.Add(Thing(tag, () => of == null ? string.Empty : Rate(of.consumedElements[at].Rate, of.GetMassConsumptionRateWithModifiers(of.consumedElements[at])), of.GetMassConsumptionRateWithModifiers(of.consumedElements[at]), of.storage,
+                        () => of == null ? string.Empty : Supply(target, tag, of.storage, of.GetMassConsumptionRateWithModifiers(of.consumedElements[at]), of.consumedElements[at].Rate, out colour), () => several && colour == T.Att ? T.T2 : colour));
                 }
             }
             if (target.TryGetComponent(out EnergyGenerator generator) && generator.formula.inputs != null)
@@ -300,12 +351,29 @@ namespace GravitasToolkit.Features.PcHud
                         continue;
                     }
                     Color colour = T.T2;
-                    Thing(block.Page, input.tag, () => generator == null ? string.Empty : Supply(target, input.tag, generator.storage, input.consumptionRate * 0.2f, 0f, out colour), () => colour,
-                        () => Rate(Runs(target) ? input.consumptionRate : 0f, input.consumptionRate), input.consumptionRate, generator.storage);
+                    plan.In.Add(Thing(input.tag, () => Rate(Runs(target) ? input.consumptionRate : 0f, input.consumptionRate), input.consumptionRate, generator.storage,
+                        () => generator == null ? string.Empty : Supply(target, input.tag, generator.storage, input.consumptionRate * 0.2f, 0f, out colour), () => colour));
                 }
+            }
+            if (target.TryGetComponent(out SteamTurbine turbine))
+            {
+                PcPlan.Flow steam = Thing(ElementLoader.FindElementByHash(turbine.srcElem).tag, () => string.Format(PcSelectionText.UpTo, PerSecond(turbine.pumpKGRate)), turbine.pumpKGRate);
+                steam.Small = () => turbine == null ? string.Empty : string.Format(PcSelectionText.InletsOpen, turbine.TotalInputs - turbine.BlockedInputs, turbine.TotalInputs);
+                steam.SmallColour = () => turbine != null && turbine.BlockedInputs > 0 ? T.Att : T.T2;
+                plan.In.Add(steam);
             }
             foreach (ElementConsumer consumer in target.GetComponents<ElementConsumer>())
             {
+                if (consumer.configuration != ElementConsumer.Configuration.Element && consumer.showDescriptor)
+                {
+                    // A pump.
+                    ElementConsumer of = consumer;
+                    bool gas = of.configuration == ElementConsumer.Configuration.AllGas;
+                    string kind = UiText.Plain(gas ? ELEMENTS.STATE.GAS : ELEMENTS.STATE.LIQUID);
+                    told.Add(kind);
+                    told.Add(UiText.Plain(string.Format(UI.BUILDINGEFFECTS.REQUIRESELEMENT, kind)));
+                    plan.In.Add(new PcPlan.Flow { Icon = Assets.GetSprite(gas ? "overlay_gasvent" : "overlay_liquidvent"), Name = kind, Value = () => of == null ? string.Empty : PerSecond(of.AverageConsumeRate), Small = () => of == null ? string.Empty : string.Format(PcSelectionText.OfFull, PerSecond(of.consumptionRate)), Tip = () => PerCycle(of.consumptionRate) });
+                }
                 if (!consumer.showInStatusPanel || consumer.configuration != ElementConsumer.Configuration.Element)
                 {
                     continue;
@@ -314,31 +382,34 @@ namespace GravitasToolkit.Features.PcHud
                 if (element != null && element.id != SimHashes.Vacuum && drawn.Add(element.tag))
                 {
                     ElementConsumer of = consumer;
-                    Thing(block.Page, element.tag, null, null, () => of == null ? string.Empty : Rate(of.AverageConsumeRate, of.consumptionRate), of.consumptionRate);
+                    plan.In.Add(Thing(element.tag, () => of == null ? string.Empty : Rate(of.AverageConsumeRate, of.consumptionRate), of.consumptionRate));
                 }
             }
             if (target.TryGetComponent(out EnergyConsumer power) && power.WattsNeededWhenActive > 0f)
             {
-                Power(block.Page, target, () => power == null ? string.Empty : Watts(power.WattsUsed, power.WattsNeededWhenActive), redraw);
+                plan.In.Add(Power(target, () => power == null ? string.Empty : Watts(power.WattsUsed, power.WattsNeededWhenActive), redraw));
             }
         }
 
         /// <summary>The row that opens the circuit.</summary>
-        private static void Power(PcPage page, GameObject target, Func<string> value, System.Action redraw)
+        private static PcPlan.Flow Power(GameObject target, Func<string> value, System.Action redraw)
         {
             told.Add(PcGamePanel.NameOf(UiText.Plain(UI.BUILDINGEFFECTS.REQUIRESPOWER)));
             Color colour = T.T2;
-            page.Thing(Assets.GetSprite("overlay_power"), T.T0, PcSelectionText.Power, () => PcCircuit.Summary(target, out colour), value, () => colour, null, PcCircuit.Of(target) == ushort.MaxValue ? null : (System.Action)(() =>
+            return new PcPlan.Flow
             {
-                PcCircuit.Open = !PcCircuit.Open;
-                redraw();
-            }), true);
+                Icon = Assets.GetSprite("overlay_power"), Name = PcSelectionText.Power, Value = value, Small = () => PcCircuit.Summary(target, out colour), SmallColour = () => colour, Tip = () => PcCircuit.Summary(target, out _),
+                Click = PcCircuit.Of(target) == ushort.MaxValue ? null : (System.Action)(() =>
+                {
+                    PcCircuit.Open = !PcCircuit.Open;
+                    redraw();
+                }),
+            };
         }
 
-        private static void Makes(PcPage page, GameObject target, System.Action redraw)
+        private static void Makes(PcPlan plan, GameObject target, System.Action redraw)
         {
             bool carries = target.TryGetComponent(out Wire _) || target.TryGetComponent(out WireUtilityNetworkLink _);
-            Block block = new Block(page, carries ? null : (string)PcSelectionText.Makes);
             ElementConverter[] converters = target.GetComponents<ElementConverter>();
             HashSet<Tag> drawn = new HashSet<Tag>();
             foreach (ElementConverter converter in converters)
@@ -356,15 +427,14 @@ namespace GravitasToolkit.Features.PcHud
                     {
                         continue;
                     }
-                    Thing(block.Page, tag, () => of == null ? string.Empty : Leaves(of, at, tag), null,
-                        () => of == null ? string.Empty : Made(converters, of.outputElements[at].elementHash), of.GetMassGenerationRateWithModifiers(of.outputElements[at]));
+                    plan.Out.Add(Thing(tag, () => of == null ? string.Empty : Made(converters, of.outputElements[at].elementHash), of.GetMassGenerationRateWithModifiers(of.outputElements[at]), leaves: () => of == null ? string.Empty : Leaves(of, at, tag)));
                 }
             }
             if (target.TryGetComponent(out EnergyGenerator burner) && burner.formula.outputs != null)
             {
                 foreach (EnergyGenerator.OutputItem output in burner.formula.outputs)
                 {
-                    Thing(block.Page, ElementLoader.FindElementByHash(output.element).tag, null, null, () => Rate(Runs(target) ? output.creationRate : 0f, output.creationRate), output.creationRate);
+                    plan.Out.Add(Thing(ElementLoader.FindElementByHash(output.element).tag, () => Rate(Runs(target) ? output.creationRate : 0f, output.creationRate), output.creationRate));
                 }
             }
             foreach (BuildingElementEmitter emitter in target.GetComponents<BuildingElementEmitter>())
@@ -372,23 +442,28 @@ namespace GravitasToolkit.Features.PcHud
                 BuildingElementEmitter of = emitter;
                 if (of.EmitRate > 0f)
                 {
-                    Thing(block.Page, ElementLoader.FindElementByHash(of.Element).tag, null, null, () => of == null ? string.Empty : Rate(of.AverageEmitRate, of.EmitRate), of.EmitRate);
+                    plan.Out.Add(Thing(ElementLoader.FindElementByHash(of.Element).tag, () => of == null ? string.Empty : Rate(of.AverageEmitRate, of.EmitRate), of.EmitRate));
                 }
+            }
+            if (target.TryGetComponent(out SteamTurbine turbine))
+            {
+                plan.Out.Add(Thing(ElementLoader.FindElementByHash(turbine.destElem).tag, () => string.Format(PcSelectionText.UpTo, PerSecond(turbine.pumpKGRate)), turbine.pumpKGRate, leaves: () => GameUtil.GetFormattedTemperature(turbine.outputElementTemperature)));
             }
             if (target.TryGetComponent(out Generator generator))
             {
-                Power(block.Page, target, () => generator == null ? string.Empty
-                    : Watts(Watt(generator), generator.WattageRating), redraw);
+                plan.Out.Add(Power(target, () => generator == null ? string.Empty : Watts(Watt(generator), generator.WattageRating), redraw));
             }
             else if (target.TryGetComponent(out Battery battery))
             {
-                Power(block.Page, target, () => battery == null ? string.Empty : Part(battery.JoulesAvailable, battery.Capacity, joules => GameUtil.GetFormattedJoules(joules)), redraw);
+                plan.Out.Add(Power(target, () => battery == null ? string.Empty : Part(battery.JoulesAvailable, battery.Capacity, joules => GameUtil.GetFormattedJoules(joules)), redraw));
             }
             else if (carries)
             {
-                Power(block.Page, target, () => PcCircuit.Load(target), redraw);
+                PcPlan.Flow load = Power(target, () => PcCircuit.Load(target), redraw);
+                load.Small = null;
+                plan.Out.Add(load);
             }
-            Heat(block, target);
+            Heat(plan, target);
         }
 
         /// <summary>How much of a product all conversions make, of what the running one can, else the largest.</summary>
@@ -424,7 +499,7 @@ namespace GravitasToolkit.Features.PcHud
             return output.minOutputTemperature > 0f && !output.useEntityTemperature ? string.Format(PcSelectionText.OrHotter, GameUtil.GetFormattedTemperature(output.minOutputTemperature)) : string.Empty;
         }
 
-        private static void Heat(Block block, GameObject target)
+        private static void Heat(PcPlan plan, GameObject target)
         {
             BuildingDef def = target.GetComponent<Building>().Def;
             float full = def.ExhaustKilowattsWhenActive + def.SelfHeatKilowattsWhenActive;
@@ -434,7 +509,7 @@ namespace GravitasToolkit.Features.PcHud
                 return;
             }
             told.Add(PcGamePanel.NameOf(UiText.Plain(UI.BUILDINGEFFECTS.HEATGENERATED)));
-            block.Page.Thing(Assets.GetSprite("overlay_temperature"), T.T0, PcSelectionText.Heat, null, () =>
+            Func<string> made = () =>
             {
                 if (target == null)
                 {
@@ -443,7 +518,8 @@ namespace GravitasToolkit.Features.PcHud
                 // The game keeps the last sum of a building that stopped.
                 float now = target.TryGetComponent(out Operational operational) && !operational.IsActive ? 0f : Kilowatts(handle);
                 return Part(now, full, kilowatts => GameUtil.GetFormattedHeatEnergyRate(Rounded(kilowatts * 1000f)));
-            });
+            };
+            plan.Out.Add(new PcPlan.Flow { Icon = Assets.GetSprite("overlay_temperature"), Name = PcSelectionText.Heat, Value = made });
         }
 
         /// <summary>Four digits: the game writes heat with every decimal it has.</summary>
@@ -459,30 +535,38 @@ namespace GravitasToolkit.Features.PcHud
 
         private static float Kilowatts(HandleVector<int>.Handle handle) => GameComps.StructureTemperatures.GetPayload(handle).TotalEnergyProducedKW;
 
-        private static void Limits(PcPage page, GameObject target)
+        private static void Limits(List<PcPlan.Tile> tiles, GameObject target)
         {
-            Block block = new Block(page, null);
             if (target.TryGetComponent(out Overheatable hot) && target.GetComponent<Building>().Def.Overheatable && target.TryGetComponent(out PrimaryElement body))
             {
                 told.Add(PcGamePanel.NameOf(UiText.Plain(UI.BUILDINGEFFECTS.OVERHEAT_TEMP)));
                 Func<float> left = () => hot == null ? 0f : hot.OverheatTemperature - body.Temperature;
-                block.Page.Thing(Assets.GetSprite("overlay_temperature"), T.T0, PcSelectionText.OverheatsAt,
-                    () => string.Format(left() < 0f ? PcSelectionText.DegreesOver : PcSelectionText.DegreesLeft, GameUtil.GetFormattedTemperature(Mathf.Abs(left()), GameUtil.TimeSlice.None, GameUtil.TemperatureInterpretation.Relative)),
-                    () => hot == null ? string.Empty : GameUtil.GetFormattedTemperature(hot.OverheatTemperature), null, () => left() < 0f ? T.Bad : left() < Near ? T.Att : T.T0);
+                tiles.Add(new PcPlan.Tile
+                {
+                    Icon = Assets.GetSprite("overlay_temperature"), Value = () => hot == null ? string.Empty : GameUtil.GetFormattedTemperature(hot.OverheatTemperature), Colour = () => left() < 0f ? T.Bad : left() < Near ? T.Att : T.T0,
+                    Name = () => string.Format(PcSelectionText.Subtitle, PcSelectionText.OverheatsAt,
+                        string.Format(left() < 0f ? PcSelectionText.DegreesOver : PcSelectionText.DegreesLeft, GameUtil.GetFormattedTemperature(Mathf.Abs(left()), GameUtil.TimeSlice.None, GameUtil.TemperatureInterpretation.Relative))),
+                });
             }
             float most = target.TryGetComponent(out Electrolyzer electrolyzer) ? electrolyzer.maxMass : target.TryGetComponent(out RustDeoxidizer rust) ? rust.maxMass : 0f;
             if (most > 0f)
             {
                 CellOffset offset = electrolyzer != null ? electrolyzer.emissionOffset : CellOffset.none;
                 Func<float> mass = () => target == null ? 0f : Grid.Mass[Grid.OffsetCell(Grid.PosToCell(target.transform.GetPosition()), offset)];
-                block.Page.Thing(Assets.GetSprite("overlay_oxygen"), T.T0, PcSelectionText.GasPressure, () => string.Format(PcSelectionText.StopsAbove, GameUtil.GetFormattedMass(most)),
-                    () => GameUtil.GetFormattedMass(mass()), null, () => mass() > most ? T.Bad : T.T0);
+                tiles.Add(new PcPlan.Tile
+                {
+                    Icon = Assets.GetSprite("overlay_oxygen"), Value = () => GameUtil.GetFormattedMass(mass()), Colour = () => mass() > most ? T.Bad : T.T0,
+                    Name = () => string.Format(PcSelectionText.StopsAbove, GameUtil.GetFormattedMass(most)), Tip = () => PcSelectionText.GasPressure,
+                });
             }
             if (target.TryGetComponent(out Operational operational) && (target.TryGetComponent(out LogicPorts _) || target.TryGetComponent(out EnergyConsumer _) || target.TryGetComponent(out Battery _)))
             {
-                block.Page.Thing(Clock, T.T0, PcSelectionText.Uptime,
-                    () => operational == null ? string.Empty : string.Format(PcSelectionText.UptimeBefore, Percent(operational.GetLastCycleUptime()), Percent(operational.GetUptimeOverCycles(5))),
-                    () => operational == null ? string.Empty : Percent(operational.GetCurrentCycleUptime()));
+                tiles.Add(new PcPlan.Tile
+                {
+                    Icon = Clock, Value = () => operational == null ? string.Empty : Percent(operational.GetCurrentCycleUptime()),
+                    Name = () => operational == null ? string.Empty : string.Format(PcSelectionText.Subtitle, PcSelectionText.Uptime, string.Format(PcSelectionText.UptimeBefore, Percent(operational.GetUptimeOverCycles(5)))),
+                    Tip = () => operational == null ? string.Empty : string.Format(PcSelectionText.UptimeLast, Percent(operational.GetLastCycleUptime())),
+                });
             }
         }
 
@@ -491,12 +575,11 @@ namespace GravitasToolkit.Features.PcHud
         // ---- What else the game says ----
 
         /// <summary>The game's other properties and effects, those of other mods too, without the lines and names the page has.</summary>
+        /// <param name="names">Null: the page has the effects.</param>
         public static void Rest(PcPage page, GameObject target, HashSet<string> lines, HashSet<string> names)
         {
-            Block block = new Block(page, UI.DETAILTABS.SIMPLEINFO.GROUPNAME_EFFECTS);
-            HashSet<string> written = new HashSet<string>();
+            Block block = new Block(page, names == null ? (string)PcSelectionText.Properties : UI.DETAILTABS.SIMPLEINFO.GROUPNAME_EFFECTS);
             AdditionalDetailsPanel details = PcGamePanel.Panel<AdditionalDetailsPanel>(PcGamePanel.Properties);
-            SimpleInfoScreen info = PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info);
             foreach (Transform line in details.detailsPanel.Content)
             {
                 if (line.gameObject.activeSelf && !lines.Contains(line.name))
@@ -504,9 +587,11 @@ namespace GravitasToolkit.Features.PcHud
                     PcGamePanel.DrawLine(block.Page, line);
                 }
             }
-            foreach (CollapsibleDetailContentPanel section in new[] { info.requirementsPanel, info.effectsPanel })
+            if (names != null)
             {
-                foreach (LocText text in Lines(section, names, written))
+                SimpleInfoScreen info = PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info);
+                HashSet<string> written = new HashSet<string>();
+                foreach (LocText text in Lines(info.requirementsPanel, names, written).Concat(Lines(info.effectsPanel, names, written)))
                 {
                     Line(block.Page, text);
                 }
@@ -539,12 +624,12 @@ namespace GravitasToolkit.Features.PcHud
             return lines;
         }
 
-        public static void Line(PcPage page, LocText text)
+        private static void Line(PcPage page, LocText text)
         {
             PcMirror.Tip(PcGamePanel.TextRow(page, Bare(text), () => text != null ? Bare(text) : string.Empty, null).gameObject, text.GetComponentInParent<ToolTip>());
         }
 
-        private static string Bare(LocText text) => UiText.Plain(text.text).Trim().TrimStart('•').Trim();
+        public static string Bare(LocText text) => UiText.Plain(text.text).Trim().TrimStart('•').Trim();
 
         private static bool HasGerms(GameObject target)
         {
