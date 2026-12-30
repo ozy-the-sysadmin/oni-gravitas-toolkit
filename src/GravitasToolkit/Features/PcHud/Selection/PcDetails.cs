@@ -39,7 +39,7 @@ namespace GravitasToolkit.Features.PcHud
         public static bool Serves(GameObject target) => target.TryGetComponent(out BuildingComplete _);
 
         /// <summary>Whether a status of the game is in the rows already.</summary>
-        public static bool Tells(GameObject target, StatusItem item) => ownStates.Contains(item.Id) || item.Id == "StorageLocker" && target.TryGetComponent(out Reservoir _);
+        public static bool Tells(GameObject target, StatusItem item) => ownStates.Contains(item.Id) || HasState(target) && !PcProduction.Serves(target) && Halts(target, item) || item.Id == "StorageLocker" && target.TryGetComponent(out Reservoir _);
 
         // ---- Its state, under the name ----
 
@@ -48,6 +48,28 @@ namespace GravitasToolkit.Features.PcHud
         {
             return Serves(target) && target.TryGetComponent(out Operational _)
                 && (target.TryGetComponent(out ElementConverter _) || target.TryGetComponent(out EnergyConsumer _) || target.TryGetComponent(out Generator generator) && !(generator is PowerTransformer));
+        }
+
+        /// <summary>The status that says why it is stopped, where the game does not call that a problem: automation, or the player.</summary>
+        private static bool Halt(GameObject target, out StatusItemGroup.Entry why)
+        {
+            StatusItemGroup group = target.TryGetComponent(out KSelectable selectable) ? selectable.GetStatusItemGroup() : null;
+            for (int i = 0; group != null && i < group.Count; i++)
+            {
+                why = group[i];
+                if (Halts(target, why.item))
+                {
+                    return true;
+                }
+            }
+            why = default;
+            return false;
+        }
+
+        private static bool Halts(GameObject target, StatusItem item)
+        {
+            return item == Db.Get().BuildingStatusItems.BuildingDisabled
+                || item.Id == "LogicOperationalInfo" && target.TryGetComponent(out Operational operational) && !operational.GetFlag(LogicOperationalController.LogicOperationalFlag);
         }
 
         public static string State(GameObject target, out Color colour)
@@ -61,7 +83,7 @@ namespace GravitasToolkit.Features.PcHud
             if (operational != null && !operational.IsOperational)
             {
                 colour = T.Bad;
-                return PcSelectionText.Stopped;
+                return Halt(target, out StatusItemGroup.Entry why) ? string.Format(PcSelectionText.Subtitle, PcSelectionText.Stopped, UiText.Plain(why.GetName())) : (string)PcSelectionText.Stopped;
             }
             colour = T.T2;
             return PcSelectionText.Idle;
@@ -417,7 +439,7 @@ namespace GravitasToolkit.Features.PcHud
             Color colour = T.T2;
             return new PcPlan.Flow
             {
-                Icon = Assets.GetSprite("overlay_power"), Name = PcSelectionText.Power, Value = value, Small = () => PcCircuit.Summary(target, out colour), SmallColour = () => colour, Tip = () => PcCircuit.Summary(target, out _),
+                Icon = Assets.GetSprite("overlay_power"), Name = PcSelectionText.Power, Value = value, Small = PcCircuit.Trouble(target) ? () => PcCircuit.Summary(target, out colour) : (Func<string>)null, SmallColour = () => colour, Tip = () => PcCircuit.Summary(target, out _),
                 Click = PcCircuit.Of(target) == ushort.MaxValue ? null : (System.Action)(() =>
                 {
                     PcCircuit.Open = !PcCircuit.Open;

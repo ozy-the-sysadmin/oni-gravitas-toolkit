@@ -60,6 +60,13 @@ namespace GravitasToolkit.Features.PcHud
             return string.Format(PcSelectionText.CircuitLoad, Plain(id));
         }
 
+        /// <summary>No wire, or more on the wires than they carry, or nearly.</summary>
+        public static bool Trouble(GameObject target)
+        {
+            Summary(target, out Color colour);
+            return colour != T.T2;
+        }
+
         private static Color Colour(ushort id, Color fine)
         {
             float used = Used(id), safe = Circuits.GetMaxSafeWattageForCircuit(id);
@@ -130,7 +137,7 @@ namespace GravitasToolkit.Features.PcHud
             ushort id = Of(target);
             if (!Open || id == ushort.MaxValue)
             {
-                return 0;
+                return Trouble(target) ? 1 : 0;
             }
             int n = idle ? 1 : 2;
             foreach (Kind kind in Sources(id))

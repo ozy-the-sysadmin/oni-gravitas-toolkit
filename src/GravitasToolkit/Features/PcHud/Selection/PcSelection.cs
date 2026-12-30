@@ -604,7 +604,12 @@ namespace GravitasToolkit.Features.PcHud
         private void DrawHeader()
         {
             RectTransform portrait = PcKit.Rect(card, "Portrait", 18f, 16f, 82f, 82f);
-            UiKit.Image(portrait, T.Portrait, PcShapes.Fill(12f, 0f));
+            UiKit.Image(portrait, T.Portrait, PcShapes.Fill(12f, 0f), true);
+            if (target.TryGetComponent(out Building building))
+            {
+                // The game's Information, which the card leaves out.
+                PcKit.Tip(portrait.gameObject, building.DescFlavour + "\n\n" + building.Desc);
+            }
             Tuple<Sprite, Color> picture = Picture();
             using (PcTheme.On(PcSurface.Page))
             {
