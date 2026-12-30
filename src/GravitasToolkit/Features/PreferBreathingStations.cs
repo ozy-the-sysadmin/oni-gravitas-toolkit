@@ -15,7 +15,8 @@ namespace GravitasToolkit.Features
     /// one to the air (about two tiles); for a station whose <see cref="BreathingStationPreference"/> is ticked this adds
     /// <see cref="PreferredCost"/> instead, well under the time saved.
     /// A use also takes only the oxygen the Duplicant would have breathed to get the same breath back in open air, where the
-    /// game takes a full charge of 10 kg however little was missing.
+    /// game takes a full charge of 10 kg however little was missing. The station then holds an amount of oxygen like a suit
+    /// dock, not charges: it works from <see cref="LeastOxygen"/> up, and one that runs short fills part of the breath.
     /// </summary>
     [FeatureInfo(FeatureCategory.Buildings, "building:UnderwaterBreathingStation", Tags = FeatureTags.SavedWithColony, Dlc = FeatureDlc.AquaticPlanet)]
     internal sealed class PreferBreathingStations : Feature
@@ -29,6 +30,12 @@ namespace GravitasToolkit.Features
         internal static LocString Title = "Breathing Station";
         internal static LocString Label = "Preferred over open air";
         internal static LocString Tooltip = "Duplicants low on breath in liquid come here even if open air is closer, by up to about 15 tiles: the station fills their breath in about 7 seconds instead of 30";
+
+        internal static LocString Stored = "Oxygen: {0} / {1}";
+        internal static LocString StoredTooltip = "Each Duplicant takes only the oxygen that fills their own lungs: bigger lungs take more\n\nThe station works with {0} or more";
+
+        /// <summary>What a Duplicant with ordinary lungs, low on breath, takes, in kg.</summary>
+        private const float LeastOxygen = 3.5f;
 
         private static PreferBreathingStations instance;
 
@@ -49,6 +56,10 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(BreathMonitor), nameof(BreathMonitor.FindNearestReachableStation)), nameof(FindNearestReachableStation_Postfix), "BreathMonitor.FindNearestReachableStation");
             Postfix(AccessTools.Method(typeof(UnderwaterBreathingStationConfig), nameof(UnderwaterBreathingStationConfig.DoPostConfigureComplete)), nameof(DoPostConfigureComplete_Postfix), "UnderwaterBreathingStationConfig.DoPostConfigureComplete");
             Postfix(AccessTools.Method(typeof(SingleCheckboxSideScreen), nameof(SingleCheckboxSideScreen.IsValidForTarget)), nameof(IsValidForTarget_Postfix), "SingleCheckboxSideScreen.IsValidForTarget");
+            Postfix(AccessTools.Constructor(typeof(UnderwaterBreathingStation.Instance), new[] { typeof(IStateMachineTarget), typeof(UnderwaterBreathingStation.Def) }), nameof(Station_Postfix), "UnderwaterBreathingStation.Instance");
+            Prefix(AccessTools.Method(typeof(UnderwaterBreathingStation.Instance), nameof(UnderwaterBreathingStation.Instance.HasCharge)), nameof(HasCharge_Prefix), "UnderwaterBreathingStation.Instance.HasCharge");
+            Prefix(AccessTools.Method(typeof(UnderwaterBreathingLocationWorkable), nameof(UnderwaterBreathingLocationWorkable.OnCompleteWork)), nameof(OnCompleteWork_Prefix), "UnderwaterBreathingLocationWorkable.OnCompleteWork");
+            Postfix(AccessTools.Method(typeof(UnderwaterBreathingLocationWorkable), nameof(UnderwaterBreathingLocationWorkable.OnCompleteWork)), nameof(OnCompleteWork_Postfix), "UnderwaterBreathingLocationWorkable.OnCompleteWork");
             Transpiler(AccessTools.Method(typeof(UnderwaterBreathingLocationWorkable), nameof(UnderwaterBreathingLocationWorkable.OnCompleteWork)), nameof(OnCompleteWork_Transpiler), "UnderwaterBreathingLocationWorkable.OnCompleteWork");
         }
 
@@ -61,6 +72,14 @@ namespace GravitasToolkit.Features
             else
             {
                 BreathMonitor.breathableStationPreferenceCost = gameCost;
+            }
+            foreach (BuildingComplete building in Components.BuildingCompletes.Items)
+            {
+                if (building != null && building.HasTag(UnderwaterBreathingStationConfig.ID))
+                {
+                    building.GetComponent<Storage>().showInUI = Active;
+                    building.GetSMI<UnderwaterBreathingStation.Instance>()?.HasCharge(null);
+                }
             }
         }
 
@@ -97,16 +116,63 @@ namespace GravitasToolkit.Features
             }
         }
 
-        /// <summary>Called before the breath is filled. Never more than the game's own charge.</summary>
+        /// <summary>The game's status line counts charges of 10 kg; while the option is on it shows the oxygen stored.</summary>
+        private static void Station_Postfix(UnderwaterBreathingStation.Instance __instance)
+        {
+            StatusItem status = __instance.BreathingStationCharges;
+            Storage storage = __instance.storage;
+            // The card then lists the oxygen like any other contents; the game hides it behind the charges.
+            storage.showInUI = instance.Active;
+            Func<string, object, string> line = status.resolveStringCallback;
+            Func<string, object, string> tooltip = status.resolveTooltipCallback;
+            status.resolveStringCallback = (text, data) => instance.Active
+                ? string.Format(Stored, Kilograms(storage.MassStored()), Kilograms(storage.capacityKg)) : line(text, data);
+            status.resolveTooltipCallback = (text, data) => instance.Active ? string.Format(StoredTooltip, Kilograms(LeastOxygen)) : tooltip(text, data);
+        }
+
+        private static string Kilograms(float mass) => GameUtil.GetFormattedMass(mass, massFormat: GameUtil.MetricMassFormat.Kilogram);
+
+        private static bool HasCharge_Prefix(UnderwaterBreathingStation.Instance __instance)
+        {
+            if (!instance.Active)
+            {
+                return true;
+            }
+            __instance.operational.SetFlag(UnderwaterBreathingStation.hasACharge, __instance.storage.MassStored() >= LeastOxygen);
+            return false;
+        }
+
+        /// <summary>Called before the breath is filled.</summary>
         private static float OxygenFor(float charge, UnderwaterBreathingLocationWorkable station)
         {
-            if (!instance.Active || station.breather == null)
+            return instance.Active && station.breather != null ? (station.breath.GetMax() - station.breath.value) * OxygenPerBreath(station.breather) : charge;
+        }
+
+        private static float OxygenPerBreath(OxygenBreather breather)
+        {
+            return breather.ConsumptionRate / (DUPLICANTSTATS.STANDARD.BaseStats.RECOVER_BREATH_DELTA + DUPLICANTSTATS.STANDARD.Breath.BREATH_RATE);
+        }
+
+        /// <summary>The breath the oxygen stored is enough for; the game would fill it whatever is left.</summary>
+        private static void OnCompleteWork_Prefix(UnderwaterBreathingLocationWorkable __instance, out float __state)
+        {
+            __state = float.MaxValue;
+            if (instance.Active && __instance.breath != null && __instance.breather != null)
             {
-                return charge;
+                float perBreath = OxygenPerBreath(__instance.breather);
+                if (perBreath > 0f)
+                {
+                    __state = __instance.breath.value + __instance.storage.MassStored() / perBreath;
+                }
             }
-            float missing = station.breath.GetMax() - station.breath.value;
-            float breathPerSecond = DUPLICANTSTATS.STANDARD.BaseStats.RECOVER_BREATH_DELTA + DUPLICANTSTATS.STANDARD.Breath.BREATH_RATE;
-            return Mathf.Min(charge, missing / breathPerSecond * station.breather.ConsumptionRate);
+        }
+
+        private static void OnCompleteWork_Postfix(UnderwaterBreathingLocationWorkable __instance, float __state)
+        {
+            if (__instance.breath != null && __state < __instance.breath.value)
+            {
+                __instance.breath.SetValue(__state);
+            }
         }
 
         private static void DoPostConfigureComplete_Postfix(GameObject go)

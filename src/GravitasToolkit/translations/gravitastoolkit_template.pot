@@ -11931,7 +11931,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PREFER_BREATHING_STATIONS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PREFER_BREATHING_STATIONS.TOOLTIP"
-msgid "Duplicants low on breath in liquid go to a Breathing Station even if open air is closer: it fills their breath in about 7 seconds instead of 30.\n• Each station has a setting for it, on at first.\n• Only up to about 15 tiles farther than the air, and 30 tiles away at most.\n• A use takes the oxygen the Duplicant would have breathed, instead of 10 kg."
+msgid "Duplicants low on breath in liquid go to a Breathing Station even if open air is closer: it fills their breath in about 7 seconds instead of 30.\n• Each station has a setting for it, on at first.\n• Only up to about 15 tiles farther than the air, and 30 tiles away at most.\n• A station holds an amount of oxygen instead of 3 charges: each Duplicant takes only what fills their own lungs."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PRINT_REFUND.NAME
@@ -21212,6 +21212,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.LABEL
 msgctxt "STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.LABEL"
 msgid "Preferred over open air"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.STORED
+msgctxt "STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.STORED"
+msgid "Oxygen: {0} / {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.STORED_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.STORED_TOOLTIP"
+msgid "Each Duplicant takes only the oxygen that fills their own lungs: bigger lungs take more\n\nThe station works with {0} or more"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.TITLE

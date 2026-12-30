@@ -1307,7 +1307,7 @@ namespace GravitasToolkit.Core
         public bool JorgeEngineer { get; set; } = false;
 
         // [PreferBreathingStations]
-        [Option("Better Breathing Stations", "Duplicants low on breath in liquid go to a Breathing Station even if open air is closer: it fills their breath in about 7 seconds instead of 30.\n• Each station has a setting for it, on at first.\n• Only up to about 15 tiles farther than the air, and 30 tiles away at most.\n• A use takes the oxygen the Duplicant would have breathed, instead of 10 kg.", Buildings)]
+        [Option("Better Breathing Stations", "Duplicants low on breath in liquid go to a Breathing Station even if open air is closer: it fills their breath in about 7 seconds instead of 30.\n• Each station has a setting for it, on at first.\n• Only up to about 15 tiles farther than the air, and 30 tiles away at most.\n• A station holds an amount of oxygen instead of 3 charges: each Duplicant takes only what fills their own lungs.", Buildings)]
         [JsonProperty]
         public bool PreferBreathingStations { get; set; } = false;
 
