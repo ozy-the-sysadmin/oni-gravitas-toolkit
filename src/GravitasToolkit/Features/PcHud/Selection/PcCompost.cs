@@ -1,31 +1,22 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using OniKit.Ui;
-using UnityEngine;
 
 namespace GravitasToolkit.Features.PcHud
 {
-    /// <summary>What the colony's Composts take (<see cref="FilterableCompost"/>): Polluted Dirt and Rot Piles, then the kinds marked for them, in groups.</summary>
+    /// <summary>What the colony's Composts take (<see cref="FilterableCompost"/>), under the same categories as in a storage.</summary>
     internal static class PcCompost
     {
-        private enum Group
-        {
-            Seeds,
-            Food,
-            Other,
-        }
+        /// <summary>Whether the categories with a choice in them were unfolded since the card was opened.</summary>
+        private static bool unfolded;
 
-        /// <summary>The groups unfolded; null until the first drawing opens those with a choice in them.</summary>
-        private static HashSet<Group> opened;
-
-        public static void Reset() => opened = null;
+        public static void Reset() => unfolded = false;
 
         /// <summary>Changes when a kind is discovered or chosen (also from an item's own Auto-Compost button).</summary>
         public static int Shape()
         {
             int n = 1;
-            foreach (Tag kind in Waste().Concat(Kinds()))
+            foreach (Tag kind in Kinds())
             {
                 n = n * 31 + kind.GetHash() + (FilterableCompost.IsChosen(kind) ? 1 : 0);
             }
@@ -34,79 +25,41 @@ namespace GravitasToolkit.Features.PcHud
 
         public static void Draw(PcPage page, System.Action redraw)
         {
-            List<Tag> kinds = Kinds();
-            string search = kinds.Count > PcPickList.Few ? PcSettings.DrawSearch(page, PcPicksText.FindItem, 0f, redraw) : string.Empty;
-            PcTree tree = new PcTree(page);
-            bool any = false;
-            List<Tag> waste = Waste(), all = waste.Concat(kinds).ToList();
-            opened = opened ?? new HashSet<Group>(kinds.Where(FilterableCompost.IsChosen).Select(GroupOf));
-            if (all.Count > 0)
+            List<Tag> kinds = Kinds().ToList();
+            page.Section(FilterableCompost.ListTitle, () => string.Format(PcSelectionText.OfTotal, kinds.Count(FilterableCompost.IsChosen), kinds.Count));
+            if (kinds.Count == 0)
             {
-                page.Section(FilterableCompost.ListTitle, () => string.Format(PcSelectionText.OfTotal, all.Count(FilterableCompost.IsChosen), all.Count));
+                page.Paragraph(FilterableCompost.ListEmpty, PcTheme.Current.T2);
+                return;
             }
-            foreach (Tag tag in waste.Where(tag => Fits(tag, search)))
+            PcSettings.DrawSearch(page, PcPicksText.FindItem, 0f, redraw);
+            if (!unfolded)
             {
-                any = true;
-                Kind(tag, false);
+                unfolded = true;
+                PcSettings.Unfold(kinds.Where(FilterableCompost.IsChosen).Select(CategoryOf));
             }
-            if (kinds.Count > 0 && search.Length == 0)
+            IEnumerable<KeyValuePair<Tag, List<Tag>>> categories = kinds.GroupBy(CategoryOf).OrderBy(group => TagManager.GetProperName(group.Key, true))
+                .Select(group => new KeyValuePair<Tag, List<Tag>>(group.Key, group.OrderBy(tag => TagManager.GetProperName(tag, true)).ToList()));
+            bool any = PcSettings.DrawCategories(page, new PcTree(page), categories, FilterableCompost.IsChosen, (tags, on) =>
             {
-                page.Space(4f);
-                page.Paragraph(PcPicksText.CompostedFromFloor, PcTheme.Current.T2, 15f);
-                page.Space(4f);
-            }
-            foreach (IGrouping<Group, Tag> group in kinds.GroupBy(GroupOf).OrderBy(group => group.Key))
-            {
-                List<Tag> members = group.ToList();
-                List<Tag> shown = members.Where(tag => Fits(tag, search)).ToList();
-                if (shown.Count == 0)
+                foreach (Tag tag in tags.Where(tag => FilterableCompost.IsChosen(tag) != on).ToList())
                 {
-                    continue;
+                    FilterableCompost.ToggleKind(tag);
                 }
-                any = true;
-                Group key = group.Key;
-                bool open = search.Length > 0 || opened.Contains(key);
-                // No box for a whole group: one click would send every seed of the colony to the compost.
-                tree.Branch(NameOf(key), null, null, () => string.Format(PcSelectionText.OfTotal, members.Count(FilterableCompost.IsChosen), members.Count), open, () =>
-                {
-                    if (!opened.Remove(key))
-                    {
-                        opened.Add(key);
-                    }
-                    redraw();
-                });
-                foreach (Tag tag in open ? shown : new List<Tag>())
-                {
-                    Kind(tag, true);
-                }
-            }
+                redraw();
+            }, tag => FilterableCompost.AlwaysComposted().Contains(tag) ? PcPicksText.EveryCompost : PcPicksText.CompostedFromFloor, redraw);
             if (!any)
             {
                 page.Paragraph(PcPicksText.NotFound, PcTheme.Current.T2);
             }
-
-            void Kind(Tag tag, bool under)
-            {
-                tree.Leaf(tag.ProperNameStripLink(), Def.GetUISprite(tag), () => FilterableCompost.IsChosen(tag) ? 1 : 0, () =>
-                {
-                    FilterableCompost.ToggleKind(tag);
-                    redraw();
-                }, () => PcSettings.Amount(tag), under, tip: PcPicksText.EveryCompost);
-            }
         }
 
-        private static bool Fits(Tag tag, string search) => search.Length == 0 || PcPickList.Has(tag.ProperNameStripLink(), search);
+        private static IEnumerable<Tag> Kinds() => FilterableCompost.AlwaysComposted().Concat(FilterableCompost.CompostableKinds()).Where(FilterableCompost.IsListed);
 
-        private static List<Tag> Waste() => FilterableCompost.AlwaysComposted().Where(FilterableCompost.IsListed).ToList();
-
-        private static List<Tag> Kinds() => FilterableCompost.CompostableKinds().Where(FilterableCompost.IsListed).ToList();
-
-        private static Group GroupOf(Tag tag)
+        private static Tag CategoryOf(Tag kind)
         {
-            GameObject prefab = Assets.GetPrefab(tag);
-            return prefab.HasTag(GameTags.Seed) || prefab.HasTag(GameTags.CropSeed) ? Group.Seeds : prefab.TryGetComponent(out Edible _) ? Group.Food : Group.Other;
+            Tag category = DiscoveredResources.GetCategoryForEntity(Assets.GetPrefab(kind).GetComponent<KPrefabID>());
+            return category.IsValid ? category : GameTags.Other;
         }
-
-        private static string NameOf(Group group) => group == Group.Seeds ? (string)PcPicksText.Seeds : group == Group.Food ? (string)PcPicksText.Food : (string)PcPicksText.OtherItems;
     }
 }

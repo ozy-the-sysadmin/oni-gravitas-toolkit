@@ -584,43 +584,14 @@ namespace GravitasToolkit.Features.PcHud
                 filter.UpdateFilters(accepted);
                 page.Refresh();
             };
-            bool searching = search.Length > 0;
             PcTree tree = new PcTree(page);
-            if (!searching)
+            if (search.Length == 0)
             {
                 // As in the game, "everything" leaves the special categories (suits, medicine...) alone.
                 List<Tag> common = categories.Where(tag => !TUNING.STORAGEFILTERS.SPECIAL_STORAGE.Contains(tag)).SelectMany(tag => Members(filter, tag)).Distinct().ToList();
-                tree.Leaf(PcSelectionText.Everything, null, () => StateOf(filter, common), () => set(common, StateOf(filter, common) != 1), null, false);
+                tree.Leaf(PcSelectionText.Everything, null, () => StateOf(filter.AcceptedTags.Contains, common), () => set(common, StateOf(filter.AcceptedTags.Contains, common) != 1), null, false);
             }
-            foreach (Tag category in categories)
-            {
-                List<Tag> members = Members(filter, category);
-                List<Tag> shown = searching ? members.Where(tag => Matches(tag) || Matches(category)).ToList() : members;
-                if (shown.Count == 0)
-                {
-                    continue;
-                }
-                bool open = searching || opened.Contains(category);
-                tree.Branch(TagManager.GetProperName(category, true), () => StateOf(filter, members), () => set(members, StateOf(filter, members) != 1),
-                    () => string.Format(PcSelectionText.OfTotal, members.Count(tag => filter.AcceptedTags.Contains(tag)), members.Count), open, () =>
-                    {
-                        if (!opened.Remove(category))
-                        {
-                            opened.Add(category);
-                        }
-                        redraw();
-                    });
-                if (!open)
-                {
-                    continue;
-                }
-                foreach (Tag tag in shown)
-                {
-                    Tag item = tag;
-                    tree.Leaf(TagManager.GetProperName(item, true), Def.GetUISprite(item), () => filter.AcceptedTags.Contains(item) ? 1 : 0,
-                        () => set(new[] { item }, !filter.AcceptedTags.Contains(item)), () => Amount(item), true);
-                }
-            }
+            DrawCategories(page, tree, categories.Select(tag => new KeyValuePair<Tag, List<Tag>>(tag, Members(filter, tag))), tag => filter.AcceptedTags.Contains(tag), set, null, redraw);
             page.Space(6f);
             FoodStorage food = storage.GetComponent<FoodStorage>();
             if (storage.allowSettingOnlyFetchMarkedItems || food != null)
@@ -637,6 +608,48 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        /// <summary>Items under the game's categories, each category and item with its box. Returns whether the search found any.</summary>
+        /// <param name="set">Ticks or unticks the items; a whole category at once from its own box.</param>
+        /// <param name="tip">What hovering an item says; null for nothing.</param>
+        public static bool DrawCategories(PcPage page, PcTree tree, IEnumerable<KeyValuePair<Tag, List<Tag>>> categories, Func<Tag, bool> on, Action<IEnumerable<Tag>, bool> set, Func<Tag, string> tip, System.Action redraw)
+        {
+            bool searching = search.Length > 0, any = false;
+            foreach (KeyValuePair<Tag, List<Tag>> pair in categories)
+            {
+                Tag category = pair.Key;
+                List<Tag> members = pair.Value;
+                List<Tag> shown = searching ? members.Where(tag => Matches(tag) || Matches(category)).ToList() : members;
+                if (shown.Count == 0)
+                {
+                    continue;
+                }
+                any = true;
+                bool open = searching || opened.Contains(category);
+                tree.Branch(TagManager.GetProperName(category, true), () => StateOf(on, members), () => set(members, StateOf(on, members) != 1),
+                    () => string.Format(PcSelectionText.OfTotal, members.Count(on), members.Count), open, () =>
+                    {
+                        if (!opened.Remove(category))
+                        {
+                            opened.Add(category);
+                        }
+                        redraw();
+                    });
+                if (!open)
+                {
+                    continue;
+                }
+                foreach (Tag tag in shown)
+                {
+                    Tag item = tag;
+                    tree.Leaf(TagManager.GetProperName(item, true), Def.GetUISprite(item), () => on(item) ? 1 : 0, () => set(new[] { item }, !on(item)), () => Amount(item), true, tip: tip?.Invoke(item));
+                }
+            }
+            return any;
+        }
+
+        /// <summary>Unfolds these categories the next time they are drawn.</summary>
+        public static void Unfold(IEnumerable<Tag> categories) => opened.UnionWith(categories);
+
         private static List<Tag> Members(TreeFilterable filter, Tag category)
         {
             return DiscoveredResources.Instance.GetDiscoveredResourcesFromTag(category).Where(tag => !filter.ForbiddenTags.Contains(tag))
@@ -645,13 +658,13 @@ namespace GravitasToolkit.Features.PcHud
 
         private static bool Matches(Tag tag) => TagManager.GetProperName(tag, true).IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0;
 
-        /// <summary>0 none accepted, 1 all, 2 some.</summary>
-        private static int StateOf(TreeFilterable filter, List<Tag> tags)
+        /// <summary>0 none ticked, 1 all, 2 some.</summary>
+        private static int StateOf(Func<Tag, bool> ticked, List<Tag> tags)
         {
             int on = 0;
             foreach (Tag tag in tags)
             {
-                if (filter.AcceptedTags.Contains(tag))
+                if (ticked(tag))
                 {
                     on++;
                 }

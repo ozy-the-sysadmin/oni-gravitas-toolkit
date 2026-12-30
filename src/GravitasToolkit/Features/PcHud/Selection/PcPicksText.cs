@@ -32,11 +32,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString EverythingElse = "Everything else";
 
         // A compost.
-        public static LocString CompostedFromFloor = "Composted when found on the floor:";
+        public static LocString CompostedFromFloor = "Marked for compost when found on the floor. The choice counts for every Compost of the colony.";
         public static LocString EveryCompost = "The choice counts for every Compost of the colony.";
-        public static LocString Seeds = "Seeds";
-        public static LocString Food = "Food";
-        public static LocString OtherItems = "Other";
 
         // What a Duplicant has.
         public static LocString LockedSlots = "Locked slots";
