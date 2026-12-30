@@ -49,6 +49,7 @@ namespace GravitasToolkit.Core
         public static LocString BionicStressReactions = "Every Bionic Duplicant is a Stunner under stress, and a Rainmaker or Flash Mobber when Overjoyed.";
         public static LocString PlanWithoutMaterials = "A build order can only be placed with a material you already have enough of.";
         public static LocString SafeRowDeconstruct = "Duplicants take apart the nearest pieces first, so a ledge or ladder over a drop can strand them or stay half-built.";
+        public static LocString MinnowDiver = "Minnow starts with Basic Swimming and holds a long breath underwater, then has to come up for air.";
         public static LocString PollenMood = "Breathing Floral Scent gives Duplicants without Allergies the Smelled Flowers effect, which adds no morale.";
         public static LocString GermsAbsorbed = "Germ exposure gives a hidden random chance of falling sick, depending on germ resistance; there is no visible germ amount.";
         public static LocString SteelLadder = "The fastest ladder is the Plastic Ladder, climbed 1.2 times as fast as a Ladder.";

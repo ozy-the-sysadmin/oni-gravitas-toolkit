@@ -11529,6 +11529,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MINI_POD_DECONSTRUCT.TOOLTIP"
 msgid "Lets the Mini-Pod be deconstructed and rebuilt elsewhere.\n• A rebuilt Mini-Pod must be activated again."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MINNOW_DIVER.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MINNOW_DIVER.NAME"
+msgid "Minnow: born diver"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.MINNOW_DIVER.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MINNOW_DIVER.TOOLTIP"
+msgid "Minnow has the Divemaster skill from the start and breathes in water.\n• Any kind of water: polluted, salt, brine...\n• A Minnow already in the colony gets both too."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MOD_CLEANUP.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MOD_CLEANUP.NAME"
 msgid "Mod cleanup"
@@ -13532,6 +13542,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MINI_POD_DECONSTRUCT
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MINI_POD_DECONSTRUCT"
 msgid "The Mini-Pod cannot be deconstructed."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MINNOW_DIVER
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MINNOW_DIVER"
+msgid "Minnow starts with Basic Swimming and holds a long breath underwater, then has to come up for air."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.MOD_CLEANUP

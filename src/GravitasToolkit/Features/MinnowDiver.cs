@@ -1,0 +1,117 @@
+using System;
+using HarmonyLib;
+using GravitasToolkit.Core;
+
+namespace GravitasToolkit.Features
+{
+    /// <summary>
+    /// Minnow starts with Divemaster instead of only Basic Swimming, and breathes in water. The game gives the skill and
+    /// the <see cref="MinnowSwimmer"/> component with the "Minnow" trait each time a colony loads or Minnow arrives, so
+    /// both parts hang on that component. The skill is granted like the game's own (no skill point, saved by the game)
+    /// and stays when the option is turned off.
+    /// </summary>
+    [FeatureInfo(FeatureCategory.Duplicants, "sprite:finding_minnow|sprite:hat_role_swimming2", Tags = FeatureTags.ChangesBalance, Dlc = FeatureDlc.AquaticPlanet)]
+    internal sealed class MinnowDiver : Feature
+    {
+        private const string SkillId = "Swimming2";
+
+        private static MinnowDiver instance;
+
+        public MinnowDiver()
+        {
+            instance = this;
+        }
+
+        public override string Id => "MinnowDiver";
+
+        public override bool IsWanted(Options options) => options.MinnowDiver;
+
+        protected override void InstallPatches()
+        {
+            Postfix(AccessTools.Method(typeof(MinnowSwimmer), nameof(MinnowSwimmer.OnSpawn)), nameof(MinnowSwimmer_OnSpawn_Postfix), "MinnowSwimmer.OnSpawn");
+        }
+
+        protected override void OnActiveChanged()
+        {
+            foreach (MinionIdentity dupe in Components.LiveMinionIdentities.Items)
+            {
+                if (dupe != null && dupe.TryGetComponent(out MinnowSwimmer minnow))
+                {
+                    Apply(minnow, Active);
+                }
+            }
+        }
+
+        private static void MinnowSwimmer_OnSpawn_Postfix(MinnowSwimmer __instance)
+        {
+            if (!instance.Active)
+            {
+                return;
+            }
+            try
+            {
+                Apply(__instance, true);
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("MinnowDiver.OnSpawn", e);
+            }
+        }
+
+        private static void Apply(MinnowSwimmer minnow, bool on)
+        {
+            if (on && minnow.TryGetComponent(out MinionResume resume))
+            {
+                resume.GrantSkill(SkillId);
+            }
+            if (!minnow.TryGetComponent(out OxygenBreather breather))
+            {
+                return;
+            }
+            OxygenBreather.IGasProvider water = breather.gasProviders.Find(provider => provider is WaterBreathing);
+            if (on && water == null)
+            {
+                breather.AddGasProvider(new WaterBreathing());
+            }
+            else if (!on && water != null)
+            {
+                breather.RemoveGasProvider(water);
+            }
+        }
+
+        /// <summary>Air from the water around: nothing is used up and no carbon dioxide comes out. Out of water, or in a
+        /// suit with its own tank, it steps aside for the game's own sources.</summary>
+        private sealed class WaterBreathing : OxygenBreather.IGasProvider
+        {
+            private OxygenBreather breather;
+
+            private Navigator navigator;
+
+            public void OnSetOxygenBreather(OxygenBreather oxygen_breather)
+            {
+                breather = oxygen_breather;
+                navigator = oxygen_breather.GetComponent<Navigator>();
+            }
+
+            public void OnClearOxygenBreather(OxygenBreather oxygen_breather)
+            {
+            }
+
+            public bool IsBlocked()
+            {
+                int cell = navigator.cachedCell;
+                return !Grid.IsValidCell(cell) || !Grid.IsSubstantialLiquid(cell) || !Grid.Element[cell].HasTag(GameTags.AnyWater) || breather.HasTag(GameTags.HasSuitTank);
+            }
+
+            public bool HasOxygen() => true;
+
+            public bool IsLowOxygen() => false;
+
+            public bool ConsumeGas(OxygenBreather oxygen_breather, float amount) => true;
+
+            public bool ShouldEmitCO2() => false;
+
+            public bool ShouldStoreCO2() => false;
+        }
+    }
+}

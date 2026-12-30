@@ -1296,6 +1296,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool GermSensorFilter { get; set; } = true;
 
+        // [MinnowDiver]
+        [Option("Minnow: born diver", "Minnow has the Divemaster skill from the start and breathes in water.\n• Any kind of water: polluted, salt, brine...\n• A Minnow already in the colony gets both too.", Duplicants)]
+        [JsonProperty]
+        public bool MinnowDiver { get; set; } = false;
+
         // [PollenMood]
         [Option("Floral Scent lifts morale", "Smelling flowers gives morale while the game's \"Smelled Flowers\" effect lasts.", Duplicants)]
         [JsonProperty]

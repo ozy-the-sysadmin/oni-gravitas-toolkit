@@ -89,6 +89,7 @@ namespace GravitasToolkit.Core
             new GermOverlayFilter(),
             new GermSensorFilter(),
             new PollenMood(),
+            new MinnowDiver(),
             new GermDifficulty(),
             new GermsAbsorbed(),
             new GravitasToolkit.Features.SteamDeck.SteamDeck(),
