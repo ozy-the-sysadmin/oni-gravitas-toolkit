@@ -1297,7 +1297,7 @@ namespace GravitasToolkit.Core
         public bool GermSensorFilter { get; set; } = true;
 
         // [MinnowDiver]
-        [Option("Minnow: born diver", "Minnow has the Divemaster skill from the start and breathes in water.\n• Any kind of water: polluted, salt, brine...\n• Not in an airtight suit, which keeps the water out.\n• A Minnow already in the colony gets both too.", Duplicants)]
+        [Option("Minnow: born diver", "Minnow has both swimming skills from the start, Basic Swimming and Divemaster, and breathes in water.\n• Any kind of water: polluted, salt, brine...\n• Not in an airtight suit, which keeps the water out.\n• A Minnow already in the colony gets all of it too.", Duplicants)]
         [JsonProperty]
         public bool MinnowDiver { get; set; } = false;
 
@@ -1307,7 +1307,7 @@ namespace GravitasToolkit.Core
         public bool JorgeEngineer { get; set; } = false;
 
         // [PreferBreathingStations]
-        [Option("Breathing Station: preferred over air", "Duplicants low on breath in liquid go to a Breathing Station even if open air is closer: it fills their breath in about 7 seconds instead of 30.\n• Each station has a setting for it, on at first.\n• Up to about 30 tiles farther than the air.\n• Each use takes 10 kg of oxygen from the station.", Buildings)]
+        [Option("Better Breathing Stations", "Duplicants low on breath in liquid go to a Breathing Station even if open air is closer: it fills their breath in about 7 seconds instead of 30.\n• Each station has a setting for it, on at first.\n• Only up to about 15 tiles farther than the air, and 30 tiles away at most.\n• A use takes the oxygen the Duplicant would have breathed, instead of 10 kg.", Buildings)]
         [JsonProperty]
         public bool PreferBreathingStations { get; set; } = false;
 

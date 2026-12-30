@@ -6,15 +6,18 @@ using GravitasToolkit.Core;
 namespace GravitasToolkit.Features
 {
     /// <summary>
-    /// Minnow starts with Divemaster instead of only Basic Swimming, and breathes in water: breath refills there
-    /// and no water is taken. In an airtight suit the water does not touch Minnow, who then breathes like everyone. The game gives the skill and the <see cref="MinnowSwimmer"/> component with
-    /// the "Minnow" trait each time a colony loads or Minnow arrives, so both parts hang on that component. The skill is
-    /// granted like the game's own (no skill point, saved by the game) and stays when the option is turned off.
+    /// Minnow starts with both swimming skills, Divemaster on top of the game's Basic Swimming, and breathes in water: breath
+    /// refills there and no water is taken. In an airtight suit the water does not touch Minnow, who then breathes like
+    /// everyone. The game adds the <see cref="MinnowSwimmer"/> component with the "Minnow" trait each time a colony loads or
+    /// Minnow arrives, so both parts hang on that component. The skills are granted like the game's own (no skill point,
+    /// saved by the game) and stay when the option is turned off.
     /// </summary>
     [FeatureInfo(FeatureCategory.Duplicants, "sprite:finding_minnow|sprite:hat_role_swimming2", Tags = FeatureTags.ChangesBalance, Dlc = FeatureDlc.AquaticPlanet)]
     internal sealed class MinnowDiver : Feature
     {
-        private const string SkillId = "Swimming2";
+        private const string BasicSwimming = "Swimming";
+
+        private const string Divemaster = "Swimming2";
 
         private static MinnowDiver instance;
 
@@ -64,7 +67,8 @@ namespace GravitasToolkit.Features
         {
             if (on && minnow.TryGetComponent(out MinionResume resume))
             {
-                resume.GrantSkill(SkillId);
+                resume.GrantSkill(BasicSwimming);
+                resume.GrantSkill(Divemaster);
             }
             if (!minnow.TryGetComponent(out OxygenBreather breather))
             {

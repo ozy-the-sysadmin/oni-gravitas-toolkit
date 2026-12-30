@@ -11546,7 +11546,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MINNOW_DIVER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MINNOW_DIVER.TOOLTIP"
-msgid "Minnow has the Divemaster skill from the start and breathes in water.\n• Any kind of water: polluted, salt, brine...\n• Not in an airtight suit, which keeps the water out.\n• A Minnow already in the colony gets both too."
+msgid "Minnow has both swimming skills from the start, Basic Swimming and Divemaster, and breathes in water.\n• Any kind of water: polluted, salt, brine...\n• Not in an airtight suit, which keeps the water out.\n• A Minnow already in the colony gets all of it too."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MOD_CLEANUP.NAME
@@ -11926,12 +11926,12 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PREFER_BREATHING_STATIONS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PREFER_BREATHING_STATIONS.NAME"
-msgid "Breathing Station: preferred over air"
+msgid "Better Breathing Stations"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PREFER_BREATHING_STATIONS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PREFER_BREATHING_STATIONS.TOOLTIP"
-msgid "Duplicants low on breath in liquid go to a Breathing Station even if open air is closer: it fills their breath in about 7 seconds instead of 30.\n• Each station has a setting for it, on at first.\n• Up to about 30 tiles farther than the air.\n• Each use takes 10 kg of oxygen from the station."
+msgid "Duplicants low on breath in liquid go to a Breathing Station even if open air is closer: it fills their breath in about 7 seconds instead of 30.\n• Each station has a setting for it, on at first.\n• Only up to about 15 tiles farther than the air, and 30 tiles away at most.\n• A use takes the oxygen the Duplicant would have breathed, instead of 10 kg."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PRINT_REFUND.NAME
@@ -21221,7 +21221,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.TOOLTIP"
-msgid "Duplicants low on breath in liquid come here even if open air is closer, by up to about 30 tiles: the station fills their breath in about 7 seconds instead of 30"
+msgid "Duplicants low on breath in liquid come here even if open air is closer, by up to about 15 tiles: the station fills their breath in about 7 seconds instead of 30"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PRINT_REFUND.REFUND_LINE

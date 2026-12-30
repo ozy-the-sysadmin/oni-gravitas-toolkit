@@ -1,1 +1,1 @@
-Minnow: born diver (off by default): Minnow has the Divemaster skill from the start and breathes in any kind of water.
+Minnow: born diver (off by default): Minnow has both swimming skills from the start and breathes in any kind of water.
