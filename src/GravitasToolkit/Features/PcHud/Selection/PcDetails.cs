@@ -9,7 +9,7 @@ using UnityEngine;
 namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
-    /// The Details of a building: its plan with what it uses and makes now, against what it can, and why it gets too little
+    /// What there is to know of a building, on its first page or, where a long list fills that one, under Details: its plan with what it uses and makes now, against what it can, and why it gets too little
     /// (<see cref="PcPlan"/>), its limits and effects, and its material. What the game or another mod says beyond that follows as lines (<see cref="Rest"/>).
     /// </summary>
     internal static class PcDetails
@@ -69,8 +69,19 @@ namespace GravitasToolkit.Features.PcHud
 
         // ---- The page ----
 
+        /// <summary>What goes in and out, above the list that fills the first page.</summary>
+        public static void DrawShort(PcPage page, GameObject target, System.Action redraw)
+        {
+            told.Clear();
+            PcPlan plan = new PcPlan();
+            Uses(plan, target, redraw);
+            Makes(plan, target, redraw);
+            plan.DrawShort(page);
+        }
+
+        /// <param name="settings">Draws what there is to do and set here: under the plan, above it where nothing flows. Null under Details.</param>
         /// <param name="others">Draws what the game's Status panel has beyond this, before the material.</param>
-        public static void Draw(PcPage page, GameObject target, System.Action redraw, System.Action others)
+        public static void Draw(PcPage page, GameObject target, System.Action redraw, System.Action settings, System.Action others)
         {
             told.Clear();
             PcPlan plan = new PcPlan();
@@ -107,11 +118,19 @@ namespace GravitasToolkit.Features.PcHud
                     plan.Out.Add(new PcPlan.Flow { Icon = Assets.GetSprite("overlay_decor"), Name = fact.Name, Value = fact.Value, Small = () => fact.Tip });
                 }
             }
+            if (still)
+            {
+                settings?.Invoke();
+            }
             plan.Draw(page, target);
+            if (!still)
+            {
+                settings?.Invoke();
+            }
             tiles.AddRange(needs.Concat(effects).Select(PcPlan.TileOf));
             if (tiles.Count > 0)
             {
-                page.Space(plan.In.Count + plan.Out.Count > 0 ? 10f : 14f);
+                page.Space(plan.In.Count + plan.Out.Count > 0 && (still || settings == null) ? 10f : 14f);
                 PcPlan.Tiles(page, tiles);
             }
             Rest(page, target, ownLines, null);

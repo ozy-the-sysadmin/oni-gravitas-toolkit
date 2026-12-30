@@ -211,6 +211,76 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        /// <summary>The first errand waiting on a building and who comes for it; a click opens the Errands.</summary>
+        public void DrawFirst(PcPage page, GameObject target, System.Action open)
+        {
+            Find(target);
+            if (list.Count == 0)
+            {
+                return;
+            }
+            Errand first = First();
+            int more = list.Count - 1;
+            string name = UiText.Plain(GameUtil.GetChoreName(first.Chore, first.Data)) + (more > 0 ? " +" + more : string.Empty);
+            string who = Who(first.Chore, out bool trouble);
+            Color colour = trouble ? PcTheme.Current.Att : PcTheme.Current.T2;
+            page.Section(null);
+            page.Thing(Icon(first.Chore) ?? Assets.GetSprite("icon_errand_operate"), PcTheme.Current.T1, name, () => who, null, () => colour, null, open, true);
+        }
+
+        /// <summary>The one someone is at, else the most urgent.</summary>
+        private Errand First()
+        {
+            return list.OrderByDescending(errand => errand.Chore.driver != null).ThenByDescending(errand => errand.Chore.masterPriority.priority_class).ThenByDescending(errand => errand.Chore.masterPriority.priority_value).First();
+        }
+
+        private static string Who(Chore chore, out bool trouble)
+        {
+            trouble = false;
+            if (chore.driver != null)
+            {
+                return UiText.Plain(chore.driver.GetProperName());
+            }
+            if (Able(chore).Count > 0)
+            {
+                return PcSelectionText.Waiting;
+            }
+            if (chore is FetchChore fetch && !Exists(fetch))
+            {
+                trouble = true;
+                return string.Format(PcSelectionText.NoneToBring, Names(fetch));
+            }
+            Dictionary<string, List<string>> reasons = Reasons(chore, out bool later);
+            trouble = !later;
+            return later ? (string)PcSelectionText.Waiting
+                : string.Format(PcSelectionText.Subtitle, PcSelectionText.Nobody, reasons.OrderByDescending(one => one.Value.Count).First().Key);
+        }
+
+        private const float WhoSeconds = 1f;
+        private int whoShape;
+        private int whoOf;
+        private float whoTime;
+
+        /// <summary>A number that changes with the first errand and who comes for it.</summary>
+        public int ShapeWaiting(GameObject target)
+        {
+            Find(target);
+            if (list.Count == 0)
+            {
+                return 0;
+            }
+            Errand first = First();
+            int of = first.Chore.id * 31 + list.Count;
+            // Asking everyone takes time in a large colony.
+            if (of != whoOf || Time.unscaledTime - whoTime > WhoSeconds)
+            {
+                whoOf = of;
+                whoTime = Time.unscaledTime;
+                whoShape = of * 31 + Who(first.Chore, out _).GetHashCode();
+            }
+            return whoShape;
+        }
+
         /// <summary>What puts an errand where it is: a need or an emergency, else the Duplicant's level for its type.</summary>
         private static string Group(ChoreConsumer consumer, Chore chore)
         {
@@ -274,6 +344,23 @@ namespace GravitasToolkit.Features.PcHud
                 page.Row(string.Format(PcSelectionText.NoneToBring, Names(fetch)), null, null, null, null, null, 36f, 0f, t.T2);
                 return;
             }
+            Dictionary<string, List<string>> reasons = Reasons(chore, out bool later);
+            page.Row(later ? PcSelectionText.Waiting : PcSelectionText.Nobody, null, null, null, null, null, 36f, 0f, later ? t.T1 : t.Att);
+            foreach (KeyValuePair<string, List<string>> reason in reasons.OrderByDescending(one => one.Value.Count))
+            {
+                List<string> names = reason.Value;
+                string count = names.Count == 1 ? names[0] : string.Format(PcSelectionText.People, names.Count);
+                RectTransform row = page.Row(reason.Key, () => count, t.T3, null, null, null, 36f, 0f, t.T2);
+                if (names.Count > 1)
+                {
+                    PcKit.Tip(row.gameObject, string.Join("\n", names));
+                }
+            }
+        }
+
+        /// <param name="later">Someone will come once done with what they are at, or once the same is brought elsewhere.</param>
+        private static Dictionary<string, List<string>> Reasons(Chore chore, out bool later)
+        {
             Dictionary<string, List<string>> reasons = new Dictionary<string, List<string>>();
             foreach (MinionIdentity who in Components.LiveMinionIdentities.Items)
             {
@@ -292,19 +379,8 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 names.Add(who.GetProperName());
             }
-            // Someone will come once done with what they are at, or once the same is brought elsewhere.
-            bool later = reasons.Count == 0 || reasons.ContainsKey(PcSelectionText.Busy) || reasons.ContainsKey(PcSelectionText.SameFirst);
-            page.Row(later ? PcSelectionText.Waiting : PcSelectionText.Nobody, null, null, null, null, null, 36f, 0f, later ? t.T1 : t.Att);
-            foreach (KeyValuePair<string, List<string>> reason in reasons.OrderByDescending(one => one.Value.Count))
-            {
-                List<string> names = reason.Value;
-                string count = names.Count == 1 ? names[0] : string.Format(PcSelectionText.People, names.Count);
-                RectTransform row = page.Row(reason.Key, () => count, t.T3, null, null, null, 36f, 0f, t.T2);
-                if (names.Count > 1)
-                {
-                    PcKit.Tip(row.gameObject, string.Join("\n", names));
-                }
-            }
+            later = reasons.Count == 0 || reasons.ContainsKey(PcSelectionText.Busy) || reasons.ContainsKey(PcSelectionText.SameFirst);
+            return reasons;
         }
 
         /// <summary>Why this Duplicant does not take it, in the game's words where it has some; null when the game has not looked.</summary>

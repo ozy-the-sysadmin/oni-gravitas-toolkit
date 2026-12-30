@@ -94,16 +94,37 @@ namespace GravitasToolkit.Features.PcHud
             page.Space(room);
         }
 
-        private static void Column(PcPage page, RectTransform sheet, List<Flow> flows, float x, float y, float w, bool goesOut)
+        private const float ShortRow = 42f;
+
+        /// <summary>The flows alone, for a page with a long list under them: trouble is in the colour of the value, its words in the tooltip.</summary>
+        public void DrawShort(PcPage page)
+        {
+            if (In.Count == 0)
+            {
+                return;
+            }
+            page.Space(12f);
+            float room = Mathf.Max(In.Count, Out.Count) * ShortRow + 8f, column = page.Inner / 2f;
+            RectTransform sheet = Sheet(page, room);
+            Column(page, sheet, In, 0f, (room - In.Count * ShortRow) / 2f, column, false, true);
+            Column(page, sheet, Out, column, (room - Out.Count * ShortRow) / 2f, column, true, true);
+            page.Space(room + 10f);
+        }
+
+        private static void Column(PcPage page, RectTransform sheet, List<Flow> flows, float x, float y, float w, bool goesOut, bool brief = false)
         {
             foreach (Flow flow in flows)
             {
                 Flow one = flow;
-                float h = one.Height;
+                float h = brief ? ShortRow : one.Height;
+                bool third = one.Small != null && !brief;
                 RectTransform row = PcKit.Rect(sheet, "Flow " + one.Name, x + 3f, y, w - 6f, h);
                 Image back = UiKit.Image(row, Color.clear, PcShapes.Fill(8f, 0f), true);
                 float start = goesOut ? Arrow + 8f : Pad - 3f, end = w - 6f - (goesOut ? 5f : Arrow + 8f), textW = end - start - TextX;
-                PcKit.Icon(row, "Arrow", PcGlyphs.Right, goesOut ? 0f : w - 6f - Arrow, (h - 12f) / 2f, Arrow, 12f, Line);
+                if (goesOut || !brief)
+                {
+                    PcKit.Icon(row, "Arrow", PcGlyphs.Right, goesOut ? 0f : w - 6f - Arrow, (h - 12f) / 2f, Arrow, 12f, Line);
+                }
                 DrawIcon(row, one.Icon, start + IconSize / 2f, h / 2f, OneColour(one.Icon) ? Text : one.Tint).color = OneColour(one.Icon) ? Text : one.Tint;
                 if (one.Value == null)
                 {
@@ -111,10 +132,20 @@ namespace GravitasToolkit.Features.PcHud
                 }
                 else
                 {
-                    float top = one.Small != null ? 3f : 2f;
-                    Written(page, row, one.Value, start + TextX, top, textW, 21f, 16.5f, Text, true);
+                    float top = third ? 3f : 2f;
+                    LocText value = Written(page, row, one.Value, start + TextX, top, textW, 21f, 16.5f, Text, true);
+                    if (brief && one.Small != null && one.SmallColour != null)
+                    {
+                        page.Every(() =>
+                        {
+                            // Working out the words sets their colour.
+                            one.Small();
+                            Color colour = OnPaper(one.SmallColour());
+                            value.color = colour == Quiet || colour == good ? Text : colour;
+                        });
+                    }
                     Written(page, row, () => one.Name, start + TextX, top + 19f, textW, 18f, 14f, Quiet, false);
-                    if (one.Small != null)
+                    if (third)
                     {
                         LocText small = Written(page, row, one.Small, start + TextX, top + 36f, textW, 17f, 13f, Quiet, false);
                         if (one.SmallColour != null)

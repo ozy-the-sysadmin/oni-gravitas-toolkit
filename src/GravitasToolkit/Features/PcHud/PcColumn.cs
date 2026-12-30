@@ -81,7 +81,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private WorldContainer World => ClusterManager.Instance != null ? ClusterManager.Instance.activeWorld : null;
 
-        internal const float MinHeight = 260f;
+        internal const float MinHeight = 290f;
 
         private static float Room => Mathf.Min(PcLayout.RightStackTop, PcLayout.DetailsTop) - PcLayout.Gap - Top;
 

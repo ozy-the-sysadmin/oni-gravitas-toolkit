@@ -48,6 +48,18 @@ namespace GravitasToolkit.Features.PcHud
             return PcSettingsRockets.Order(screen) ?? (screen is LoreBearerSideScreen ? -1 : screen is CapacityControlSideScreen ? 0 : screen is TreeFilterableSideScreen || screen is ComplexFabricatorSideScreen || screen is AssignableSideScreen || screen is SingleItemSelectionSideScreenBase ? 2 : screen is AutomatableSideScreen ? 3 : screen is PlanterSideScreen ? 4 : 1);
         }
 
+        /// <summary>Kinds of settings only the game can show.</summary>
+        private static readonly HashSet<Type> borrowed = new HashSet<Type>();
+
+        public static void Borrows(IEnumerable<SideScreenContent> screens) => borrowed.UnionWith(screens.Select(screen => screen.GetType()));
+
+        /// <summary>A list of any length, or the game's own controls, fill the first page: what else there is to know has a tab of its own.</summary>
+        public static bool FillPage()
+        {
+            return Screens().Exists(screen => screen is ComplexFabricatorSideScreen || screen is PlanterSideScreen || screen is TreeFilterableSideScreen || screen is FlatTagFilterSideScreen || screen is SingleItemSelectionSideScreenBase
+                || screen is FilterableCompostSideScreen || screen is AccessControlSideScreen || screen is AssignableSideScreen || screen is TelepadSideScreen || PcSettingsRockets.Order(screen) != null || borrowed.Contains(screen.GetType()));
+        }
+
         /// <summary>Another object is selected.</summary>
         public static void Reset()
         {

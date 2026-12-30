@@ -39,7 +39,7 @@ namespace GravitasToolkit.Features.PcHud
         private const float RoomForColumn = 2000f;
 
         /// <summary>The card's tallest where the column stands above it.</summary>
-        private const float TallestUnderColumn = 720f;
+        private const float TallestUnderColumn = 800f;
         private const float ActionHeight = 62f;
         private const float ActionText = 13.5f;
         private const float ActionLine = 18f;
@@ -258,6 +258,9 @@ namespace GravitasToolkit.Features.PcHud
 
         private bool IsPerson => target.TryGetComponent(out MinionIdentity _);
 
+        /// <summary>A finished building: its first page has all there is to do and know, unless a long list fills it.</summary>
+        private bool OnePage => PcDetails.Serves(target) && !PcSettings.FillPage();
+
         private static bool Offers(DetailsScreen.SidescreenTabTypes type) => Game.CanObjectDisplayTabOfType(Game.target, type);
 
         private void ListTabs()
@@ -270,6 +273,14 @@ namespace GravitasToolkit.Features.PcHud
                 if (settings)
                 {
                     tabs.Add(Tab.Settings);
+                }
+            }
+            else if (OnePage)
+            {
+                tabs.Add(Tab.Settings);
+                if (errands.Any(target))
+                {
+                    tabs.Add(Tab.Errands);
                 }
             }
             else
@@ -355,6 +366,7 @@ namespace GravitasToolkit.Features.PcHud
                 case Tab.About:
                     PcGamePanel.Keep(target, PcGamePanel.Person);
                     break;
+                case Tab.Settings when OnePage:
                 case Tab.Details:
                     PcGamePanel.Keep(target, PcGamePanel.Properties, PcGamePanel.Info);
                     break;
@@ -417,15 +429,26 @@ namespace GravitasToolkit.Features.PcHud
                 case Tab.Overview: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : SettingsShape()); break;
                 case Tab.Skills:
                 case Tab.About: n = n * 31 + PcGamePanel.Shape(PcGamePanel.Person); break;
+                case Tab.Settings when !OnePage:
+                    n = n * 31 + SettingsShape();
+                    if (PcDetails.Serves(target))
+                    {
+                        n = n * 31 + PcCircuit.Shape(target);
+                    }
+                    break;
+                case Tab.Settings:
                 case Tab.Details:
                     n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Properties)) * 31 + PcGamePanel.Shape(PcGamePanel.Info);
+                    if (tab == Tab.Settings)
+                    {
+                        n = (n * 31 + SettingsShape()) * 31 + errands.ShapeWaiting(target);
+                    }
                     if (PcDetails.Serves(target))
                     {
                         n = n * 31 + PcDetails.Shape(target);
                     }
                     break;
                 case Tab.Errands: n = n * 31 + errands.Shape(target); break;
-                case Tab.Settings: n = n * 31 + SettingsShape(); break;
             }
             if (tab >= Tab.Added)
             {
@@ -507,8 +530,15 @@ namespace GravitasToolkit.Features.PcHud
             content = scroll.Content;
             page = new PcPage(content, CardWidth - UiScroll.BarWidth);
             PcSideCard.Begin();
+            bool onePage = OnePage;
             DrawBody();
             bool side = PcSideCard.End();
+            if (onePage && !OnePage)
+            {
+                // A setting only the game can show, seen for the first time: it gets the page.
+                Draw();
+                return;
+            }
             page.Space(12f);
             ownHeight = page.Y;
             FitEmbedded();
@@ -530,7 +560,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 second.DrawOwn(root, card, CardWidth, Lowest, (own, top2) => PcPerks.DrawHead(own, top2, CardWidth, Redraw), own => PcPerks.Draw(own, Redraw));
             }
-            if (second.Card == null && tab == Tab.Details && PcCircuit.Open && PcDetails.Serves(target) && PcCircuit.Of(target) != ushort.MaxValue)
+            if (second.Card == null && (tab == Tab.Details || tab == Tab.Settings) && PcCircuit.Open && PcDetails.Serves(target) && PcCircuit.Of(target) != ushort.MaxValue)
             {
                 GameObject of = target;
                 second.DrawOwn(root, card, CardWidth, Lowest, (own, top2) => PcCircuit.DrawHead(own, top2, of, CardWidth, Redraw), own => PcCircuit.Draw(own, of, Redraw));
@@ -889,7 +919,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 n = n * 31 + entry.item.Id.GetHashCode();
             }
-            if (tab == Tab.Details || tab == Tab.Overview)
+            if (tab == Tab.Details || tab == Tab.Overview || tab == Tab.Settings && OnePage)
             {
                 foreach (StatusItemGroup.Entry entry in States(false))
                 {
@@ -970,6 +1000,13 @@ namespace GravitasToolkit.Features.PcHud
             return y + 1f;
         }
 
+        private void Open(Tab picked)
+        {
+            tab = picked;
+            scroll.SetOffset(0f);
+            Draw();
+        }
+
         private float DrawTabs(float y)
         {
             if (T.Band.a <= 0f)
@@ -1003,12 +1040,7 @@ namespace GravitasToolkit.Features.PcHud
                 button.Back = UiKit.Image(rt, Color.clear, null, true);
                 button.RestColour = Color.clear;
                 button.HoverColour = PcTheme.A(T.Ink, 0.06f);
-                button.Clicked = () =>
-                {
-                    tab = picked;
-                    scroll.SetOffset(0f);
-                    Draw();
-                };
+                button.Clicked = () => Open(picked);
                 if (icon != null)
                 {
                     PcKit.Icon(rt, "Icon", icon, side, (42f - TabIconSize) / 2f, TabIconSize, TabIconSize, on ? T.T0 : T.T2);
@@ -1066,7 +1098,23 @@ namespace GravitasToolkit.Features.PcHud
                         BorrowSettings();
                     }
                     break;
+                case Tab.Settings when OnePage:
+                    bool ours = true;
+                    PcDetails.Draw(page, target, Redraw, () =>
+                    {
+                        errands.DrawFirst(page, target, () => Open(Tab.Errands));
+                        ours = DrawSettings();
+                    }, DrawOther);
+                    if (!ours)
+                    {
+                        BorrowSettings();
+                    }
+                    break;
                 case Tab.Settings:
+                    if (PcDetails.Serves(target))
+                    {
+                        PcDetails.DrawShort(page, target, Redraw);
+                    }
                     if (!DrawSettings())
                     {
                         BorrowSettings();
@@ -1089,7 +1137,7 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     break;
                 case Tab.Details when PcDetails.Serves(target):
-                    PcDetails.Draw(page, target, Redraw, DrawOther);
+                    PcDetails.Draw(page, target, Redraw, null, DrawOther);
                     break;
                 case Tab.Details when PcSite.Serves(target):
                     PcSite.Draw(page, target, DrawOther);
@@ -1186,6 +1234,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             List<SideScreenContent> screens = PcSettings.Screens();
             drawn = screens.OrderBy(PcSettings.Order).Where(screen => PcSettings.Draw(page, screen, target, Redraw)).ToList();
+            PcSettings.Borrows(screens.Except(drawn));
             return drawn.Count == screens.Count;
         }
 

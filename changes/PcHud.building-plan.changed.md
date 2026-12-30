@@ -1,1 +1,1 @@
-PC interface: the Details of a building show it as a plan, with what goes in, what comes out and what is missing, and its other facts as tiles with pictures.
+PC interface: the first page of a building has it all: a plan of what goes in, what comes out and what is missing, its next errand, its settings, limits and material. Only buildings with a long list, such as recipes, keep a Details tab.

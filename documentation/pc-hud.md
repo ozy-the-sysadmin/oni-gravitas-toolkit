@@ -298,11 +298,12 @@ into the new card when the card is drawn again.
   thresholds, tick boxes, "used by hand" and buttons itself; any other side screen and the Look tab
   are the game's own controls, borrowed and put back.
 - **Card, fixed places**: the priority stands above the action buttons on every tab, where the target has one. All
-  problems stand together in the coloured box; the other statuses are in Details (Overview for critters and plants) and
+  problems stand together in the coloured box; the other statuses are on the first page, or in Details where a list fills that one, and
   stay clickable. A status another part of the card already shows is left out (`PcProduction.Tells`).
 - **Contents**: buildings with a capacity setting (storage bins) have none, their own settings show it. An item is "not used
   here" only when nothing in the building takes it, gives it or cools with it (`PcInside.Unwanted`).
-- **Details of a building** (`PcDetails`, drawn by `PcPlan`): the building on blueprint paper, with what it uses at its left and what it makes at its right (now, of what it can; what is inside, or in
+- **One page for a building** (`PcSelection.OnePage`): its first page has the plan, the first errand waiting (a click opens Errands), its settings, limits and material, so no Details tab. Where a long list (recipes, plants, storage, who uses it, who may pass), a rocket or one of the game's own controls fills the page (`PcSettings.FillPage`), that comes first, under the flows alone (`PcPlan.DrawShort`), and Details has the rest.
+- **Plan of a building** (`PcDetails`, drawn by `PcPlan`): the building on blueprint paper, with what it uses at its left and what it makes at its right (now, of what it can; what is inside, or in
   colour why it gets too little). A building nothing flows through has its requirements and effects there instead. Under it, tiles: its limits, uptime and the game's
   other requirements and effects, with an icon found by the game's own text, so in every language. Then the statuses and its material (`PcMaterialFacts`), with Change. A line
   of the game is left out only when the card says the same (`ownLines`, `ownStates`, `told`); an unknown one always shows. Power opens the circuit in a second card (`PcCircuit`), which stays open from building to building.
