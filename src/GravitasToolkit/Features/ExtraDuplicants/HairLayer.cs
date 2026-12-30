@@ -8,7 +8,7 @@ namespace GravitasToolkit.Features
     /// body, so in the front view the part of a hairstyle outside the head (and below the mouth in the middle of the
     /// face) is an effect sprite (gt_hairlayer_kanim) that follows the hair's snap point
     /// (<see cref="KBatchedAnimTracker"/>) behind the body. The back and profile views are the game's own hair symbol,
-    /// which holds the whole hairstyle there: each Duplicant is its own anim batch, drawn at a depth set by the batch's
+    /// which holds the whole hairstyle there (from behind also drawn over the torso, <see cref="HairBackOrder"/>): each Duplicant is its own anim batch, drawn at a depth set by the batch's
     /// id, so a separate anim cannot sit between two Duplicants; this layer is behind every one.
     /// The view is the frame of snapto_hair in the Duplicant's current animation frame: 0 front, 1 back, 2 profile;
     /// some anims (incapacitated, drowning, out of reach) ask for frame 3, past the symbol's 3 frames, which draws
@@ -53,6 +53,8 @@ namespace GravitasToolkit.Features
         /// </summary>
         private static readonly int[] RefreshAt = { 3, 30, 90, 240 };
         private int framesSinceStart, nextRefresh;
+        private SymbolOverrideController overrides;
+        private int followedVersion = -1, followedShown;
 
         /// <summary>
         /// A hair accessory was put on: give a Duplicant wearing one of ours the layer, turn it off otherwise. Also a UI
@@ -126,6 +128,7 @@ namespace GravitasToolkit.Features
         {
             animNames = id == null ? null : new[] { id + "_front", id + "_front_hat" };
             shownHat = null;
+            followedVersion = -1;
         }
 
         private void Start()
@@ -136,6 +139,7 @@ namespace GravitasToolkit.Features
                 enabled = false;
                 return;
             }
+            overrides = GetComponent<SymbolOverrideController>();
             ui = body.materialType == KAnimBatchGroup.MaterialType.UI;
             layer = ui ? CreateUiLayer() : CreateWorldLayer();
             layer.name = "gt_hairlayer";
@@ -248,9 +252,10 @@ namespace GravitasToolkit.Features
                 if (nextRefresh < RefreshAt.Length && ++framesSinceStart >= RefreshAt[nextRefresh] && body.GetBatch() != null)
                 {
                     nextRefresh++;
-                    GetComponent<SymbolOverrideController>()?.ApplyOverrides();
+                    overrides?.ApplyOverrides();
                     body.SetDirty();
                 }
+                FollowInBackView();
                 // The hair symbol the current frame draws (a symbol's visibility flag says nothing of whether the frame has it).
                 KAnimHashedString symbol = default;
                 int frame = -1;
@@ -327,6 +332,22 @@ namespace GravitasToolkit.Features
             catch (System.Exception e)
             {
                 Log.WarnOnce("ExtraDuplicants.HairLayer.Update", e);
+            }
+        }
+
+        /// <summary>Seen from behind: the hair over the torso follows the hair, the hat and the gear the Duplicant shows.</summary>
+        private void FollowInBackView()
+        {
+            if (overrides == null || body.GetBatch() == null)
+            {
+                return;
+            }
+            int shown = HairBackOrder.Shown(body);
+            if (overrides.version != followedVersion || shown != followedShown)
+            {
+                HairBackOrder.Follow(body, overrides, animNames != null);
+                followedVersion = overrides.version;
+                followedShown = shown;
             }
         }
 

@@ -63,6 +63,21 @@ namespace GravitasToolkit.Features
             Postfix(AccessTools.Method(typeof(Database.Personalities), nameof(Database.Personalities.GetRandom), new[] { typeof(bool), typeof(bool) }),
                 nameof(GetRandom_Postfix), "Personalities.GetRandom");
             Prefix(AccessTools.Method(typeof(MinionIdentity), "OnSpawn"), nameof(MinionIdentity_OnSpawn_Prefix), "MinionIdentity.OnSpawn");
+            Prefix(AccessTools.Constructor(typeof(KAnimBatchGroup), new[] { typeof(HashedString) }),
+                nameof(KAnimBatchGroup_Prefix), "KAnimBatchGroup.ctor");
+        }
+
+        /// <summary>The group's constructor sends its anim data to the graphics card: the last moment to add to it.</summary>
+        private static void KAnimBatchGroup_Prefix(HashedString id)
+        {
+            try
+            {
+                HairBackOrder.AddTo(KAnimBatchManager.Instance().GetBatchGroupData(id));
+            }
+            catch (Exception e)
+            {
+                Log.WarnOnce("ExtraDuplicants.HairBackOrder", e);
+            }
         }
 
         /// <summary>

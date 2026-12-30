@@ -23,7 +23,7 @@ and body, so long hair would cover the shirt in the front view. Each new hairsty
 | View (snapto_hair frame) | Game hair layer (`hair_gt_<style>`) | Second layer (`gt_hairlayer`, `HairLayer`) |
 |---|---|---|
 | Front (0) | hair over the head | the rest, **behind the whole body** |
-| Back (1) | the whole hairstyle | hidden |
+| Back (1) | the whole hairstyle, drawn again over the torso (below) | hidden |
 | Profile (2) | the whole hairstyle | hidden |
 
 Layering rule: anything that must stay under a Duplicant standing in front belongs in the game's hair symbol. All
@@ -32,6 +32,13 @@ Duplicants sit at the same depth (`SceneLayer.Move`); each is its own anim batch
 be as little as 1e-7 apart. A separate anim such as the second layer cannot be placed between two Duplicants: it is only
 used behind, at +0.011 (past the largest batch offset, so behind its own body too), where it is behind every Duplicant,
 which still looks right. In profile the hair symbol draws over the near arm, as the game's own hair does.
+
+Long hair from behind: 99% of the game's back-view frames (17,663 of 17,859 in U60) draw the torso over the hair, which
+cut every ponytail off at the collar. `HairBackOrder` adds five places to each of those frames, just above the shoulders
+and torso, before the Duplicants' anim data goes to the graphics card (`KAnimBatchGroup`'s constructor): the hair, the hat
+hair, and what the game draws over the hair (goggles and oxygen mask, hat, neck gear). Their pictures are empty; `HairLayer`
+fills them on Duplicants wearing one of our hairstyles only, so everybody else looks as before. Being part of the
+Duplicant's own frames, they sort with it among other Duplicants.
 
 Frame 3: some anims (incapacitated, drowning, narcoleptic sleep, out of reach, the centrifuge, stickers; 64 in U60) ask
 for snapto_hair frame 3, past the symbol's 3 frames; the GPU then draws the next symbol, `snapto_hair_always` frame 0,
