@@ -236,7 +236,7 @@ namespace GravitasToolkit.Features.PcHud
             return at > 0 && text.IndexOf('\n') < 0 && text.Length - at < 60 ? text.Substring(0, at) : text;
         }
 
-        private static string ValueOf(string text)
+        public static string ValueOf(string text)
         {
             text = UiText.Plain(text);
             string name = NameOf(text);
@@ -262,6 +262,7 @@ namespace GravitasToolkit.Features.PcHud
             page.Section(null);
             Amounts amounts = target.GetAmounts();
             int n = 0;
+            bool critter = PcCritter.Serves(target);
             foreach (Transform row in vitals.Content)
             {
                 GameObject go = row.gameObject;
@@ -274,12 +275,16 @@ namespace GravitasToolkit.Features.PcHud
                 if (amountLine.go != null)
                 {
                     Amount of = amountLine.amount;
-                    DrawMeter(page, n++, amountLine.locText, MeterName(of), of.deltaAttribute?.uiFullColourSprite, of.uiSprite, amountLine.toolTip, amounts?.Get(of));
+                    bool warmth = critter && of == Db.Get().Amounts.CritterTemperature;
+                    DrawMeter(page, n++, amountLine.locText, MeterName(of), of.deltaAttribute?.uiFullColourSprite, of.uiSprite, amountLine.toolTip, amounts?.Get(of),
+                        warmth ? () => PcCritter.Comfort(target) : (Func<string>)null, warmth ? () => PcCritter.ComfortColour(target) : (Func<Color>)null);
                 }
                 else if (attributeLine.go != null)
                 {
                     Klei.AI.Attribute of = attributeLine.attribute;
-                    DrawMeter(page, n++, attributeLine.locText, of.Name, of.uiFullColourSprite, of.uiSprite, attributeLine.toolTip, null);
+                    bool mood = critter && of == Db.Get().CritterAttributes.Happiness;
+                    DrawMeter(page, n++, attributeLine.locText, of == Db.Get().CritterAttributes.Metabolism ? (string)PcSelectionText.Metabolism : of.Name, of.uiFullColourSprite, of.uiSprite, attributeLine.toolTip, null,
+                        mood ? () => PcCritter.Mood(target) : (Func<string>)null, mood ? () => PcCritter.MoodColour(target) : (Func<Color>)null);
                 }
                 else if (!vitals.checkboxLines.Exists(line => line.go.transform.IsChildOf(row)))
                 {
@@ -312,12 +317,12 @@ namespace GravitasToolkit.Features.PcHud
             return of == all.Temperature || of == all.CritterTemperature ? PcSelectionText.Temperature : of == all.RadiationBalance ? PcSelectionText.RadDose : of.Name;
         }
 
-        private static void DrawMeter(PcPage page, int index, LocText text, string name, string colourIcon, string icon, ToolTip tip, AmountInstance amount)
+        private static void DrawMeter(PcPage page, int index, LocText text, string name, string colourIcon, string icon, ToolTip tip, AmountInstance amount, Func<string> under = null, Func<Color> colour = null)
         {
             bool coloured = !string.IsNullOrEmpty(colourIcon);
             Sprite sprite = coloured ? Assets.GetSprite(colourIcon) : string.IsNullOrEmpty(icon) ? null : White(Assets.GetSprite(icon));
-            page.Meter(index, UiText.Plain(name), () => ShortValue(text), () => Share(amount), () => Colour(amount), sprite, tip,
-                coloured ? Color.white : PcTheme.Current.T2, coloured ? ColourIconSize : 24f);
+            page.Meter(index, UiText.Plain(name), () => ShortValue(text), () => Share(amount), colour ?? (() => Colour(amount)), sprite, tip,
+                coloured ? Color.white : PcTheme.Current.T2, coloured ? ColourIconSize : 24f, under);
         }
 
         /// <summary>The game's vitals icons are black, which no tint can lighten: a white copy, made once.</summary>

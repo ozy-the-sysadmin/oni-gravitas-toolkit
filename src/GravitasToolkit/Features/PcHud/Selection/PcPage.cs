@@ -331,9 +331,9 @@ namespace GravitasToolkit.Features.PcHud
             Y += h + 4f;
         }
 
-        /// <summary>One of two columns of values with a bar under them (<paramref name="share"/> 0-1, below 0 for none).</summary>
+        /// <summary>One of two columns of values with a bar under them (<paramref name="share"/> 0-1, below 0 for none), or a small text there (<paramref name="under"/>).</summary>
         public void Meter(int index, string name, Func<string> value, Func<float> share, Func<Color> colour, Sprite icon, ToolTip tip, Color? tint = null,
-            float iconSize = 24f)
+            float iconSize = 24f, Func<string> under = null)
         {
             float w = (Inner - 24f) / 2f;
             float x = Side + (index % 2) * (w + 24f);
@@ -361,6 +361,10 @@ namespace GravitasToolkit.Features.PcHud
                 right.color = c;
                 bar.color = c == T.T0 ? T.T2 : c;
             });
+            if (under != null)
+            {
+                Text("MeterUnder", under, x + 34f, Y + 18f, w - 34f, 18f, 14f, T.T2, false, TextAlignmentOptions.Left).overflowMode = TextOverflowModes.Ellipsis;
+            }
             if (tip != null)
             {
                 PcMirror.Tip(box.gameObject, tip);

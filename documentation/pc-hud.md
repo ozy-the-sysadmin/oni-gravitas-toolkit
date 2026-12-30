@@ -50,6 +50,7 @@ asteroid (`PcPriorityRules`) and the food rules (`PcFoodRules`).
 | `Selection/PcPod.cs` | The Printing Pod: the printables under the header, the ways to Skills, Research and the summary, the colony goals |
 | `Selection/PcSettingsDials.cs`, `PcAccess.cs` | Settings drawn in place of the game's side screens: doors, valves, timers, switches, sensors, stations; who may pass a door or a rocket's hatch |
 | `Selection/PcSettingsPicks.cs`, `PcReceptacle.cs`, `PcFilterLists.cs`, `PcOwnables.cs`, `PcPerks.cs`, `PcCompost.cs`, `PcPickList.cs` | Settings that choose from a list: eggs, what a compost takes, displayed objects, filters, storage tiles, a Duplicant's suits, beds and boosters, perks; the list they share |
+| `Selection/PcCritter.cs` | A critter's Overview: its diet on blueprint paper with the amounts of now, vitals, products, eggs, ways to catch it |
 | `Selection/PcTree.cs`, `PcSideCard.cs` | The tree with tick boxes every storage and picker is drawn with; the list a line of the card opens beside it (crew, checklist, clothes, boosters) |
 | `Selection/PcSettingsRockets.cs`, `PcRocketLaunch.cs`, `PcRocketCrew.cs`, `PcRocketCargo.cs` | A rocket's page: launch, platform, destination, crew, modules, cargo |
 | `Selection/PcProduction.cs` | A production building's settings: orders, recipes, the open recipe, the counts |

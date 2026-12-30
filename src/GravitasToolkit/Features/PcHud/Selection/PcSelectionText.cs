@@ -28,6 +28,21 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString FindResource = "Find it in All Resources";
 
         public static LocString Status = "Status";
+        public static LocString Metabolism = "Metabolism";
+        public static LocString Comfortable = "Likes {0} to {1}";
+        public static LocString AndMore = "{0} +{1}";
+        public static LocString MoreItems = "{0} more";
+        public static LocString FoodRate = "{0}: {1}";
+        public static LocString DependsOnFood = "The amount depends on what it eats.";
+        public static LocString Products = "Products";
+        public static LocString ShearedEvery = "Sheared every {0}";
+        public static LocString FoodAt = "food at {0} to {1}";
+        public static LocString MilkedTame = "If tame, at {0} reproduction";
+        public static LocString MilkedHappy = "If tame and happy, at {0} reproduction";
+        public static LocString MilkedFull = "Milked when full";
+        public static LocString WhileHappy = "Dropped while happy";
+        public static LocString NextEgg = "Next in {0}";
+        public static LocString CaughtWith = "Caught with";
         public static LocString NextErrands = "Next errands";
         public static LocString ChoosePrintable = "Choose a printable";
         public static LocString NextPrint = "Next print";

@@ -665,7 +665,7 @@ namespace GravitasToolkit.Features.PcHud
             return lines;
         }
 
-        private static void Line(PcPage page, LocText text)
+        public static void Line(PcPage page, LocText text)
         {
             PcMirror.Tip(PcGamePanel.TextRow(page, Bare(text), () => text != null ? Bare(text) : string.Empty, null).gameObject, text.GetComponentInParent<ToolTip>());
         }

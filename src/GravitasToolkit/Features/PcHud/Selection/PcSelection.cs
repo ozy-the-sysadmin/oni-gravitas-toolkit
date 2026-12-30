@@ -682,12 +682,12 @@ namespace GravitasToolkit.Features.PcHud
             head.Space(HeadHeight);
         }
 
-        private bool HasState => !IsPerson && (PcProduction.Serves(target) || PcVent.Serves(target) || PcSite.Serves(target) || PcDetails.HasState(target));
+        private bool HasState => !IsPerson && (PcProduction.Serves(target) || PcVent.Serves(target) || PcSite.Serves(target) || PcCritter.Serves(target) || PcDetails.HasState(target));
 
         private string State(out Color colour)
         {
             return target != null && PcProduction.Serves(target) ? PcProduction.State(target, out colour) : target != null && PcVent.Serves(target) ? PcVent.State(target, out colour)
-                : target != null && PcSite.Serves(target) ? PcSite.State(target, out colour) : PcDetails.State(target, out colour);
+                : target != null && PcSite.Serves(target) ? PcSite.State(target, out colour) : target != null && PcCritter.Serves(target) ? PcCritter.State(target, out colour) : PcDetails.State(target, out colour);
         }
 
         /// <summary>What a building or a vent is at: a dot and a word under its name.</summary>
@@ -762,7 +762,9 @@ namespace GravitasToolkit.Features.PcHud
             string temperature = GameUtil.GetFormattedTemperature(material.Temperature);
             if (target.TryGetComponent(out CreatureBrain _))
             {
-                return string.Format(PcSelectionText.Subtitle, target.HasTag(GameTags.Creatures.Wild) ? CREATURES.MODIFIERS.WILD.NAME : CREATURES.MODIFIERS.TAME.NAME, temperature);
+                string nature = target.HasTag(GameTags.Creatures.Wild) ? CREATURES.MODIFIERS.WILD.NAME : CREATURES.MODIFIERS.TAME.NAME;
+                // A critter's temperature is among its vitals.
+                return PcCritter.Serves(target) ? nature : string.Format(PcSelectionText.Subtitle, nature, temperature);
             }
             int pile = PcAssign.PileSize(target);
             string what = pile > 1 ? string.Format(PcSelectionText.InPile, pile) : target.TryGetComponent(out Pickupable _) ? GameUtil.GetFormattedMass(material.Mass) : UiText.Plain(material.Element.name);
@@ -807,13 +809,13 @@ namespace GravitasToolkit.Features.PcHud
             List<StatusItemGroup.Entry> states = new List<StatusItemGroup.Entry>();
             StatusItemGroup group = Group;
             bool orders = PcProduction.Serves(target);
-            bool pod = PcPod.Serves(target), building = PcDetails.Serves(target), vent = PcVent.Serves(target), matter = PcMatter.Serves(target), site = PcSite.Serves(target);
+            bool pod = PcPod.Serves(target), building = PcDetails.Serves(target), vent = PcVent.Serves(target), matter = PcMatter.Serves(target), site = PcSite.Serves(target), critter = PcCritter.Serves(target);
             bool stored = PcSettings.Screens().Any(screen => screen is CapacityControlSideScreen);
             for (int i = 0; group != null && i < group.Count; i++)
             {
                 StatusItemGroup.Entry entry = group[i];
                 if (IsProblem(entry) == problems && !entry.item.showInHoverCardOnly && !(stored && entry.item.Id == StoredStatus) && !(pod && PcPod.Tells(entry.item)) && !(orders && PcProduction.Tells(target, entry))
-                    && !(matter && PcMatter.Tells(entry.item)) && !(site && PcSite.Tells(entry.item)) && !(!problems && (building && PcDetails.Tells(target, entry.item) || vent && PcVent.Tells(entry.item))))
+                    && !(matter && PcMatter.Tells(entry.item)) && !(site && PcSite.Tells(entry.item)) && !(critter && PcCritter.Tells(target, entry)) && !(!problems && (building && PcDetails.Tells(target, entry.item) || vent && PcVent.Tells(entry.item))))
                 {
                     states.Add(entry);
                 }
@@ -1090,6 +1092,16 @@ namespace GravitasToolkit.Features.PcHud
                         BorrowSettings();
                     }
                     break;
+                case Tab.Overview when PcCritter.Serves(target):
+                    bool mine = DrawSettings();
+                    PcCritter.Draw(page, target);
+                    DrawStates();
+                    PcCritter.DrawMore(page, target);
+                    if (!mine)
+                    {
+                        BorrowSettings();
+                    }
+                    break;
                 case Tab.Overview:
                     bool all = IsPerson || DrawSettings();
                     PcGamePanel.DrawVitals(page, target);
@@ -1155,6 +1167,14 @@ namespace GravitasToolkit.Features.PcHud
                     foreach (CollapsibleDetailContentPanel section in PcGamePanel.Sections(PcGamePanel.Properties))
                     {
                         PcGamePanel.Draw(page, section);
+                    }
+                    if (PcCritter.Serves(target))
+                    {
+                        CollapsibleDetailContentPanel about = PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info).infoPanel;
+                        if (about.gameObject.activeSelf)
+                        {
+                            PcGamePanel.Draw(page, about);
+                        }
                     }
                     if (!tabs.Contains(Tab.Overview) || PcVent.Serves(target) || PcAssign.OnItem(target))
                     {
