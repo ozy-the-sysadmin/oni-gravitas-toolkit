@@ -1297,9 +1297,19 @@ namespace GravitasToolkit.Core
         public bool GermSensorFilter { get; set; } = true;
 
         // [MinnowDiver]
-        [Option("Minnow: born diver", "Minnow has the Divemaster skill from the start and breathes in water.\n• Any kind of water: polluted, salt, brine...\n• A Minnow already in the colony gets both too.", Duplicants)]
+        [Option("Minnow: born diver", "Minnow has the Divemaster skill from the start and breathes in water.\n• Any kind of water: polluted, salt, brine...\n• Not in an airtight suit, which keeps the water out.\n• A Minnow already in the colony gets both too.", Duplicants)]
         [JsonProperty]
         public bool MinnowDiver { get; set; } = false;
+
+        // [JorgeEngineer]
+        [Option("Jorge: handy and charming", "Jorge has the Mechatronics Engineering skill from the start, and chatting with Jorge can make Duplicants Overjoyed.\n• The base game counts only greetings in passing for the Charismatic trait, not conversations.\n• A Jorge already in the colony gets both too.", Duplicants)]
+        [JsonProperty]
+        public bool JorgeEngineer { get; set; } = false;
+
+        // [PreferBreathingStations]
+        [Option("Breathing Station: preferred over air", "Duplicants low on breath in liquid go to a Breathing Station even if open air is closer: it fills their breath in about 7 seconds instead of 30.\n• Each station has a setting for it, on at first.\n• Up to about 30 tiles farther than the air.\n• Each use takes 10 kg of oxygen from the station.", Buildings)]
+        [JsonProperty]
+        public bool PreferBreathingStations { get; set; } = false;
 
         // [PollenMood]
         [Option("Floral Scent lifts morale", "Smelling flowers gives morale while the game's \"Smelled Flowers\" effect lasts.", Duplicants)]

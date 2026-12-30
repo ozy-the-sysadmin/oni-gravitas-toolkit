@@ -11439,6 +11439,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.INSTANT_SWITCH_TOGGLE.TOOLTIP"
 msgid "Shift-click a Switch, Signal Switch or Power Shutoff to flip it without selecting it.\n• On a Steam Deck, hold A or a finger on it.\n• While paused, the flip waits for the unpause; flip it again to cancel."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.JORGE_ENGINEER.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.JORGE_ENGINEER.NAME"
+msgid "Jorge: handy and charming"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.JORGE_ENGINEER.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.JORGE_ENGINEER.TOOLTIP"
+msgid "Jorge has the Mechatronics Engineering skill from the start, and chatting with Jorge can make Duplicants Overjoyed.\n• The base game counts only greetings in passing for the Charismatic trait, not conversations.\n• A Jorge already in the colony gets both too."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_SCREEN.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.LOADING_SCREEN.NAME"
 msgid "Loading screen messages"
@@ -11536,7 +11546,7 @@ msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MINNOW_DIVER.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.MINNOW_DIVER.TOOLTIP"
-msgid "Minnow has the Divemaster skill from the start and breathes in water.\n• Any kind of water: polluted, salt, brine...\n• A Minnow already in the colony gets both too."
+msgid "Minnow has the Divemaster skill from the start and breathes in water.\n• Any kind of water: polluted, salt, brine...\n• Not in an airtight suit, which keeps the water out.\n• A Minnow already in the colony gets both too."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.MOD_CLEANUP.NAME
@@ -11912,6 +11922,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD_MORALE.TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.POLLEN_MOOD_MORALE.TOOLTIP"
 msgid "Morale while the effect lasts.\n• Duplicants with Allergies get none."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PREFER_BREATHING_STATIONS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PREFER_BREATHING_STATIONS.NAME"
+msgid "Breathing Station: preferred over air"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.PREFER_BREATHING_STATIONS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.PREFER_BREATHING_STATIONS.TOOLTIP"
+msgid "Duplicants low on breath in liquid go to a Breathing Station even if open air is closer: it fills their breath in about 7 seconds instead of 30.\n• Each station has a setting for it, on at first.\n• Up to about 30 tiles farther than the air.\n• Each use takes 10 kg of oxygen from the station."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.PRINT_REFUND.NAME
@@ -13519,6 +13539,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.INSTANT_SWITCH_TOGGLE"
 msgid "To flip a switch you select it and press the button in its side panel."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.JORGE_ENGINEER
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.JORGE_ENGINEER"
+msgid "Jorge, the Mysterious Hermit, brings a rusty toolbox but no skill, only three skill points to spend."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.LOADING_SCREEN
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.LOADING_SCREEN"
 msgid "Loading a colony shows a plain \"Loading...\" text."
@@ -13617,6 +13642,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.POLLEN_MOOD
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.POLLEN_MOOD"
 msgid "Breathing Floral Scent gives Duplicants without Allergies the Smelled Flowers effect, which adds no morale."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PREFER_BREATHING_STATIONS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PREFER_BREATHING_STATIONS"
+msgid "A Duplicant low on breath goes to whichever is closer, open air or a Breathing Station."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.PRINT_REFUND
@@ -21177,6 +21207,21 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.PIP_PLANT_OVERLAY.LEGEND_WRONG_GROUND_TOOLTIP
 msgctxt "STRINGS.GRAVITASTOOLKIT.PIP_PLANT_OVERLAY.LEGEND_WRONG_GROUND_TOOLTIP"
 msgid "The selected seed does not grow in this kind of ground."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.LABEL
+msgctxt "STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.LABEL"
+msgid "Preferred over open air"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.TITLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.TITLE"
+msgid "Breathing Station"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.PREFER_BREATHING_STATIONS.TOOLTIP"
+msgid "Duplicants low on breath in liquid come here even if open air is closer, by up to about 30 tiles: the station fills their breath in about 7 seconds instead of 30"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PRINT_REFUND.REFUND_LINE
