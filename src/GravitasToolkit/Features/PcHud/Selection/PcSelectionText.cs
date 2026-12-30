@@ -143,8 +143,8 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString Uptime = "Uptime";
         public static LocString UptimeBefore = "{0} over 5 cycles";
         public static LocString UptimeLast = "Last cycle: {0}";
-        public static LocString Conductivity = "Conductivity";
-        public static LocString ConductivityValue = "Conductivity {0}";
+        public static LocString Conductivity = "Heat conductivity";
+        public static LocString ConductivityValue = "Heat conductivity {0}";
         public static LocString HeatCapacity = "Heat capacity";
         public static LocString MeltsAt = "Melts at";
         public static LocString FreezesAt = "Freezes at";

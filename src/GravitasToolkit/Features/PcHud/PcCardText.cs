@@ -24,7 +24,7 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString SortTip = "Sort the materials";
 
         // The stats table.
-        public static LocString Conductivity = "Conductivity";
+        public static LocString Conductivity = "Heat conductivity";
         public static LocString HeatCapacity = "Heat capacity";
         public static LocString MeltsAt = "Melts at";
         public static LocString RadAbsorption = "Rad. absorption";
