@@ -62,11 +62,14 @@ The hat is drawn over `snapto_hat_hair`, in the same place, so a hat hides only 
 pictures (`hat_hair_gt_<style>` and the layer's `<style>_front_hat`) are the style's own art, cut by `HairKanim.cs`
 (`HatCut`):
 
+- The hat presses the hair in (`Pinch`): at the brim it is no wider than the narrowest hat, and it eases back to its own
+  width below, so wide hair comes out from under the hat instead of ending in a flat shelf beside it. Only the outer
+  part of each side moves; the face and the middle of a braid stay.
 - Above the brim, hair stays only inside the zone that all of the game's closed hats cover (`HatLine`, measured on the 46
   of them; the game's own hat hair fills the same dome). That dome shows through the open hats (headband, research).
 - Outside it, hair starts at the brim and widens on a slope (`ShoulderSlope`), so a ponytail or an afro comes out from
   under the hat. Everything below stays.
-- The black contour is drawn again along the cut; small pieces the cut leaves loose (hairpin beads) go.
+- The black contour is drawn again along the cut; small pieces the cut leaves loose (hairpin beads) go, before the width is measured.
 - Front view: the hair inside the crown is all in the game's hat-hair symbol, and the layer has only what is below the
   brim, because an event popup draws the layer in front of the body.
 - They are at half scale, or the atlas would double.

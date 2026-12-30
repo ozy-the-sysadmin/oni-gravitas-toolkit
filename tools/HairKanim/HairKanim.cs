@@ -3,7 +3,7 @@
 //
 // gt_hair      the game's own hair layer: per style hair_gt_<s> and hat_hair_gt_<s>, frames 0 front (the part over
 //              the head), 1 back, 2 profile (the whole hairstyle), drawn as part of the Duplicant's own anim. The hat
-//              version is cut to what fits under a hat (HatCut), at half scale; its front holds all the hair under the
+//              version is pressed in and cut to what fits under a hat (Pinch, HatCut), at half scale; its front holds all the hair under the
 //              hat's crown.
 // gt_hairlayer our extra layer (Features/ExtraDuplicants/HairLayer.cs), front view only: per style symbol gtl_<s>,
 //              frames 0 the part behind the body, 1 what a hat leaves of it below the brim; anims "<s>_front" and "<s>_front_hat", one
@@ -75,9 +75,16 @@ public static class HairKanim
             hair.Add(new Symbol { Name = "hair_" + id, Frames = new[] { front, back, profile } });
             Region low = part(s + "_front_low");
             if (low.Image != null && front.Image != null) Seal(low, front);
-            Region hatFront = Over(front, Masked(low, (x, y) => InCrown(x, y - CrownOverlap)));
-            Region hatLow = Masked(low, (x, y) => !InCrown(x, y));
-            hair.Add(new Symbol { Name = "hat_hair_" + id, Frames = new[] { HatCut(hatFront, 0, blank), HatCut(back, 1, blank), HatCut(profile, 2, blank) } });
+            Region hatFront = Unscrapped(front, (x, y) => y >= HatTop(HatLine[0], x));
+            Region hatOutside = Unscrapped(low, (x, y) => y >= HatTop(HatLine[0], x) && !InCrown(x, y));
+            Region hatBack = Unscrapped(back, (x, y) => y >= HatTop(HatLine[1], x));
+            Region hatProfile = Unscrapped(profile, (x, y) => y >= HatTop(HatLine[2], x));
+            Pinch(0, ref hatFront, ref hatOutside);
+            Pinch(1, ref hatBack);
+            Pinch(2, ref hatProfile);
+            hatFront = Over(hatFront, Masked(hatOutside, (x, y) => InCrown(x, y - CrownOverlap)));
+            Region hatLow = Masked(hatOutside, (x, y) => !InCrown(x, y));
+            hair.Add(new Symbol { Name = "hat_hair_" + id, Frames = new[] { HatCut(hatFront, 0, blank), HatCut(hatBack, 1, blank), HatCut(hatProfile, 2, blank) } });
             layer.Add(new Symbol { Name = "gtl_" + s, Frames = new[] { low, HatCut(hatLow, 0, blank) } });
             styles.Add(s);
         }
@@ -186,6 +193,87 @@ public static class HairKanim
         return line[i + 1] + t * (line[i + 3] - line[i + 1]);
     }
 
+    // A hat presses the hair in: at the brim it is no wider than the hat, and it eases back to its own width below. Only
+    // the outer part of each side moves (from PinchFrom of the hat's half width), so the face and a braid's middle stay.
+    const double PinchFrom = 0.45, PinchMargin = 3, PinchLook = 45;
+
+    static void Pinch(int view, ref Region a) { Region none = new Region(); Pinch(view, ref a, ref none); }
+
+    static void Pinch(int view, ref Region a, ref Region b)
+    {
+        double[] line = HatLine[view];
+        int last = line.Length - 2;
+        double centre = (line[0] + line[last]) / 2, half = (line[last] - line[0]) / 2 - PinchMargin, from = half * PinchFrom;
+        var reach = new double[2];
+        foreach (Region r in new[] { a, b })
+        {
+            if (r.Image == null) continue;
+            for (int y = 0; y < r.Image.Height; y++)
+                for (int x = 0; x < r.Image.Width; x++)
+                {
+                    if (r.Image.GetPixel(x, y).A < 128) continue;
+                    double ux = r.X0 + (x + 0.5) * (r.X1 - r.X0) / r.Image.Width - centre, uy = r.Y0 + (y + 0.5) * (r.Y1 - r.Y0) / r.Image.Height;
+                    int side = ux < 0 ? 0 : 1;
+                    double brim = line[side == 0 ? 1 : last + 1];
+                    if (uy > brim - PinchLook / 2 && uy < brim + PinchLook) reach[side] = Math.Max(reach[side], Math.Abs(ux));
+                }
+        }
+        Func<double, double, double> source = (x, y) =>
+        {
+            double u = x - centre, d = Math.Abs(u);
+            int side = u < 0 ? 0 : 1;
+            if (d <= from || reach[side] <= half) return x;
+            double tight = (half - from) / (reach[side] - from);
+            double t = Math.Max(0, Math.Min(1, (y - line[side == 0 ? 1 : last + 1]) / Math.Max(50, Math.Min(90, 2.5 * (reach[side] - half)))));
+            double k = tight + (1 - tight) * t * t * (3 - 2 * t);
+            return centre + Math.Sign(u) * (from + (d - from) / k);
+        };
+        a = Warped(a, source);
+        b = Warped(b, source);
+    }
+
+    // Without the pieces that the hat's cut would leave loose (a hairpin's beads): they would count as the hair's width.
+    static Region Unscrapped(Region r, Func<double, double, bool> below)
+    {
+        if (r.Image == null) return r;
+        Region cut = Masked(r, below);
+        var trimmed = new Bitmap(cut.Image);
+        DropScraps(trimmed, r.Image);
+        var image = new Bitmap(r.Image);
+        for (int y = 0; y < image.Height; y++)
+            for (int x = 0; x < image.Width; x++)
+                if (cut.Image.GetPixel(x, y).A > 0 && trimmed.GetPixel(x, y).A == 0) image.SetPixel(x, y, Color.Transparent);
+        return new Region { Image = image, X0 = r.X0, Y0 = r.Y0, X1 = r.X1, Y1 = r.Y1 };
+    }
+
+    static Region Warped(Region r, Func<double, double, double> sourceX)
+    {
+        if (r.Image == null) return r;
+        int w = r.Image.Width, h = r.Image.Height;
+        double sx = (r.X1 - r.X0) / w, sy = (r.Y1 - r.Y0) / h;
+        var image = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        const int sub = 4;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                double alpha = 0, red = 0, green = 0, blue = 0;
+                for (int k = 0; k < sub; k++)
+                {
+                    double at = (sourceX(r.X0 + (x + (k + 0.5) / sub) * sx, r.Y0 + (y + 0.5) * sy) - r.X0) / sx - 0.5;
+                    int u = (int)Math.Floor(at);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        if (u + i < 0 || u + i >= w) continue;
+                        Color c = r.Image.GetPixel(u + i, y);
+                        double part = c.A * (i == 0 ? 1 - (at - u) : at - u);
+                        alpha += part; red += part * c.R; green += part * c.G; blue += part * c.B;
+                    }
+                }
+                if (alpha > 0) image.SetPixel(x, y, Color.FromArgb((int)Math.Round(alpha / sub), (int)(red / alpha), (int)(green / alpha), (int)(blue / alpha)));
+            }
+        return new Region { Image = image, X0 = r.X0, Y0 = r.Y0, X1 = r.X1, Y1 = r.Y1 };
+    }
+
     // Under a hat, the front view's hair inside the crown (between the ends of HatLine, down to BrimDepth below the line
     // that joins them) is in the game's hat hair symbol, always drawn under the hat; only the hair below the brim is in
     // our layer, which an event popup draws in front of the body. The two overlap a little, so no seam shows.
@@ -235,6 +323,7 @@ public static class HairKanim
 
     const int CutOutline = 4;         // px: the hair's black contour, drawn again along the cut
     const int CutScrap = 800;         // px: a piece smaller than this that the cut leaves loose goes (a hairpin's beads)
+    const int Crumb = 150;            // px: any piece smaller than this goes (the end of that hairpin)
 
     // The hat version of a picture: cut along HatLine and trimmed.
     static Region HatCut(Region r, int view, Region blank)
@@ -337,7 +426,7 @@ public static class HairKanim
                             seen[u, v] = true;
                             piece.Add(new Point(u, v));
                         }
-                if (!loosened || piece.Count >= CutScrap) continue;
+                if (piece.Count >= (loosened ? CutScrap : Crumb)) continue;
                 foreach (Point p in piece) image.SetPixel(p.X, p.Y, Color.Transparent);
             }
     }
