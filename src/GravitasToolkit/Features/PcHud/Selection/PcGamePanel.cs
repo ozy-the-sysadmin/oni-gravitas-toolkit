@@ -252,7 +252,7 @@ namespace GravitasToolkit.Features.PcHud
         // ---- Vitals ----
 
         /// <summary>The vitals as meters, and a plant's conditions as lines met or not.</summary>
-        public static void DrawVitals(PcPage page, GameObject target)
+        public static void DrawVitals(PcPage page, GameObject target, System.Action redraw)
         {
             MinionVitalsPanel vitals = Panel<SimpleInfoScreen>(Info).vitalsPanel;
             if (vitals == null || !vitals.gameObject.activeSelf)
@@ -283,8 +283,12 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     Klei.AI.Attribute of = attributeLine.attribute;
                     bool mood = critter && of == Db.Get().CritterAttributes.Happiness;
-                    DrawMeter(page, n++, attributeLine.locText, of == Db.Get().CritterAttributes.Metabolism ? (string)PcSelectionText.Metabolism : of.Name, of.uiFullColourSprite, of.uiSprite, attributeLine.toolTip, null,
+                    RectTransform meter = DrawMeter(page, n++, attributeLine.locText, of == Db.Get().CritterAttributes.Metabolism ? (string)PcSelectionText.Metabolism : of.Name, of.uiFullColourSprite, of.uiSprite, attributeLine.toolTip, null,
                         mood ? () => PcCritter.Mood(target) : (Func<string>)null, mood ? () => PcCritter.MoodColour(target) : (Func<Color>)null);
+                    if (of == Db.Get().Attributes.QualityOfLife)
+                    {
+                        PcMorale.Opens(meter, target, redraw);
+                    }
                 }
                 else if (!vitals.checkboxLines.Exists(line => line.go.transform.IsChildOf(row)))
                 {
@@ -317,11 +321,11 @@ namespace GravitasToolkit.Features.PcHud
             return of == all.Temperature || of == all.CritterTemperature ? PcSelectionText.Temperature : of == all.RadiationBalance ? PcSelectionText.RadDose : of.Name;
         }
 
-        private static void DrawMeter(PcPage page, int index, LocText text, string name, string colourIcon, string icon, ToolTip tip, AmountInstance amount, Func<string> under = null, Func<Color> colour = null)
+        private static RectTransform DrawMeter(PcPage page, int index, LocText text, string name, string colourIcon, string icon, ToolTip tip, AmountInstance amount, Func<string> under = null, Func<Color> colour = null)
         {
             bool coloured = !string.IsNullOrEmpty(colourIcon);
             Sprite sprite = coloured ? Assets.GetSprite(colourIcon) : string.IsNullOrEmpty(icon) ? null : White(Assets.GetSprite(icon));
-            page.Meter(index, UiText.Plain(name), () => ShortValue(text), () => Share(amount), colour ?? (() => Colour(amount)), sprite, tip,
+            return page.Meter(index, UiText.Plain(name), () => ShortValue(text), () => Share(amount), colour ?? (() => Colour(amount)), sprite, tip,
                 coloured ? Color.white : PcTheme.Current.T2, coloured ? ColourIconSize : 24f, under);
         }
 

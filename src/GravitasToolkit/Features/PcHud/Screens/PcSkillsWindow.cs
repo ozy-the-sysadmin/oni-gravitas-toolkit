@@ -12,7 +12,7 @@ using UnityEngine.EventSystems;
 namespace GravitasToolkit.Features.PcHud
 {
     /// <summary>
-    /// Skills. On the left the Duplicants, those with points to spend first; on the right the chosen one's skills as a tree,
+    /// Skills. On the left the Duplicants: with new skill points, with points already seen, with none; on the right the chosen one's skills as a tree,
     /// a row per kind of work, and a bionic's boosters. The game's Skills screen stays open behind (not drawn): whom it
     /// shows is whom this shows, and a click on a skill is a click on its box there, so its rules, <see cref="SkillQueue"/>
     /// and <see cref="QuietSkillPoints"/> work as on it.
@@ -53,6 +53,7 @@ namespace GravitasToolkit.Features.PcHud
         private readonly HashSet<string> way = new HashSet<string>();
         private PcLines lines;
         private RectTransform gauge;
+        private float moraleWidth;
         private const float PageHeadHeight = 56f, GaugeTop = 30f;
 
         private static SkillsScreen Game => ManagementMenu.Instance.skillsScreen;
@@ -110,14 +111,14 @@ namespace GravitasToolkit.Features.PcHud
             {
                 n = n * 31 + who.GetInstanceID();
                 n = n * 31 + who.AvailableSkillpoints * 8 + who.GetMyWorldId();
+                n = n * 31 + QuietSkillPoints.NewPoints(who);
                 n = n * 31 + SkillQueue.QueueLength(who.gameObject);
                 n = n * 31 + (Need(who) > Morale(who) ? 1 : 0);
             }
             if (shown != null)
             {
                 n = n * 31 + shown.SkillsMastered;
-                n = n * 31 + Morale(shown).GetHashCode();
-                n = n * 31 + Need(shown).GetHashCode();
+                n = n * 31 + PcMorale.State(shown.gameObject);
                 BionicUpgradesMonitor.Instance bionic = Bionic(shown);
                 if (bionic != null)
                 {
@@ -231,34 +232,33 @@ namespace GravitasToolkit.Features.PcHud
             List<KeyValuePair<MinionResume, PcPlace>> crew = places.SelectMany(place => place.Crew.Select(who => new KeyValuePair<MinionResume, PcPlace>(who.GetComponent<MinionResume>(), place)))
                 .Where(one => one.Key != null).OrderBy(one => one.Key.GetProperName(), StringComparer.CurrentCulture).ToList();
             List<StoredMinionIdentity> away = PcPlaces.Away();
-            int ready = crew.Count(one => one.Key.AvailableSkillpoints > 0);
-            int captions = (ready > 0 ? 1 : 0) + (ready < crew.Count || away.Count > 0 ? 1 : 0);
+            List<KeyValuePair<MinionResume, PcPlace>> news = crew.FindAll(one => QuietSkillPoints.On && QuietSkillPoints.NewPoints(one.Key) > 0);
+            List<KeyValuePair<MinionResume, PcPlace>> unspent = crew.FindAll(one => one.Key.AvailableSkillpoints > 0 && !news.Contains(one));
+            List<KeyValuePair<MinionResume, PcPlace>> spent = crew.FindAll(one => one.Key.AvailableSkillpoints <= 0);
+            int captions = (news.Count > 0 ? 1 : 0) + (unspent.Count > 0 ? 1 : 0) + (spent.Count + away.Count > 0 ? 1 : 0);
             float total = captions * 40f + (crew.Count + away.Count) * DupeRow;
             UiScroll scroll = Scroll(body, "Rail", 0f, 0f, RailWidth - RailGap, h);
             float w = RailWidth - RailGap - (total > h ? UiScroll.BarWidth + 4f : 0f);
             float y = 4f;
             bool several = places.Count > 1;
-            if (ready > 0)
+            void Section(string title, List<KeyValuePair<MinionResume, PcPlace>> those)
             {
-                Caption(scroll.Content, PcScreensText.PointsToSpend, 0f, y, w);
+                if (those.Count == 0 && (those != spent || away.Count == 0))
+                {
+                    return;
+                }
+                y += y > 4f ? 14f : 0f;
+                Caption(scroll.Content, title, 0f, y, w);
                 y += 26f;
-                foreach (KeyValuePair<MinionResume, PcPlace> one in crew.Where(one => one.Key.AvailableSkillpoints > 0))
+                foreach (KeyValuePair<MinionResume, PcPlace> one in those)
                 {
                     DrawDuplicant(scroll.Content, one.Key, several ? one.Value : null, y, w);
                     y += DupeRow;
                 }
-                y += 14f;
             }
-            if (captions > (ready > 0 ? 1 : 0))
-            {
-                Caption(scroll.Content, ready > 0 ? PcScreensText.OtherDuplicants : PcScreensText.Duplicants, 0f, y, w);
-                y += 26f;
-            }
-            foreach (KeyValuePair<MinionResume, PcPlace> one in crew.Where(one => one.Key.AvailableSkillpoints <= 0))
-            {
-                DrawDuplicant(scroll.Content, one.Key, several ? one.Value : null, y, w);
-                y += DupeRow;
-            }
+            Section(PcScreensText.NewPoints, news);
+            Section(PcScreensText.UnspentPoints, unspent);
+            Section(PcScreensText.AllSpent, spent);
             foreach (StoredMinionIdentity who in away)
             {
                 RectTransform row = PersonRow(scroll.Content, who.GetProperName(), Db.Get().Personalities.TryGet(who.personalityResourceId)?.GetMiniIcon(), who.assignableProxy.Get(), y, w);
@@ -272,7 +272,14 @@ namespace GravitasToolkit.Features.PcHud
         private RectTransform PersonRow(Transform parent, string name, Sprite face, IAssignableIdentity who, float y, float w)
         {
             RectTransform row = PcKit.Rect(parent, "Duplicant " + name, 0f, y, w, DupeRow);
-            PcButton button = Clickable(row, Color.clear, PcTheme.A(T.Ink, 0.06f), 10f, () => Show(() => Game.CurrentlySelectedMinion = who));
+            PcButton button = Clickable(row, Color.clear, PcTheme.A(T.Ink, 0.06f), 10f, () => Show(() =>
+            {
+                Game.CurrentlySelectedMinion = who;
+                if (Resume(who, out _) is MinionResume looked)
+                {
+                    QuietSkillPoints.Look(looked);
+                }
+            }));
             Game.GetMinionIdentity(Game.CurrentlySelectedMinion, out MinionIdentity live, out StoredMinionIdentity stored);
             MinionAssignablesProxy shown = live != null ? live.assignableProxy.Get() : stored != null ? stored.assignableProxy.Get() : null;
             if (ReferenceEquals(shown, who))
@@ -309,13 +316,7 @@ namespace GravitasToolkit.Features.PcHud
             int points = who.AvailableSkillpoints;
             if (points > 0)
             {
-                float chipW = Mathf.Max(28f, 14f + UiText.Width(points.ToString(), UiText.Body(17, T.Att, true)));
-                right -= chipW;
-                RectTransform chip = PcKit.Rect(row, "Points", right, 8f, chipW, 28f);
-                UiKit.Image(chip, PcTheme.A(T.Att, 0.14f), PcShapes.Fill(8f, 0f));
-                UiKit.Image(UiKit.Fill(chip, "Ring"), T.Att, PcShapes.Outline(8f, 0f, 1.5f));
-                PcKit.Label(chip, "Count", points.ToString(), 0f, 0f, chipW, 28f, 16.5f, T.Att, true, false, TextAlignmentOptions.Center).overflowMode = TextOverflowModes.Overflow;
-                right -= 9f;
+                right -= PointsChip(row, points.ToString(), QuietSkillPoints.NewPoints(who) > 0, right) + 9f;
             }
             else if (Need(who) > Morale(who))
             {
@@ -334,6 +335,21 @@ namespace GravitasToolkit.Features.PcHud
                 right -= 9f;
             }
             NameOn(row, who.GetProperName(), right, T.T1);
+        }
+
+        /// <summary>Free skill points, in the badge's colour while there are new ones; returns its width.</summary>
+        private static float PointsChip(Transform row, string points, bool fresh, float right)
+        {
+            Color ink = fresh ? T.Att : T.T1;
+            float w = Mathf.Max(28f, 14f + UiText.Width(points, UiText.Body(17, ink, true)));
+            RectTransform chip = PcKit.Rect(row, fresh ? "NewPoints" : "Points", right - w, 8f, w, 28f);
+            UiKit.Image(chip, fresh ? PcTheme.A(T.Att, 0.14f) : PcTheme.A(T.Ink, 0.08f), PcShapes.Fill(8f, 0f));
+            if (fresh)
+            {
+                UiKit.Image(UiKit.Fill(chip, "Ring"), T.Att, PcShapes.Outline(8f, 0f, 1.5f));
+            }
+            PcKit.Label(chip, "Count", points, 0f, 0f, w, 28f, 16.5f, ink, true, false, TextAlignmentOptions.Center).overflowMode = TextOverflowModes.Overflow;
+            return w;
         }
 
         /// <summary>The round number of a queue.</summary>
@@ -359,6 +375,9 @@ namespace GravitasToolkit.Features.PcHud
             float hatRoom = 60f + UiText.Width(PcScreensText.Hat, UiText.Body(17, T.T1, true)) + (string.IsNullOrEmpty(hat) ? 0f : 46f);
             gauge = PcKit.Rect(page, "Morale", x, 0f, w - x - hatRoom, PageHeadHeight);
             DrawMorale(who, null);
+            RectTransform over = PcKit.Rect(page, "MoraleOpen", x - 8f, -4f, Mathf.Min(gauge.sizeDelta.x + 8f, moraleWidth + 16f), PageHeadHeight - 2f);
+            PopupButton(Clickable(over, Color.clear, PcTheme.A(T.Ink, 0.08f), 8f, () => { }), PcMorale.Key);
+            PcKit.Tip(over.gameObject, GetTip(Game.expectationsTooltip));
             TextButton(page, PcScreensText.Hat, null, w, 2f, true, null, out PcButton hatButton);
             PopupButton(hatButton, "hat");
             if (!string.IsNullOrEmpty(hat))
@@ -410,9 +429,11 @@ namespace GravitasToolkit.Features.PcHud
             }
             float before = Need(who), need = before + all.Sum(one => one.GetMoraleExpectation());
             float had = Morale(who), morale = had + all.Count(who.HasSkillAptitude);
-            Fact(gauge, 0f, string.Format(all.Count > 0 ? PcScreensText.MoraleWouldNeed : PcScreensText.MoraleNeeds, Strong(morale.ToString(), T.T0), Strong(need.ToString(), need > morale ? T.Bad : T.T0)),
+            float factW = Fact(gauge, 0f, string.Format(all.Count > 0 ? PcScreensText.MoraleWouldNeed : PcScreensText.MoraleNeeds, Strong(morale.ToString(), T.T0), Strong(need.ToString(), need > morale ? T.Bad : T.T0)),
                 Game.expectationsTooltip);
+            PcKit.Icon(gauge, "Opens", PcGlyphs.Chevron, factW + 6f, 7f, 13f, 13f, T.T2);
             int blocks = Mathf.Max(0, Mathf.RoundToInt(Mathf.Max(morale, need)));
+            moraleWidth = Mathf.Max(factW + 20f, blocks > 0 ? Mathf.Min(20f, gauge.sizeDelta.x / blocks) * blocks : 0f);
             if (blocks == 0)
             {
                 return;
@@ -434,6 +455,8 @@ namespace GravitasToolkit.Features.PcHud
                 }
             }
         }
+
+        private static string GetTip(ToolTip game) => game != null && game.multiStringToolTips.Count > 0 ? game.GetMultiString(0) : null;
 
         private static string Strong(string text, Color colour) => "<b><color=#" + ColorUtility.ToHtmlStringRGB(colour) + ">" + text + "</color></b>";
 
@@ -806,6 +829,13 @@ namespace GravitasToolkit.Features.PcHud
         protected override Vector2 DrawPopup(string key, RectTransform panel)
         {
             MinionResume who = Resume(Game.CurrentlySelectedMinion, out _);
+            if (key == PcMorale.Key)
+            {
+                const float side = 380f;
+                PcPage lists = new PcPage(panel, side);
+                PcMorale.Draw(lists, who.gameObject);
+                return new Vector2(side, lists.Y + 12f);
+            }
             List<MinionResume.HatInfo> hats = who.GetAllHats();
             const float w = 300f, row = 42f;
             float h = Mathf.Min((hats.Count + 1) * row, 10f * row);

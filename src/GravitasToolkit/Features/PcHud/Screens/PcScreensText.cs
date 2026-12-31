@@ -53,8 +53,9 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString AddDuplicant = "Choose for one Duplicant.";
 
         public static LocString Skills = "Skills";
-        public static LocString PointsToSpend = "Points to spend";
-        public static LocString OtherDuplicants = "Other Duplicants";
+        public static LocString NewPoints = "New points";
+        public static LocString UnspentPoints = "Unspent points";
+        public static LocString AllSpent = "All spent";
         public static LocString SkillPoint = "{0} skill point";
         public static LocString SkillPoints = "{0} skill points";
         public static LocString MoraleNeeds = "Morale {0}, needs {1}";

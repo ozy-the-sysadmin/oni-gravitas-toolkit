@@ -93,6 +93,28 @@ namespace GravitasToolkit.Features
             return instance.Active && resume.TryGetComponent(out SkillPointsSeen seen) && resume.AvailableSkillpoints <= seen.Points;
         }
 
+        /// <summary>Whether new points are told apart from those the player has seen.</summary>
+        internal static bool On => instance.Active;
+
+        /// <summary>The free points the player has not seen: all of them while the option is off.</summary>
+        internal static int NewPoints(MinionResume resume)
+        {
+            int seen = instance.Active && resume.TryGetComponent(out SkillPointsSeen last) ? last.Points : 0;
+            return Math.Max(0, resume.AvailableSkillpoints - seen);
+        }
+
+        /// <summary>The player looks at this Duplicant's skill tree.</summary>
+        internal static void Look(MinionResume resume)
+        {
+            if (!instance.Active || !resume.TryGetComponent(out SkillPointsSeen seen) || seen.Points == resume.AvailableSkillpoints)
+            {
+                return;
+            }
+            seen.Points = resume.AvailableSkillpoints;
+            RemoveAlert(resume);
+            RefreshPods();
+        }
+
         private static void RemoveAlert(MinionResume resume)
         {
             if (resume.lastSkillNotification != null)
@@ -147,14 +169,10 @@ namespace GravitasToolkit.Features
             {
                 IAssignableIdentity shown = __instance.CurrentlySelectedMinion;
                 GameObject go = shown is MinionAssignablesProxy proxy ? proxy.GetTargetGameObject() : (shown as KMonoBehaviour)?.gameObject;
-                if (go == null || !go.TryGetComponent(out MinionResume resume) || !go.TryGetComponent(out SkillPointsSeen seen)
-                    || seen.Points == resume.AvailableSkillpoints)
+                if (go != null && go.TryGetComponent(out MinionResume resume))
                 {
-                    return;
+                    Look(resume);
                 }
-                seen.Points = resume.AvailableSkillpoints;
-                RemoveAlert(resume);
-                RefreshPods();
             }
             catch (Exception e)
             {

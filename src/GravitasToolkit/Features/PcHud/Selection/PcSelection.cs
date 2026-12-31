@@ -1129,7 +1129,7 @@ namespace GravitasToolkit.Features.PcHud
                 case Tab.Overview:
                     float empty = page.Y;
                     bool all = IsPerson || DrawSettings();
-                    PcGamePanel.DrawVitals(page, target);
+                    PcGamePanel.DrawVitals(page, target, Redraw);
                     if (IsPerson)
                     {
                         errands.DrawNext(page, target);

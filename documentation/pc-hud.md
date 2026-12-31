@@ -266,6 +266,7 @@ into the new card when the card is drawn again.
   number (the same for priorities). Permissions changed while the interface was off become the Duplicant's own rules when it is back.
   Food a Duplicant cannot eat (bionics) is not listed for them. An amount is amber under one cycle of food for those
   it is listed for. "New foods" off forbids a food for everyone when it is discovered.
+- **Skills, the list**: New points (not looked at yet, `QuietSkillPoints.NewPoints`; yellow), Unspent points (grey), All spent. A click on a Duplicant moves them out of the first. **Morale** (`PcMorale`): a click on it, there or among the vitals of a Duplicant's card, lists what gives it and what needs it.
 - **Skills**: the game's screen stays open behind, its canvas off. A click on a skill is a click on its box there, so the
   learning rules, `SkillQueue` and `QuietSkillPoints` are the ones of that screen. Ctrl+Z takes back what was learned,
   queued, worn or fitted, only until the window closes. The game's own minus button for boosters does nothing in U60, so

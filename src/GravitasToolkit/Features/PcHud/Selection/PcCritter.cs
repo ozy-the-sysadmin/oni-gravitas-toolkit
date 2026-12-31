@@ -105,7 +105,7 @@ namespace GravitasToolkit.Features.PcHud
         public static void Draw(PcPage page, GameObject target)
         {
             DrawDiet(page, target);
-            PcGamePanel.DrawVitals(page, target);
+            PcGamePanel.DrawVitals(page, target, null);
         }
 
         /// <summary>After the states: products, eggs, and the game's other lines.</summary>

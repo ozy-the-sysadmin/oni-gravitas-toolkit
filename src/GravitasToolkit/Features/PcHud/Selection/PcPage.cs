@@ -332,7 +332,7 @@ namespace GravitasToolkit.Features.PcHud
         }
 
         /// <summary>One of two columns of values with a bar under them (<paramref name="share"/> 0-1, below 0 for none), or a small text there (<paramref name="under"/>).</summary>
-        public void Meter(int index, string name, Func<string> value, Func<float> share, Func<Color> colour, Sprite icon, ToolTip tip, Color? tint = null,
+        public RectTransform Meter(int index, string name, Func<string> value, Func<float> share, Func<Color> colour, Sprite icon, ToolTip tip, Color? tint = null,
             float iconSize = 24f, Func<string> under = null)
         {
             float w = (Inner - 24f) / 2f;
@@ -373,6 +373,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 Y += 43f;
             }
+            return box;
         }
 
         /// <summary>After an odd number of meters.</summary>

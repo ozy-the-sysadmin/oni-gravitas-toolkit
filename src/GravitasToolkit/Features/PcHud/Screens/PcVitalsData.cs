@@ -284,7 +284,7 @@ namespace GravitasToolkit.Features.PcHud
         private static void Add(List<KeyValuePair<string, string>> why, string what, string amount) => why.Add(new KeyValuePair<string, string>(what, amount));
 
         /// <summary>An attribute's parts by name, the largest first; those of the same name count together.</summary>
-        private static List<KeyValuePair<string, string>> Modifiers(AttributeInstance of)
+        internal static List<KeyValuePair<string, string>> Modifiers(AttributeInstance of)
         {
             List<KeyValuePair<string, string>> why = new List<KeyValuePair<string, string>>();
             List<AttributeModifier> parts = new List<AttributeModifier>();
