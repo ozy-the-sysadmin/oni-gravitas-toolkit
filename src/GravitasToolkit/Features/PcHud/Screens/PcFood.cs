@@ -155,7 +155,19 @@ namespace GravitasToolkit.Features.PcHud
         public static bool Differs(PcFoodScope scope, string item)
         {
             Dictionary<string, bool> own = Own(scope);
-            return own != null && own.ContainsKey(item);
+            return (own != null && own.ContainsKey(item)) || (item == BasicRadPillConfig.ID && RadPills.HasOwn(scope.Who, World(scope)));
+        }
+
+        private static int World(PcFoodScope scope) => scope.Place != null ? scope.Place.World : -1;
+
+        /// <summary>From how many absorbed rads the scope takes a rad pill (<see cref="RadPills"/>); 0 is every cycle.</summary>
+        public static int Rads(PcFoodScope scope) => RadPills.From(scope.Who, World(scope));
+
+        /// <summary>The scope may take rad pills, from this many absorbed rads.</summary>
+        public static void SetRads(PcFoodScope scope, int from, List<PcPlace> all)
+        {
+            RadPills.Set(scope.Who, World(scope), from);
+            Set(scope, new[] { BasicRadPillConfig.ID }, item => true, all);
         }
 
         private static Dictionary<string, bool> Own(PcFoodScope scope)
@@ -272,11 +284,12 @@ namespace GravitasToolkit.Features.PcHud
         public static void Reset(PcFoodScope scope, IEnumerable<string> ids, List<PcPlace> all)
         {
             Dictionary<string, bool> own = Own(scope);
-            if (own != null)
+            foreach (string item in ids)
             {
-                foreach (string item in ids)
+                own?.Remove(item);
+                if (item == BasicRadPillConfig.ID)
                 {
-                    own.Remove(item);
+                    RadPills.Reset(scope.Who, World(scope));
                 }
             }
             Settle(all);
@@ -344,12 +357,14 @@ namespace GravitasToolkit.Features.PcHud
             Rules here = Copy(places);
             Rules own = Copy(duplicants);
             bool newFoods = NewFoods;
+            System.Action radPills = RadPills.Snapshot();
             return () =>
             {
                 PcFoodRules saved = PcFoodRules.Instance;
                 saved.Places = here;
                 saved.Duplicants = own;
                 saved.NewFoods = newFoods;
+                radPills();
                 Use(saved);
                 forbidden = everyone;
                 Settle(PcPlaces.List(world => true));

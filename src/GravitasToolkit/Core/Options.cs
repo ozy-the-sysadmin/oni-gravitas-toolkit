@@ -1311,6 +1311,16 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public bool PreferBreathingStations { get; set; } = false;
 
+        // [RadPills]
+        [Option("Rad pills when needed", "Duplicants can wait to take a Basic Rad Pill until they have absorbed enough rads, instead of taking one every cycle.\n• In Consumables, click the pill's checkbox: every cycle, when needed, never.\n• Nothing changes until you choose \"when needed\".", Duplicants)]
+        [JsonProperty]
+        public bool RadPills { get; set; } = false;
+
+        [Option("Rad pills: absorbed rads before a pill (%)", "Share of the rads that make a Duplicant sick: 50 % is 50 rads on the normal radiation setting.\n• Used when you choose \"when needed\".", Duplicants)]
+        [Limit(10, 100)]
+        [JsonProperty]
+        public int RadPillsFrom { get; set; } = 50;
+
         // [PollenMood]
         [Option("Floral Scent lifts morale", "Smelling flowers gives morale while the game's \"Smelled Flowers\" effect lasts.", Duplicants)]
         [JsonProperty]

@@ -92,6 +92,7 @@ namespace GravitasToolkit.Core
             new MinnowDiver(),
             new JorgeEngineer(),
             new PreferBreathingStations(),
+            new RadPills(),
             new GermDifficulty(),
             new GermsAbsorbed(),
             new GravitasToolkit.Features.SteamDeck.SteamDeck(),

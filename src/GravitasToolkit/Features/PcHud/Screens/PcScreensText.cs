@@ -32,6 +32,14 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString NameEats = "{0} eats";
         public static LocString EveryoneTakes = "Everyone takes";
         public static LocString NameTakes = "{0} takes";
+        public static LocString Supplements = "Supplements";
+        public static LocString Cures = "Cures";
+        public static LocString Never = "Never";
+        public static LocString EveryCycle = "Every cycle";
+        public static LocString WhenNeeded = "When needed";
+        public static LocString WhenSick = "When sick";
+        public static LocString FromRads = "from {0} rads";
+        public static LocString FromRadsTip = "Absorbed rads from which a pill is taken. Radiation sickness starts at {0} in this colony.";
         public static LocString EveryoneUses = "Everyone uses";
         public static LocString NameUses = "{0} uses";
         public static LocString SameAsEveryone = "Same as everyone";

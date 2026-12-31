@@ -101,6 +101,7 @@ namespace GravitasToolkit.Core
             T(typeof(PipPlantNotice), "PIP_PLANT_NOTICE"),
             T(typeof(PipPlantOverlay), "PIP_PLANT_OVERLAY"),
             T(typeof(PreferBreathingStations), "PREFER_BREATHING_STATIONS"),
+            T(typeof(RadPills), "RAD_PILLS"),
             T(typeof(PrintRefund), "PRINT_REFUND"),
             T(typeof(RemoteWork), "REMOTE_WORK"),
             T(typeof(ResearchQueue), "RESEARCH_QUEUE"),

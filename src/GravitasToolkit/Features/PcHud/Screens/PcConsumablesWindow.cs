@@ -10,7 +10,7 @@ namespace GravitasToolkit.Features.PcHud
     /// <summary>
     /// Consumables: a menu. On the left who it is for (everyone, a place, a Duplicant who differs), each with what
     /// differs; on the right what they may eat, by quality. A click allows or forbids a food, a right click allows only
-    /// it. Medicines and what bionics use have their own tab.
+    /// it. Medicines have a line each, with when they are taken. What bionics use has its own tab.
     /// </summary>
     internal sealed class PcConsumablesWindow : PcWindow
     {
@@ -20,6 +20,10 @@ namespace GravitasToolkit.Features.PcHud
         private const int MaxIcons = 5;
         private const int FewAllowed = 6;
         private const float KcalPerCycle = 1000f;
+
+        private const float MedicineRow = 60f;
+
+        private static readonly string[] NumberSpot = { "{0}" };
 
         private const int FoodTab = 0;
         private const int MedicineTab = 1;
@@ -68,7 +72,9 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     foreach (MinionIdentity who in place.Crew)
                     {
-                        n = n * 31 + (PcFood.May(new PcFoodScope { Place = place, Who = who }, item.ConsumableId) ? 1 : 0);
+                        PcFoodScope of = new PcFoodScope { Place = place, Who = who };
+                        n = n * 31 + (PcFood.May(of, item.ConsumableId) ? 1 : 0);
+                        n = tab == MedicineTab ? n * 31 + PcFood.Rads(of) : n;
                     }
                 }
             }
@@ -238,7 +244,7 @@ namespace GravitasToolkit.Features.PcHud
             foreach (IConsumableUIItem item in own.Take(shown))
             {
                 bool may = PcFood.May(of, item.ConsumableId);
-                if (may && !only)
+                if (may && !only && !PcFood.May(PcFood.Parent(of), item.ConsumableId))
                 {
                     PcKit.Icon(row, "Plus", UiGlyphs.Plus, x, y + 7f, 10f, 10f, T.Good);
                     x += 11f;
@@ -249,6 +255,13 @@ namespace GravitasToolkit.Features.PcHud
                     Slash(row, x, y, 24f);
                 }
                 x += 27f;
+                if (may && item.ConsumableId == BasicRadPillConfig.ID && RadPills.On)
+                {
+                    string text = PcFood.Rads(of) > 0 ? string.Format(PcScreensText.FromRads, PcFood.Rads(of)) : PcScreensText.EveryCycle;
+                    float textW = UiText.Width(text, UiText.Body(14, T.T2, true)) + 4f;
+                    PcKit.Label(row, "Rads", text, x + 2f, y, textW, 24f, 14f, T.T2, true);
+                    x += textW + 6f;
+                }
             }
             if (own.Count > shown)
             {
@@ -271,8 +284,11 @@ namespace GravitasToolkit.Features.PcHud
         {
             RectTransform head = PcKit.Rect(body, "PageHead", x, 0f, w, 40f);
             float right = w;
-            right -= TextButton(head, PcScreensText.None, null, right, 2f, true, () => Set(items, item => false), out _) + 10f;
-            right -= TextButton(head, PcScreensText.All, null, right, 2f, true, () => Set(items, item => true), out _) + 10f;
+            if (tab != MedicineTab)
+            {
+                right -= TextButton(head, PcScreensText.None, null, right, 2f, true, () => Set(items, item => false), out _) + 10f;
+                right -= TextButton(head, PcScreensText.All, null, right, 2f, true, () => Set(items, item => true), out _) + 10f;
+            }
             if (!scope.IsEveryone && Differences(scope).Count > 0)
             {
                 PcFoodScope of = scope;
@@ -283,6 +299,12 @@ namespace GravitasToolkit.Features.PcHud
             UiScroll scroll = Scroll(body, "Items", x, 56f, w, h - 56f);
             float inner = w - UiScroll.BarWidth - 4f;
             float y = 0f;
+            if (tab == MedicineTab)
+            {
+                scroll.ContentHeight = DrawMedicines(scroll.Content, inner);
+                Restore("Items");
+                return;
+            }
             foreach (IGrouping<int, IConsumableUIItem> group in items.Where(item => PcFood.Can(scope, item)).GroupBy(item => tab == FoodTab ? item.MajorOrder : 0)
                 .OrderByDescending(group => group.Key))
             {
@@ -296,6 +318,112 @@ namespace GravitasToolkit.Features.PcHud
             }
             scroll.ContentHeight = y;
             Restore("Items");
+        }
+
+        // ---- Medicines ----
+
+        private static MedicineInfo Medicine(IConsumableUIItem item) => ((MedicinalPillWorkable)item).pill.info;
+
+        /// <summary>What is taken whenever its effect is over, then what is taken against a sickness; returns where the last line ends.</summary>
+        private float DrawMedicines(Transform parent, float w)
+        {
+            float y = 0f;
+            foreach (IGrouping<bool, IConsumableUIItem> group in items.Where(item => PcFood.Can(scope, item))
+                .GroupBy(item => Medicine(item).medicineType == MedicineInfo.MedicineType.Booster).OrderByDescending(group => group.Key))
+            {
+                Caption(parent, group.Key ? PcScreensText.Supplements : PcScreensText.Cures, 0f, y, w);
+                y += 27f;
+                foreach (IConsumableUIItem item in group.OrderByDescending(item => item.ConsumableId == BasicRadPillConfig.ID))
+                {
+                    DrawMedicine(PcKit.Rect(parent, item.ConsumableId, 0f, y, w, MedicineRow), item, group.Key, w);
+                    y += MedicineRow + 7f;
+                }
+                y += 15f;
+            }
+            return y;
+        }
+
+        private void DrawMedicine(RectTransform row, IConsumableUIItem item, bool supplement, float w)
+        {
+            string id = item.ConsumableId;
+            bool may = PcFood.May(scope, id);
+            bool radPill = id == BasicRadPillConfig.ID;
+            int from = radPill ? PcFood.Rads(scope) : 0;
+            UiKit.Image(row, PcTheme.A(T.Ink, 0.055f), PcShapes.Fill(12f, 0f));
+            if (PcFood.Differs(scope, id))
+            {
+                UiKit.Image(UiKit.Fill(row, "Edge"), T.Acc, PcShapes.Outline(12f, 0f, 2f));
+            }
+            float amount = PcFood.Amount(item, scope);
+            Picture(row, item, 12f, 9f, 42f, may ? amount > 0f ? 1f : 0.5f : 0.4f, !may);
+            string name = UiText.Plain(item.ConsumableName);
+            float nameW = UiText.Width(name, UiText.Body(17, T.T0, true)) + 6f;
+            PcKit.Label(row, "Name", name, 67f, 0f, nameW, MedicineRow, 17f, may ? T.T0 : T.T3, true).overflowMode = TextOverflowModes.Overflow;
+            PcKit.Label(row, "Stock", Stock(amount), 67f + nameW + 5f, 0f, 60f, MedicineRow, 15f, T.T3);
+
+            List<string> choices = new List<string> { PcScreensText.Never, supplement ? PcScreensText.EveryCycle : PcScreensText.WhenSick };
+            if (radPill && RadPills.On)
+            {
+                choices.Add(PcScreensText.WhenNeeded);
+            }
+            int on = !may ? 0 : from > 0 ? 2 : 1;
+            float choicesW = choices.Sum(choice => UiText.Width(choice, UiText.Body(16, T.T0, true)) + 28f) + 4f;
+            float x = w - choicesW - 11f;
+            SegmentsAt(row, x, 11f, choices, on, picked => Choose(item, picked));
+            if (on == 2)
+            {
+                DrawRads(row, from, x - 14f);
+            }
+        }
+
+        private void Choose(IConsumableUIItem item, int picked)
+        {
+            if (picked > 0 && item.ConsumableId == BasicRadPillConfig.ID && RadPills.On)
+            {
+                SetRads(picked == 1 ? 0 : RadPills.Usual);
+            }
+            else
+            {
+                Set(new[] { item }, any => picked > 0);
+            }
+        }
+
+        private void SetRads(int from)
+        {
+            PcFoodScope of = scope;
+            Set(() => PcFood.SetRads(of, from, places));
+        }
+
+        /// <summary>"from − 50 + rads", ending at <paramref name="right"/>; the words around the number come from one text.</summary>
+        private void DrawRads(RectTransform row, int from, float right)
+        {
+            string[] words = ((string)PcScreensText.FromRads).Split(NumberSpot, StringSplitOptions.None);
+            string after = words.Length > 1 ? words[1].Trim() : string.Empty;
+            float afterW = UiText.Width(after, UiText.Body(15, T.T2, true)) + 4f;
+            float x = right - afterW;
+            PcKit.Label(row, "After", after, x, 0f, afterW, MedicineRow, 15f, T.T2, true);
+            float numberW = Mathf.Max(40f, UiText.Width(from.ToString(), UiText.Body(17, T.T0, true)) + 12f);
+            x -= 32f + 8f;
+            RadButton(row, "More rads", UiGlyphs.Plus, x, from + RadPills.Step, from < RadPills.Sickness);
+            x -= numberW;
+            RectTransform number = PcKit.Rect(row, "Rads", x, 0f, numberW, MedicineRow);
+            PcKit.Label(number, "Text", from.ToString(), 0f, 0f, numberW, MedicineRow, 17f, T.T0, true, false, TextAlignmentOptions.Center);
+            PcKit.Tip(number.gameObject, string.Format(PcScreensText.FromRadsTip, RadPills.Sickness));
+            x -= 32f;
+            RadButton(row, "Fewer rads", UiGlyphs.Minus, x, from - RadPills.Step, from > RadPills.Step);
+            string before = words[0].Trim();
+            float beforeW = UiText.Width(before, UiText.Body(15, T.T2, true)) + 4f;
+            PcKit.Label(row, "Before", before, x - 8f - beforeW, 0f, beforeW, MedicineRow, 15f, T.T2, true);
+        }
+
+        private void RadButton(RectTransform row, string name, Sprite icon, float x, int from, bool can)
+        {
+            PcButton button = PcKit.Button(row, name, x, 14f, 32f, 32f, icon, 15f, null, null, can ? () => SetRads(from) : (System.Action)null);
+            button.IconTint = T.T1;
+            button.RestColour = PcTheme.A(T.Ink, can ? 0.08f : 0.03f);
+            button.HoverColour = PcTheme.A(T.Ink, can ? 0.18f : 0.03f);
+            button.Dim = !can;
+            button.Refresh();
         }
 
         private string Heading()
