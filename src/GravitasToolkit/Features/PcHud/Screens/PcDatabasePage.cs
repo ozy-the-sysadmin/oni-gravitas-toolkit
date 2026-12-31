@@ -23,6 +23,8 @@ namespace GravitasToolkit.Features.PcHud
 
         private static readonly Regex link = new Regex("<link=\"([^\"]*)\">(.*?)</link>", RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Singleline);
         private static readonly Regex aside = new Regex(@"^(.*\S)\s*[\((]([^()()]*)[\))]$", RegexOptions.Compiled | RegexOptions.Singleline);
+        // What the game writes smaller in an amount ("max.", "when happy"), some of it on a line of its own.
+        private static readonly Regex small = new Regex(@"<size=[^>]*>(.*?)</size>", RegexOptions.Compiled | RegexOptions.Singleline);
         private static readonly Regex perSecond = new Regex(@"^\(([^()]*)\)\s*(.+)$", RegexOptions.Compiled);
 
         /// <summary>The game styles links by itself unless a text already holds its style.</summary>
@@ -558,15 +560,25 @@ namespace GravitasToolkit.Features.PcHud
             return height;
         }
 
-        /// <summary>The amount, and the same per second beside it where the game gives both.</summary>
+        /// <summary>The amount, and beside it the same per second and the game's small words, where it has them.</summary>
         private static float ItemWidth(PcDatabaseArticle.Item item, out string amount, out string more)
         {
-            amount = UiText.Plain(item.Amount);
+            string raw = item.Amount ?? string.Empty, words = null;
+            if (small.Match(raw) is Match note && note.Success)
+            {
+                words = UiText.Plain(note.Groups[1].Value).Trim();
+                raw = small.Replace(raw, string.Empty);
+            }
+            amount = UiText.Plain(raw).Replace('\n', ' ').Trim();
             more = null;
             if (perSecond.Match(amount) is Match both && both.Success)
             {
                 amount = both.Groups[2].Value;
                 more = both.Groups[1].Value;
+            }
+            if (!string.IsNullOrEmpty(words))
+            {
+                more = more != null ? more + " · " + words : words;
             }
             float name = UiText.Width(item.Name, amount.Length > 0 ? UiText.Body(15, T.T2) : UiText.Body(17, T.T0, true));
             float value = amount.Length > 0 ? UiText.Width(amount, UiText.Body(17, T.T0, true)) + (more != null ? 9f + UiText.Width(more, UiText.Body(14, T.T2)) : 0f) : 0f;
