@@ -52,6 +52,7 @@ namespace GravitasToolkit.Core
         public static LocString MinnowDiver = "Minnow starts with Basic Swimming and holds a long breath underwater, then has to come up for air.";
         public static LocString JorgeEngineer = "Jorge, the Mysterious Hermit, brings a rusty toolbox but no skill, only three skill points to spend.";
         public static LocString PreferBreathingStations = "A Duplicant low on breath goes to whichever is closer, open air or a Breathing Station.";
+        public static LocString TriageCots = "Duplicants go to a Triage Cot by themselves only under 33 % health. Up to the Severity Requirement you can assign them; over it you cannot.";
         public static LocString RadPills = "A Duplicant who may have rad pills takes a new one as soon as the last wears off, even with no rads absorbed.";
         public static LocString PollenMood = "Breathing Floral Scent gives Duplicants without Allergies the Smelled Flowers effect, which adds no morale.";
         public static LocString GermsAbsorbed = "Germ exposure gives a hidden random chance of falling sick, depending on germ resistance; there is no visible germ amount.";

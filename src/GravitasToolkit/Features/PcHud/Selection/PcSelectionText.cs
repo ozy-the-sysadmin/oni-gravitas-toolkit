@@ -178,6 +178,7 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString OtherAsteroids = "On other asteroids";
         public static LocString OtherAsteroid = "on another asteroid";
         public static LocString CannotWear = "can't wear it";
+        public static LocString MoveHere = "Has another one: a click gives them this one instead";
         public static LocString CannotUse = "can't use it";
 
         /// <summary>{0}: how fresh the food is ("92%", "40 to 92%").</summary>

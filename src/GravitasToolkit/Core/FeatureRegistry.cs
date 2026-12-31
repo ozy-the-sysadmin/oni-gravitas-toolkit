@@ -93,6 +93,7 @@ namespace GravitasToolkit.Core
             new JorgeEngineer(),
             new PreferBreathingStations(),
             new RadPills(),
+            new TriageCots(),
             new GermDifficulty(),
             new GermsAbsorbed(),
             new GravitasToolkit.Features.SteamDeck.SteamDeck(),

@@ -1321,6 +1321,11 @@ namespace GravitasToolkit.Core
         [JsonProperty]
         public int RadPillsFrom { get; set; } = 50;
 
+        // [TriageCots]
+        [Option("Triage Cots: threshold and choice", "A Triage Cot's Severity Requirement sends hurt Duplicants there by themselves, and you can assign anyone else who is hurt.\n• The worst hurt go first.\n• They stay until full health, or until you unassign them.\n• The list shows everyone's health.", Duplicants)]
+        [JsonProperty]
+        public bool TriageCots { get; set; } = false;
+
         // [PollenMood]
         [Option("Floral Scent lifts morale", "Smelling flowers gives morale while the game's \"Smelled Flowers\" effect lasts.", Duplicants)]
         [JsonProperty]

@@ -1,0 +1,21 @@
+{
+  "feature": "Rad pills when needed",
+  "file": "tools/acceptance/RadPills.feature",
+  "date": "2026-12-31",
+  "gameBuild": "766861",
+  "modVersion": "0.51.1-dev.5\u002B392244b.dirty",
+  "scenarios": [
+    {
+      "name": "Chosen in the game\u0027s Consumables table, the pill waits for the rads",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Chosen in the PC interface for everyone, the pill waits for the rads",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

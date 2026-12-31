@@ -1,0 +1,33 @@
+{
+  "feature": "Triage Cots",
+  "file": "tools/acceptance/TriageCots.feature",
+  "date": "2026-12-31",
+  "gameBuild": "766861",
+  "modVersion": "0.51.1-dev.5\u002B392244b.dirty",
+  "scenarios": [
+    {
+      "name": "A Duplicant under the requirement goes to the cot by themselves",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "One over it can be chosen in the game\u0027s side screen",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "One over it can be chosen on the PC interface\u0027s card",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The one chosen stays until full health",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

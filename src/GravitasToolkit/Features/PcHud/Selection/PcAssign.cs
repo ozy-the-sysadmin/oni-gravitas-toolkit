@@ -21,12 +21,22 @@ namespace GravitasToolkit.Features.PcHud
             /// <summary>What they have in the same place now.</summary>
             public string Has;
             public bool Owner, Near, Can;
+
+            /// <summary>For a cot: how hurt they are.</summary>
+            public Health Health;
         }
 
         /// <summary>The Duplicants on other asteroids are listed.</summary>
         private static bool far;
 
         private static readonly Comparison<Person> byName = (a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCulture);
+
+        /// <summary>For a cot, the worst hurt first.</summary>
+        private static readonly Comparison<Person> byHealth = (a, b) =>
+        {
+            int order = (a.Health != null ? a.Health.percent() : 1f).CompareTo(b.Health != null ? b.Health.percent() : 1f);
+            return order != 0 ? order : byName(a, b);
+        };
 
         private static PcTheme T => PcTheme.Current;
 
@@ -101,7 +111,8 @@ namespace GravitasToolkit.Features.PcHud
             {
                 Row(page, null, PcSelectionText.NobodyYet, null, item.assignee == null, true, null, () => Give(item, null, redraw));
             }
-            foreach (Person one in people.Where(one => one.Near && one.Can))
+            // Those who have another one after the others, greyed: a click still moves them here.
+            foreach (Person one in people.Where(one => one.Near && one.Can).OrderBy(one => one.Has != null))
             {
                 // As in the game, a click on the one who has it takes it back.
                 Assignable theirs = one.Owner ? pile.Find(thing => ReferenceEquals(thing.assignee, one.Who)) : free ?? (several ? null : item);
@@ -128,14 +139,21 @@ namespace GravitasToolkit.Features.PcHud
             }
             foreach (Person one in people.Where(one => one.Near && !one.Can))
             {
-                Row(page, one, one.Name, worn ? PcSelectionText.CannotWear : PcSelectionText.CannotUse, false, false, Tip(item, one), null);
+                Row(page, one, one.Name, worn ? PcSelectionText.CannotWear : one.Health != null && one.Health.percent() >= 1f ? null : (string)PcSelectionText.CannotUse, false, false, Tip(item, one), null);
             }
         }
 
         private static void Row(PcPage page, Person one, string name, string has, bool on, bool can, string tip, System.Action click)
         {
-            page.Thing(one != null ? Face(one.Who) : null, null, name, null, has == null ? (Func<string>)null : () => "<size=14.5>" + has + "</size>", null, () => T.T2, click,
-                choice: on, dim: !can, tip: tip, bare: one == null);
+            Health health = one?.Health;
+            Func<string> value = has == null ? (Func<string>)null : () => "<size=14.5>" + has + "</size>";
+            if (health != null)
+            {
+                string before = has == null ? string.Empty : "<size=14.5>" + has + "</size>   ";
+                value = () => health == null ? string.Empty : before + TriageCots.Percent(health);
+            }
+            page.Thing(one != null ? Face(one.Who) : null, null, name, null, value, null, () => T.T2, click,
+                choice: on, dim: !can || has != null, tip: tip ?? (can && has != null ? (string)PcSelectionText.MoveHere : null), bare: one == null);
         }
 
         private static string Tip(Assignable item, Person one)
@@ -188,6 +206,10 @@ namespace GravitasToolkit.Features.PcHud
             {
                 return;
             }
+            if (to == null)
+            {
+                TriageCots.TakenBack(item);
+            }
             item.Unassign();
             if (to != null && !to.IsNull())
             {
@@ -212,6 +234,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             List<Person> people = new List<Person>();
             int world = item.GetMyWorldId();
+            bool cot = item.TryGetComponent(out Clinic _);
             foreach (MinionAssignablesProxy who in Components.MinionAssignablesProxy.Items)
             {
                 GameObject body = who != null && who.target != null && !who.target.IsNull() ? who.GetTargetGameObject() : null;
@@ -228,9 +251,10 @@ namespace GravitasToolkit.Features.PcHud
                     Near = owner || body.GetMyWorldId() == world || body.IsMyParentWorld(item.gameObject),
                     Can = owner || item.CanAssignTo(who),
                     Has = owner ? null : Has(who, item, pile.Count > 1),
+                    Health = cot ? TriageCots.HealthOf(who) : null,
                 });
             }
-            people.Sort(byName);
+            people.Sort(cot ? byHealth : byName);
             return people;
         }
 

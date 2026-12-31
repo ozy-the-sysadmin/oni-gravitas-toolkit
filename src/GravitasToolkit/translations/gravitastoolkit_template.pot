@@ -12014,6 +12014,26 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.QUIET_SKILL_POINTS.TOOLTIP"
 msgid "Opening a Duplicant's skill tree silences the notices about their unspent skill points until they earn another.\n• The Printing Pod's icon, the alert on the Skills button and the PC interface's badge."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.RAD_PILLS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RAD_PILLS.NAME"
+msgid "Rad pills when needed"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.RAD_PILLS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RAD_PILLS.TOOLTIP"
+msgid "Duplicants can wait to take a Basic Rad Pill until they have absorbed enough rads, instead of taking one every cycle.\n• In Consumables, click the pill's checkbox: every cycle, when needed, never.\n• Nothing changes until you choose \"when needed\"."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.RAD_PILLS_FROM.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RAD_PILLS_FROM.NAME"
+msgid "Rad pills: absorbed rads before a pill (%)"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.RAD_PILLS_FROM.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RAD_PILLS_FROM.TOOLTIP"
+msgid "Share of the rads that make a Duplicant sick: 50 % is 50 rads on the normal radiation setting.\n• Used when you choose \"when needed\"."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.RANDOM_LOOKS.NAME"
 msgid "Randomise Looks tool"
@@ -13104,6 +13124,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.SWEEP_BY_TYPE_START.TOOLTIP"
 msgid "Which kinds are ticked each time you pick the Sweep tool."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.TRIAGE_COTS.NAME
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.TRIAGE_COTS.NAME"
+msgid "Triage Cots: threshold and choice"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS.TRIAGE_COTS.TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.TRIAGE_COTS.TOOLTIP"
+msgid "A Triage Cot's Severity Requirement sends hurt Duplicants there by themselves, and you can assign anyone else who is hurt.\n• The worst hurt go first.\n• They stay until full health, or until you unassign them.\n• The list shows everyone's health."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS.TUBE_CROSSINGS.NAME
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS.TUBE_CROSSINGS.NAME"
 msgid "Transit tubes cross ladders"
@@ -13669,6 +13699,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.QUIET_SKILL_POINTS"
 msgid "The skill point notices stay until every point is spent."
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RAD_PILLS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RAD_PILLS"
+msgid "A Duplicant who may have rad pills takes a new one as soon as the last wears off, even with no rads absorbed."
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RANDOM_LOOKS
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.RANDOM_LOOKS"
 msgid "Each building's look is picked one by one in its Blueprint tab, or copied by dragging Copy Blueprint."
@@ -13807,6 +13842,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SWEEP_BY_TYPE
 msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.SWEEP_BY_TYPE"
 msgid "The Sweep tool marks every loose item in the dragged area; you cannot pick which kinds."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.TRIAGE_COTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.TRIAGE_COTS"
+msgid "Duplicants go to a Triage Cot by themselves only under 33 % health. Up to the Severity Requirement you can assign them; over it you cannot."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.OPTIONS_SCREEN.BASE_GAME.TUBE_CROSSINGS
@@ -16854,6 +16894,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.CURED"
 msgid "Cured"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.CURES
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.CURES"
+msgid "Cures"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.CURE_TIME
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.CURE_TIME"
 msgid "{0}, {1}"
@@ -16969,6 +17014,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.EVERYTHING"
 msgid "Everything"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.EVERY_CYCLE
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.EVERY_CYCLE"
+msgid "Every cycle"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.FIGURE_FRIENDS
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.FIGURE_FRIENDS"
 msgid "friends"
@@ -17027,6 +17077,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.FRIENDS
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.FRIENDS"
 msgid "Friends"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.FROM_RADS
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.FROM_RADS"
+msgid "from {0} rads"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.FROM_RADS_TIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.FROM_RADS_TIP"
+msgid "Absorbed rads from which a pill is taken. Radiation sickness starts at {0} in this colony."
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.GEARS
@@ -17207,6 +17267,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.NEEDS
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.NEEDS"
 msgid "Needs {0}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.NEVER
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.NEVER"
+msgid "Never"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.NEW_FOODS
@@ -17534,6 +17599,11 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.STRESS"
 msgid "Stress"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.SUPPLEMENTS
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.SUPPLEMENTS"
+msgid "Supplements"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.TAME_CRITTERS
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.TAME_CRITTERS"
 msgid "Tame critters"
@@ -17592,6 +17662,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.VITALS
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.VITALS"
 msgid "Vitals"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.WHEN_NEEDED
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.WHEN_NEEDED"
+msgid "When needed"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.WHEN_SICK
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.WHEN_SICK"
+msgid "When sick"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SCREENS.WHO_IS_BEST
@@ -18162,6 +18242,11 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SELECTION.MORE_ITEMS
 msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SELECTION.MORE_ITEMS"
 msgid "{0} more"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.PC_HUD.SELECTION.MOVE_HERE
+msgctxt "STRINGS.GRAVITASTOOLKIT.PC_HUD.SELECTION.MOVE_HERE"
+msgid "Has another one: a click gives them this one instead"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.PC_HUD.SELECTION.NEEDS_DOWN
@@ -21269,6 +21354,16 @@ msgctxt "STRINGS.GRAVITASTOOLKIT.QUEUE_FOR_SINKS.STATUS_TOOLTIP"
 msgid "Duplicants passing while this station is in use wait for it instead of walking past unwashed"
 msgstr ""
 
+#. STRINGS.GRAVITASTOOLKIT.RAD_PILLS.NEW_WHEN_NEEDED_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.RAD_PILLS.NEW_WHEN_NEEDED_TOOLTIP"
+msgid "New Duplicants take a {0} from {1} absorbed rads"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.RAD_PILLS.WHEN_NEEDED_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.RAD_PILLS.WHEN_NEEDED_TOOLTIP"
+msgid "{0} takes a {1} from {2} absorbed rads"
+msgstr ""
+
 #. STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.HOVER_COUNT
 msgctxt "STRINGS.GRAVITASTOOLKIT.RANDOM_LOOKS.HOVER_COUNT"
 msgid "{0} to restyle"
@@ -21327,6 +21422,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.REMOTE_WORK.BOX_REACH_TEXT
 msgctxt "STRINGS.GRAVITASTOOLKIT.REMOTE_WORK.BOX_REACH_TEXT"
 msgid "It walks and climbs ladders within {0} tiles left and right and {1} tiles up and down of the dock, by paths it can actually take."
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.REMOTE_WORK.CARD_COST
+msgctxt "STRINGS.GRAVITASTOOLKIT.REMOTE_WORK.CARD_COST"
+msgid "{0} databanks/cycle"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.REMOTE_WORK.CARD_PLACE
+msgctxt "STRINGS.GRAVITASTOOLKIT.REMOTE_WORK.CARD_PLACE"
+msgid "{0}, distance {1}"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.REMOTE_WORK.CLIMBING_UNAVAILABLE_TEXT
@@ -25677,6 +25782,16 @@ msgstr ""
 #. STRINGS.GRAVITASTOOLKIT.SWEEP_BY_TYPE.PANEL_TITLE
 msgctxt "STRINGS.GRAVITASTOOLKIT.SWEEP_BY_TYPE.PANEL_TITLE"
 msgid "Sweep filter"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.TRIAGE_COTS.ROW_TEXT
+msgctxt "STRINGS.GRAVITASTOOLKIT.TRIAGE_COTS.ROW_TEXT"
+msgid "{0} · {1}"
+msgstr ""
+
+#. STRINGS.GRAVITASTOOLKIT.TRIAGE_COTS.SLIDER_TOOLTIP
+msgctxt "STRINGS.GRAVITASTOOLKIT.TRIAGE_COTS.SLIDER_TOOLTIP"
+msgid "Duplicants under <b>{0}%</b> health come here by themselves\n\nAnyone else who is hurt or sick can be assigned by hand and stays until they are at 100%"
 msgstr ""
 
 #. STRINGS.GRAVITASTOOLKIT.VSYNC_SETTING.LABEL

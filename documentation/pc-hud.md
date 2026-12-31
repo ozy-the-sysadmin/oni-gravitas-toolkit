@@ -312,7 +312,8 @@ into the new card when the card is drawn again.
 - **Material by itself** (`PcMatter`: loose piece, natural tile, liquid, gas): one page, so no tabs.
 - **Text about a thing**: never on the first page. A building's is the tooltip of its picture; a material, a loose item, a building site, a plant and a critter have it under Details.
 - **Building site** (`PcSite`): how far it is under the name, the building as a blueprint that colours in from the bottom as it is built (its size, the tiles to clear), each material with what was brought (its germs) or what is in stock, then the game's requirements and effects as tiles. The site's own properties and germs are a placeholder, so left out.
-- **Who uses it** (`PcAssign`, the game's AssignableSideScreen): on Overview for items, among the settings of a building. Only Duplicants the game lets have it can be clicked; those on other asteroids are folded. The game's room rule is kept.
+- **Medicine** (Consumables, `PcConsumablesWindow.DrawMedicines`): one line per medicine, supplements then cures: Never, Every cycle (When sick), and for the rad pill When needed with its rads while `RadPills` is on.
+- **Who uses it** (`PcAssign`, the game's AssignableSideScreen): on Overview for items, among the settings of a building. Only Duplicants the game lets have it can be clicked; those who have another one are greyed and come after the others; a Triage Cot lists everyone's health; those on other asteroids are folded. The game's room rule is kept.
 - **Farms and planters** (`PcPlanter`, the game's PlanterSideScreen): one searchable list of plants, by name, by what they
   give or use. Too cold or too warm ones come last, those without a seed or for another facing are folded. The game's
   hidden panel still holds the choice, and its own button plants, cancels and uproots. Facts are read from the plant's
