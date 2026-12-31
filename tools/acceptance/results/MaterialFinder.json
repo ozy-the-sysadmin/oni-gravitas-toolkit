@@ -1,9 +1,9 @@
 {
   "feature": "Material finder",
   "file": "tools/acceptance/MaterialFinder.feature",
-  "date": "2026-12-22",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
+  "modVersion": "0.51.1-dev.0\u002B0a51a38.dirty",
   "scenarios": [
     {
       "name": "Picking a material in the Materials overlay marks what is built with it",
@@ -13,6 +13,12 @@
     },
     {
       "name": "Set to steady, the highlight does not pulse",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A material nothing is built with is shown where it lies in the ground",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

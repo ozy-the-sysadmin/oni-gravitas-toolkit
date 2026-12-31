@@ -90,7 +90,7 @@ without a passing record; `none` = no spec.
 | `SkillQueue` | B | A skill not learnable yet can be queued; a queued skill is learned once points allow; with "wait for morale" it waits for enough morale; the queue is kept through save and load | `SkillQueue.feature` | passes (build 766861) | — |
 | `QuietSkillPoints` | B | Opening the skill tree silences the pod's status and the alert until another point is earned; so does a point earned after spending one; silence is kept through save and load; the PC interface's badge follows | `QuietSkillPoints.feature` | passes (build 766861) | — |
 | `WrangleAndCarry` | A | A wrangled critter is carried straight to a Drop-Off that wants it | `WrangleAndCarry.feature` | passes (build 766861) | — |
-| `FilterableCompost` | B | An Auto-Compost composts only the kinds ticked; the choice is kept through save and load | `FilterableCompost.feature` | passes (build 766861) | — |
+| `FilterableCompost` | B | An Auto-Compost composts only the kinds ticked; Polluted Dirt can be refused; the choice is kept through save and load | `FilterableCompost.feature` | passes (build 766861) | — |
 | `CritterInventory` | B | Critters are listed in All Resources; a pinned critter is kept through save and load | `CritterInventory.feature` | passes (build 766861) | — |
 | `PipedSuperComputer` (R) | B | The Super Computer takes its Water by pipe; turned off, the port leaves existing computers and nothing is destroyed | `PipedSuperComputer.feature` | passes (build 766861) | — |
 | `AutoSuitDelivery` | B | An empty suit dock asks for a suit after the delay; a dock set to Leave Empty never does; the wait is kept through save and load | `AutoSuitDelivery.feature` | passes (build 766861) | — |
@@ -100,7 +100,7 @@ without a passing record; `none` = no spec.
 | `TubeCrossings` | A | A transit tube can be built across a ladder | `TubeCrossings.feature` | passes (build 766861) | — |
 | `WasteNotEatOldest`, `WasteNotFreshness` (feature `WasteNot`) | B | Duplicants eat the oldest food first; a food storage with a minimum freshness takes no staler food; the freshness setting is kept through save and load | `WasteNot.feature` | passes (build 766861) | Slider feel |
 | `ClusterSetup` (R) | C | [Rule map](#rule-map-clustersetup) | `ClusterSetup.feature` | passes (build 766861); base game: passes, see [Base game](#base-game) | The New colony window, real mouse, 1280x800 |
-| `MaterialFinder` | A | Picking a material in the Materials overlay marks where it is | `MaterialFinder.feature` | passes (build 766861) | Looks |
+| `MaterialFinder` | A | Picking a material in the Materials overlay marks what is built with it, or where it lies when nothing is | `MaterialFinder.feature` | passes (build 766861) | Looks |
 | `BottlerAutoDrop` | B | With Auto-Drop on, a filler drops its full canister; the setting is kept through save and load | `BottlerAutoDrop.feature` | passes (build 766861) | — |
 | `BottleTransport` (R) | B | An Auto-Sweeper picks up a bottle; a Conveyor Loader sends a bottle along the rail; a bottle held in a loader is kept through save and load | `BottleTransport.feature` | passes (build 766861) | — |
 | `EfficientSupply` | A | A supply trip picks up several nearby stacks of the same material | `EfficientSupply.feature` | passes (build 766861) | — |
@@ -182,7 +182,14 @@ without a passing record; `none` = no spec.
 | `ReplacementTileJoins` | A | A tile ordered over another tile is drawn joined to the tiles of its kind beside it | `ReplacementTileJoins.feature` | passes (build 766861) | How the joined sketch looks |
 | `RoomSeriesColours` | A | A room type outside a series (Stable) gets its own colour, apart from its category's (Greenhouse) | `RoomSeriesColours.feature` | passes (build 766861) | Whether the shades can be told apart |
 | `RandomLooks` | A | A drag of the Randomise Looks tool gives each building in the area another usable look | `RandomLooks.feature` | passes (build 766861) | Tool icon and place, hover card counts, Undo, filter list |
-| `PcHud` | A | The PC interface's build search puts the typed building in hand | `PcHud.feature` | passes (build 766861) | Panel looks in every theme at 100 %, 135 % and 1280x800; mouse wheel; key caps |
+| `PcHud` | C | [Rule map](#rule-map-pchud) | `PcHud.feature` | passes (build 766861) | Panel looks in every theme at 100 %, 135 % and 1280x800; mouse wheel; key caps |
+| `OpenPrintables` | A | A click on the alert about new Printables opens the Printables window | `OpenPrintables.feature` | passes (build 766861) | — |
+| `RocketHatchAccess` | B | A Duplicant forbidden to board or to leave cannot; the interior hatch and the crew module edit the same rules; a crew call overrides them; kept through save and load | `RocketHatchAccess.feature` | passes (build 766861) | — |
+| `DuplicantListSearch` | B | The lists of Duplicants (doors, assignments, rocket crew) can be searched; typing never triggers a shortcut | `DuplicantListSearch.feature` | passes (build 766861) | — |
+| `GeyserNotice` | A | A geyser out of dormancy is announced, and a click on the notice goes to it | `GeyserNotice.feature` | passes (build 766861) | — |
+| `PreferBreathingStations` | B | A Duplicant short of breath prefers a Breathing Station to open air a little closer; a use takes only the oxygen needed; a station with 5 kg works; the checkbox is kept through save and load | `PreferBreathingStations.feature` | passes (build 766861) | — |
+| `MinnowDiver` | B | Minnow joins knowing Divemaster; gets breath back under water, at the usual pace; in an Atmo Suit uses the suit's oxygen | `MinnowDiver.feature` | passes (build 766861) | — |
+| `JorgeEngineer` | B | Jorge joins knowing Mechatronics Engineering; a conversation counts for Charismatic | `JorgeEngineer.feature` | passes (build 766861) | — |
 | `DupeLife` (R) | C | [Rule map](#rule-map-dupelife) | `DupeLifeDays`, `DupeLifeTies`, `DupeLifeCompetition`, `DupeLifeGameTable`, `DupeLifeSharedBed`, `DupeLifeFulfilment`, `DupeLifeParties`, `DupeLifeSocialNeed`, `DupeLifeGrief` (`.feature`) | passes (build 766861) | Life tab, Colony life screen, perk and plan windows, Game Table and cake art |
 
 Not an `@option` today: the acceptance hooks (`GravitasAcceptance.OptionIds`) take the bool property named after a
@@ -257,6 +264,21 @@ feels is for the player.
 | No wheel or panel opens over a modal screen | `SteamDeck.feature`: No wheel opens over the pause menu (passes) |
 | The pause menu has a "Deck controls" page | `SteamDeck.feature`: The pause menu has a Deck controls page (passes) |
 | Off, the game's own HUD and controls come back | `SteamDeck.feature`: Turned off in game, the game's own HUD comes back; a held button is the game's own press again (passes) |
+
+## Rule map: PcHud
+
+Design: [pc-hud.md](pc-hud.md). The steps click what is drawn, found by the name the player reads.
+
+| Rule | Scenarios |
+|---|---|
+| The build search, the alerts list and the panel setting work | The first rule's three scenarios |
+| Every management screen has its window, opened and closed by its button | The <screen> button opens the <screen> window (8 screens; Research once a research building stands) |
+| A window stays where the player put it | A window the player moved opens where it was left |
+| What is set in a window holds in the colony | Priorities (new arrivals too); Consumables; Schedule; Research |
+| The card shows what is selected and sets it | Names the building and what is inside; priority; tree of materials; recipe |
+| The pop-ups work: printing, pause | The printing window prints the Duplicant picked; Resume closes the pause menu |
+| A finished research shows its notice | A research that is done shows its notice |
+| Colony life, the starmap's panels, rockets, plants, critters, Duplicants' cards | none |
 
 ## Rule map: ClusterSetup
 

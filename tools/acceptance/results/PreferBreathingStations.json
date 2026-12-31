@@ -1,0 +1,33 @@
+{
+  "feature": "Breathing Stations first",
+  "file": "tools/acceptance/PreferBreathingStations.feature",
+  "date": "2026-12-31",
+  "gameBuild": "766861",
+  "modVersion": "0.51.1-dev.0\u002B0a51a38.dirty",
+  "scenarios": [
+    {
+      "name": "A Duplicant short of breath goes to the station though the open air is closer",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A use takes only the oxygen the lungs need",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A station with 5 kg still works",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A station the player unticked stays unticked through save and load",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

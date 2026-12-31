@@ -27,6 +27,8 @@ Feature: Steel Ladder
     Then the Steel Ladder is still there
     And the Base build menu offers the Steel Ladder
 
+  # A built ladder keeps its speed with the option off, so there is no control run.
+  @no-control
   Scenario: The climbing speed set in the options applies to a built Steel Ladder
     Given a lab
     And a finished Steel Ladder in the lab

@@ -661,6 +661,16 @@ namespace OniTests
             yield return Wait.Until(() => Highlighted(go), 5f, "the Materials overlay to mark the " + Plain(def));
         }
 
+        /// <summary>The colour the overlay gives the block's cell, against the empty cell above it.</summary>
+        [Then("the Materials overlay lights up the block")]
+        public static IEnumerator OverlayLightsBlock()
+        {
+            int cell = (int)ScenarioContext.Values["the block"];
+            Func<int, Color> colour = c => SimDebugView.GetTileColour(SimDebugView.Instance, c);
+            yield return Wait.Until(() => colour(cell) == F.MaterialFinder.cellPulse && colour(Grid.CellAbove(cell)) != F.MaterialFinder.cellPulse, 5f,
+                "the block in the colour of a match (it is " + colour(cell) + ")");
+        }
+
         [Then("the Materials overlay dims the {building}")]
         public static IEnumerator OverlayDims(BuildingDef def)
         {

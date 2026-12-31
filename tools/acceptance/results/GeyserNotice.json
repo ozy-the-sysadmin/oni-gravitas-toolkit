@@ -1,0 +1,15 @@
+{
+  "feature": "Geyser notice",
+  "file": "tools/acceptance/GeyserNotice.feature",
+  "date": "2026-12-31",
+  "gameBuild": "766861",
+  "modVersion": "0.51.1-dev.0\u002B0a51a38.dirty",
+  "scenarios": [
+    {
+      "name": "A geyser that wakes up is announced, and a click on the notice goes to it",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    }
+  ]
+}

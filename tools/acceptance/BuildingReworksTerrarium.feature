@@ -62,7 +62,8 @@ Feature: Building reworks: Algae Terrarium
       | Algae          | -30 |
       | Water          | 0   |
 
-  @option:BuildingReworksTerrarium
+  # Needs a restart to go away, and the setting still applies until then, so there is no control run.
+  @option:BuildingReworksTerrarium @no-control
   Scenario: The Carbon Dioxide absorbed follows its setting
     Given a lab
     And a finished Algae Terrarium in the lab

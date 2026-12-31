@@ -229,7 +229,20 @@ namespace OniTests
             Expect.That(FilterableCompost.ShowsList(compost), "the Compost has no Auto-Compost list");
             Tag kind = Names.Item(name);
             Expect.That(!FilterableCompost.IsChosen(kind), name + " is already ticked");
-            ScenarioContext.OnCleanup(() => { if (FilterableCompostData.Instance != null) FilterableCompostData.Instance.Set(kind, false); });
+            bool always = FilterableCompost.AlwaysComposted().Contains(kind);
+            ScenarioContext.OnCleanup(() => { if (!always && FilterableCompostData.Instance != null) FilterableCompostData.Instance.Set(kind, false); });
+            FilterableCompost.ToggleKind(kind);
+            yield return Kit.Frames(3);
+        }
+
+        [When("the player unticks {string} in the Compost's Auto-Compost list")]
+        public static IEnumerator UntickCompost(string name)
+        {
+            GameObject compost = TheBuilding(Names.Building("Compost"));
+            Expect.That(FilterableCompost.ShowsList(compost), "the Compost has no Auto-Compost list");
+            Tag kind = Names.Item(name);
+            Expect.That(FilterableCompost.IsChosen(kind), name + " is already unticked");
+            ScenarioContext.OnCleanup(() => { if (FilterableCompostData.Instance != null && !FilterableCompost.IsChosen(kind)) FilterableCompost.ToggleKind(kind); });
             FilterableCompost.ToggleKind(kind);
             yield return Kit.Frames(3);
         }
