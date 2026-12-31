@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace GravitasToolkit.Features.PcHud
 {
-    /// <summary>A material by itself: a loose piece, a natural tile, a liquid or a gas. What it gives off, its facts, what it does as a building material, and a line about it.</summary>
+    /// <summary>A material by itself: a loose piece, a natural tile, a liquid or a gas. What it gives off, its facts, and what it does as a building material. The game's text about it is under Details.</summary>
     internal static class PcMatter
     {
         /// <summary>Statuses the card says in its own way.</summary>
@@ -84,12 +84,13 @@ namespace GravitasToolkit.Features.PcHud
                 page.Facts(uses, false);
             }
             PcDetails.Rest(page, target, ownLines, told);
-            string about = UiText.Plain(element.Description());
-            if (!string.IsNullOrEmpty(about))
-            {
-                page.Section(null);
-                page.Paragraph(about);
-            }
+        }
+
+        /// <summary>The game's text about it.</summary>
+        public static void DrawAbout(PcPage page, GameObject target)
+        {
+            page.Space(14f);
+            page.Paragraph(Of(target).Description());
         }
 
         private static void GivesOff(PcPage page, GameObject target, Element element)
