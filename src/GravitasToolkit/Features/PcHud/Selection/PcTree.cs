@@ -96,7 +96,8 @@ namespace GravitasToolkit.Features.PcHud
             RectTransform tile = PcKit.Rect(box, "Tile", 4f, 4f, 21f, 21f);
             Image fill = UiKit.Image(tile, Color.clear, PcShapes.Fill(5f, 0f));
             Image edge = UiKit.Image(UiKit.Fill(tile, "Edge"), PcTheme.A(t.T2, toggle != null ? 1f : 0.45f), PcShapes.Outline(5f, 0f, 1.5f));
-            Image mark = PcKit.Icon(tile, "Mark", UiGlyphs.Check, 3f, 3f, 15f, 15f, Color.white);
+            Image mark = PcKit.Icon(tile, "Mark", UiGlyphs.Check, 3f, 3f, 15f, 15f);
+            mark.color = t.MainText;
             page.Every(() =>
             {
                 int now = state();

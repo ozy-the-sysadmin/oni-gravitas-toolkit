@@ -99,6 +99,7 @@ namespace GravitasToolkit.Features.PcHud
                 n = n * 31 + id;
                 n = n * 31 + (asteroids.Count > 1 ? (int)PcColumnData.Worst(id) : 0);
             }
+            n = n * 31 + (asteroids.Count <= 1 && world != null ? (int)PcColumnData.Worst(world.id) : 0);
             PcColumnData.Rockets(world, rockets, MaxRockets);
             n = n * 31 + rockets.Count;
             foreach (PcColumnData.Rocket r in rockets)
@@ -145,7 +146,13 @@ namespace GravitasToolkit.Features.PcHud
                 UiKit.Image(strip, t.Band, PcShapes.Fill(t.RadiusS, 0f));
                 PcKit.PieceFrame(strip);
             }
-            PcKit.Label(panel, "World", world != null ? world.GetProperName() : string.Empty, band ? 12f : 18f, y, Width - 160f, 36f, band ? 23f : 28f, t.T0, false, true);
+            LocText name = PcKit.Label(panel, "World", world != null ? world.GetProperName() : string.Empty, band ? 12f : 18f, y, Width - 160f, 36f, band ? 23f : 28f, t.T0, false, true);
+            if (asteroids.Count <= 1 && world != null)
+            {
+                // No strip of asteroids to carry the mark.
+                RectTransform mark = PcKit.Rect(panel, "Warnings", name.rectTransform.anchoredPosition.x + Mathf.Min(name.preferredWidth, Width - 184f) + 6f, y + 8f, 22f, 22f);
+                DrawMark(mark, world.id, 1f, 2f);
+            }
             dupes = PcKit.Label(panel, "Dupes", string.Empty, Width - (band ? 152f : 156f), y + 8f, 140f, 22f, 14.5f, band ? t.T0 : t.T3, true, false, TextAlignmentOptions.Right);
             if (!band)
             {
@@ -215,18 +222,7 @@ namespace GravitasToolkit.Features.PcHud
                 string key = i < 10 && t.Keys ? PcKeys.Of(global::Action.SwitchActiveWorld1 + i) : string.Empty;
                 LocText keyLabel = PcKit.Label(cell, "Key", key, 0f, 36f, cw, 16f, 13f, t.T2, true, false, TextAlignmentOptions.Center);
                 keyLabel.overflowMode = TextOverflowModes.Overflow;
-                ColonyDiagnostic.DiagnosticResult.Opinion worst = PcColumnData.Worst(id);
-                if (worst < ColonyDiagnostic.DiagnosticResult.Opinion.Normal && worst != ColonyDiagnostic.DiagnosticResult.Opinion.Unset)
-                {
-                    if (PcColumnData.IsDanger(worst))
-                    {
-                        PcColumnMarks.Danger(cell, cw - 14f, -3f, 15f);
-                    }
-                    else
-                    {
-                        PcColumnMarks.Attention(cell, cw - 12f, 1f, 10f);
-                    }
-                }
+                Mark(cell, PcColumnData.Worst(id), cw - 14f, -3f);
                 PcButton button = cell.gameObject.AddComponent<PcButton>();
                 button.Back = here ? null : back;
                 button.Plain = true;
@@ -248,6 +244,45 @@ namespace GravitasToolkit.Features.PcHud
                     cell.gameObject.AddOrGet<ToolTip>().OnToolTip = () => AsteroidTip(w);
                 }
             }
+        }
+
+        private static bool Mark(Transform parent, ColonyDiagnostic.DiagnosticResult.Opinion worst, float x, float y)
+        {
+            if (worst >= ColonyDiagnostic.DiagnosticResult.Opinion.Normal || worst == ColonyDiagnostic.DiagnosticResult.Opinion.Unset)
+            {
+                return false;
+            }
+            if (PcColumnData.IsDanger(worst))
+            {
+                PcColumnMarks.Danger(parent, x, y, 15f);
+            }
+            else
+            {
+                PcColumnMarks.Attention(parent, x + 2f, y + 4f, 10f);
+            }
+            return true;
+        }
+
+        /// <summary>The mark by itself, with what the asteroid's button says and does.</summary>
+        private static void DrawMark(RectTransform box, int world, float x, float y)
+        {
+            if (!Mark(box, PcColumnData.Worst(world), x, y))
+            {
+                return;
+            }
+            Image back = UiKit.Image(box, Color.clear, null, true);
+            PcButton button = box.gameObject.AddComponent<PcButton>();
+            button.Back = back;
+            button.Plain = true;
+            button.HoverColour = Color.clear;
+            button.RightClicked = () =>
+            {
+                if (HideAlerts.On)
+                {
+                    PcColumnData.HideWarnings(world);
+                }
+            };
+            box.gameObject.AddOrGet<ToolTip>().OnToolTip = () => AsteroidTip(ClusterManager.Instance.GetWorld(world));
         }
 
         /// <summary>Its name, and why it is marked.</summary>

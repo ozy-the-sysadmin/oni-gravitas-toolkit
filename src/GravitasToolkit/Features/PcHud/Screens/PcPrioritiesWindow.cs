@@ -403,7 +403,7 @@ namespace GravitasToolkit.Features.PcHud
         private static PcButton LevelBox(Transform parent, int level, float x, float y, float w, float h, bool named, System.Action click, System.Action rightClick)
         {
             Color back = level == 5 ? T.Acc : level == 4 ? PcTheme.A(T.Acc, 0.36f) : level == 0 ? PcTheme.A(T.Danger, 0.13f) : PcTheme.A(T.Ink, 0.055f);
-            Color front = level == 5 ? Color.white : LevelColour(level);
+            Color front = level == 5 ? T.MainText : LevelColour(level);
             RectTransform rt = PcKit.Rect(parent, "Level", x, y, w, h);
             PcButton button = Clickable(rt, back, Color.Lerp(back, PcTheme.A(T.Ink, Mathf.Max(back.a, 0.2f)), 0.25f), 9f, click, rightClick);
             string text = named ? LevelName(level) : null;

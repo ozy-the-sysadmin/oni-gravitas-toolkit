@@ -610,7 +610,8 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private static IEnumerable<RemoteWorkerDock> Docks(RemoteWorkTerminal terminal) => Components.RemoteWorkerDocks.GetItems(terminal.GetMyWorldId());
+        private static IEnumerable<RemoteWorkerDock> Docks(RemoteWorkTerminal terminal) => Components.RemoteWorkerDocks.GetItems(terminal.GetMyWorldId())
+            .Concat(RemoteWork.OtherDocks(terminal));
 
         private static void DrawTerminal(PcPage page, RemoteWorkTerminal terminal, System.Action redraw)
         {
@@ -620,7 +621,7 @@ namespace GravitasToolkit.Features.PcHud
                 // A second click shows it, as in the game.
                 if (dock != null && terminal.FutureDock == dock)
                 {
-                    GameUtil.FocusCamera(dock.transform.GetPosition());
+                    CameraController.Instance.ActiveWorldStarWipe(dock.GetMyWorldId(), dock.transform.GetPosition());
                 }
                 terminal.FutureDock = dock;
                 redraw();
@@ -630,8 +631,13 @@ namespace GravitasToolkit.Features.PcHud
             {
                 RemoteWorkerDock dock = each;
                 Tuple<Sprite, Color> icon = Def.GetUISprite(dock.gameObject);
-                page.Thing(icon?.first, icon?.second, UiText.Plain(dock.GetProperName()), null, null, click: () => pick(dock), choice: terminal.FutureDock == dock,
-                    tip: UI.UISIDESCREENS.REMOTE_WORK_TERMINAL_SIDE_SCREEN.DOCK_TOOLTIP);
+                string place = null, cost = null, tip = UI.UISIDESCREENS.REMOTE_WORK_TERMINAL_SIDE_SCREEN.DOCK_TOOLTIP;
+                if (dock.GetMyWorldId() != terminal.GetMyWorldId())
+                {
+                    RemoteWork.Describe(terminal, dock, out place, out cost, out tip);
+                }
+                page.Thing(icon?.first, icon?.second, UiText.Plain(dock.GetProperName()), place == null ? (Func<string>)null : () => place, cost == null ? (Func<string>)null : () => cost,
+                    click: () => pick(dock), choice: terminal.FutureDock == dock, tip: tip);
             }
         }
 

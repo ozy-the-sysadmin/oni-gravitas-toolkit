@@ -417,6 +417,10 @@ namespace GravitasToolkit.Features
                 }
                 ApplyTitle();
             }
+            if (InPcHud && panel != null)
+            {
+                PlaceInPcHud(panel.rectTransform());
+            }
         }
 
         // ---- The panel ----------------------------------------------------------------------------
@@ -620,6 +624,17 @@ namespace GravitasToolkit.Features
             rect.pivot = new Vector2(1f, 0f);
             ToolMenu toolMenu = ToolMenu.Instance;
             GameObject nativeFilter = toolMenu != null && toolMenu.toolParameterMenu != null ? toolMenu.toolParameterMenu.content : null;
+            if (InPcHud && toolMenu != null)
+            {
+                // The PC interface shrinks the game's filter to nothing, with all that stands in it.
+                rect.SetParent(toolMenu.transform, false);
+                PlaceInPcHud(rect);
+                return;
+            }
+            if (nativeFilter != null)
+            {
+                rect.SetParent(nativeFilter.transform.parent, false);
+            }
             if (nativeFilter != null)
             {
                 RectTransform nativeRect = nativeFilter.rectTransform();
@@ -634,14 +649,20 @@ namespace GravitasToolkit.Features
                 rect.anchorMax = new Vector2(1f, 0f);
                 rect.anchoredPosition = new Vector2(-8f, 160f);
             }
-            if (PcHud.PcHud.Serves && PcHudLayer.Shown)
-            {
-                // Taller than the game's filter list: beside the resources column, not under it.
-                RectTransform pc = PcHudLayer.Root;
-                float right = pc.TransformPoint(pc.rect.xMin + PcLayout.ColumnLeft - PcLayout.Gap, 0f, 0f).x;
-                rect.position = new Vector3(right, rect.position.y, rect.position.z);
-            }
             ClearDeckCorner(rect);
+        }
+
+        private static bool InPcHud => PcHud.PcHud.Serves && PcHudLayer.Shown && PcHudLayer.Root != null;
+
+        /// <summary>Taller than the game's filter list: beside the resources column, over the priority row.</summary>
+        private static void PlaceInPcHud(RectTransform rect)
+        {
+            RectTransform pc = PcHudLayer.Root;
+            Vector3 corner = pc.TransformPoint(pc.rect.xMin + PcLayout.ColumnLeft - PcLayout.Gap, pc.rect.yMax - PcLayout.RightStackTop + PcLayout.Gap, 0f);
+            if ((rect.position - corner).sqrMagnitude > 0.01f)
+            {
+                rect.position = corner;
+            }
         }
 
         /// <summary>

@@ -198,7 +198,7 @@ namespace GravitasToolkit.Features.PcHud
                 UiKit.Image(box, on ? T.Acc : Color.clear, PcShapes.Fill(5f, 0f));
                 if (on)
                 {
-                    PcKit.Icon(box, "Mark", UiGlyphs.Check, 2f, 2f, 14f, 14f, Color.white);
+                    PcKit.Icon(box, "Mark", UiGlyphs.Check, 2f, 2f, 14f, 14f).color = T.MainText;
                 }
                 else
                 {

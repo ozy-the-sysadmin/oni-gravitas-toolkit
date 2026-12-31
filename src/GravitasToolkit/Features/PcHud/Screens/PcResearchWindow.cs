@@ -750,7 +750,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             RectTransform badge = PcKit.Rect(parent, "Queue number", right - 24f, y, 24f, 24f);
             UiKit.Image(badge, T.Acc, PcShapes.Fill(12f, 0f));
-            PcKit.Label(badge, "Number", number.ToString(), 0f, 0f, 24f, 24f, 13.5f, Color.white, true, false, TextAlignmentOptions.Center).overflowMode = TextOverflowModes.Overflow;
+            PcKit.Label(badge, "Number", number.ToString(), 0f, 0f, 24f, 24f, 13.5f, T.MainText, true, false, TextAlignmentOptions.Center).overflowMode = TextOverflowModes.Overflow;
         }
 
         private static float DrawNames(Transform box, PcResearchData.Entry entry, float y, float w, Color colour, Color image)

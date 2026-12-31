@@ -25,6 +25,7 @@ namespace GravitasToolkit.Features.PcHud
 
         private static readonly Dictionary<Graphic, Original> originals = new Dictionary<Graphic, Original>();
         private static readonly List<Graphic> scratch = new List<Graphic>();
+        private static readonly List<TMPro.TMP_Text> texts = new List<TMPro.TMP_Text>();
         private static Transform dressed;
         private static int dressedCount = -1;
         private static string dressedTheme;
@@ -40,6 +41,7 @@ namespace GravitasToolkit.Features.PcHud
             int count = Count(legend);
             if (legend == dressed && count == dressedCount && dressedTheme == PcTheme.Key)
             {
+                DressAgain();
                 return;
             }
             if (legend != dressed || dressedTheme != PcTheme.Key)
@@ -50,9 +52,18 @@ namespace GravitasToolkit.Features.PcHud
             dressedTheme = PcTheme.Key;
             PcTheme t = PcKit.T;
             legend.GetComponentsInChildren(true, scratch);
+            texts.Clear();
             foreach (Graphic g in scratch)
             {
-                if (g == null || g == edge || originals.ContainsKey(g))
+                if (g is TMPro.TMP_Text text)
+                {
+                    texts.Add(text);
+                }
+            }
+            DressAgain();
+            foreach (Graphic g in scratch)
+            {
+                if (g == null || g == edge || g is TMPro.TMP_Text || originals.ContainsKey(g))
                 {
                     continue;
                 }
@@ -74,6 +85,41 @@ namespace GravitasToolkit.Features.PcHud
                 edge.raycastTarget = false;
             }
             dressedCount = Count(legend);
+        }
+
+        /// <summary>The game and our features write a row's colour anew when they reuse or click it.</summary>
+        private static void DressAgain()
+        {
+            foreach (TMPro.TMP_Text text in texts)
+            {
+                if (text == null)
+                {
+                    continue;
+                }
+                Color was = text.color, now = Readable(text, PcKit.T);
+                if (now != was)
+                {
+                    originals[text] = new Original { Colour = was };
+                    text.color = now;
+                }
+            }
+        }
+
+        /// <summary>White takes the theme's text colour; on a light panel other pale text is darkened too.</summary>
+        private static Color Readable(TMPro.TMP_Text text, PcTheme t)
+        {
+            Color c = text.color;
+            Transform parent = text.transform.parent;
+            if (IsWhite(c))
+            {
+                return parent != null && parent.name == "TitleBar" ? t.T0 : t.T1;
+            }
+            if (t.T0.grayscale > 0.5f || c.a <= 0.5f || c.grayscale < 0.55f)
+            {
+                return c;
+            }
+            bool grey = Mathf.Max(c.r, Mathf.Max(c.g, c.b)) - Mathf.Min(c.r, Mathf.Min(c.g, c.b)) < 0.08f;
+            return grey ? t.T2 : PcTheme.A(Color.Lerp(c, Color.black, 0.55f), c.a);
         }
 
         private static bool Dress(Transform legend, Graphic g, PcTheme t)
@@ -102,15 +148,6 @@ namespace GravitasToolkit.Features.PcHud
             {
                 g.color = t.Line2;
                 return true;
-            }
-            if (g is TMPro.TMP_Text)
-            {
-                if (IsWhite(g.color))
-                {
-                    g.color = parent != null && parent.name == "TitleBar" ? t.T0 : t.T1;
-                    return true;
-                }
-                return false;
             }
             if (g is Image box && IsGrey(g.color))
             {
@@ -157,6 +194,7 @@ namespace GravitasToolkit.Features.PcHud
                 }
             }
             originals.Clear();
+            texts.Clear();
             if (edge != null)
             {
                 Object.Destroy(edge.gameObject);

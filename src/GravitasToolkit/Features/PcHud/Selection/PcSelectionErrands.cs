@@ -309,7 +309,7 @@ namespace GravitasToolkit.Features.PcHud
             {
                 RectTransform badge = PcKit.Rect(page.Content, "Priority", PcPage.Side, y + 4f, 25f, 25f);
                 UiKit.Image(badge, current ? t.Acc : PcTheme.A(t.Ink, 0.08f), PcShapes.Fill(6f, 0f));
-                PcKit.Label(badge, "Number", number, 0f, 0f, 25f, 25f, 15f, current ? Color.white : t.T1, true, false, TMPro.TextAlignmentOptions.Center);
+                PcKit.Label(badge, "Number", number, 0f, 0f, 25f, 25f, 15f, current ? t.MainText : t.T1, true, false, TMPro.TextAlignmentOptions.Center);
             }
         }
 

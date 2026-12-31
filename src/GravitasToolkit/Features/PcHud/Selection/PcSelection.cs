@@ -371,8 +371,10 @@ namespace GravitasToolkit.Features.PcHud
                 case Tab.Overview when !plain:
                     PcGamePanel.Keep(target, PcGamePanel.Info);
                     break;
-                case Tab.Skills:
                 case Tab.About:
+                    PcGamePanel.Keep(target, PcGamePanel.Person, PcGamePanel.Properties);
+                    break;
+                case Tab.Skills:
                     PcGamePanel.Keep(target, PcGamePanel.Person);
                     break;
                 case Tab.Settings when OnePage:
@@ -437,8 +439,8 @@ namespace GravitasToolkit.Features.PcHud
             switch (tab)
             {
                 case Tab.Overview when !plain: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : SettingsShape()); break;
-                case Tab.Skills:
-                case Tab.About: n = n * 31 + PcGamePanel.Shape(PcGamePanel.Person); break;
+                case Tab.Skills: n = n * 31 + PcGamePanel.Shape(PcGamePanel.Person); break;
+                case Tab.About: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Person)) * 31 + PcGamePanel.Shape(PcGamePanel.Properties); break;
                 case Tab.Settings when !OnePage:
                     n = n * 31 + SettingsShape();
                     if (PcDetails.Serves(target))
@@ -1125,6 +1127,7 @@ namespace GravitasToolkit.Features.PcHud
                     DrawInfo();
                     break;
                 case Tab.Overview:
+                    float empty = page.Y;
                     bool all = IsPerson || DrawSettings();
                     PcGamePanel.DrawVitals(page, target);
                     if (IsPerson)
@@ -1132,6 +1135,11 @@ namespace GravitasToolkit.Features.PcHud
                         errands.DrawNext(page, target);
                     }
                     DrawInfo();
+                    if (all && page.Y == empty)
+                    {
+                        // A seed: nothing but the game's text about it.
+                        PcGamePanel.Draw(page, PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info).infoPanel);
+                    }
                     if (!all)
                     {
                         BorrowSettings();
@@ -1173,6 +1181,11 @@ namespace GravitasToolkit.Features.PcHud
                         {
                             PcGamePanel.Draw(page, section);
                         }
+                    }
+                    CollapsibleDetailContentPanel immune = PcGamePanel.Panel<AdditionalDetailsPanel>(PcGamePanel.Properties).immuneSystemPanel;
+                    if (immune.gameObject.activeSelf)
+                    {
+                        PcGamePanel.Draw(page, immune);
                     }
                     break;
                 case Tab.Details when PcDetails.Serves(target):

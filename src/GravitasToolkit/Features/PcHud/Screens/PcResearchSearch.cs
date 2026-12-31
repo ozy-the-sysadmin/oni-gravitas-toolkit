@@ -279,7 +279,7 @@ namespace GravitasToolkit.Features.PcHud
                 start.HoverColour = Color.Lerp(T.Acc, Color.white, 0.14f);
                 start.Back = UiKit.Image(button, T.Acc, PcShapes.Fill(9f, 0f), true);
                 start.Clicked = () => window.Press(tech);
-                PcKit.Label(button, "Text", label, 0f, 0f, labelW, 36f, 15.5f, Color.white, true, false, TextAlignmentOptions.Center).overflowMode = TextOverflowModes.Overflow;
+                PcKit.Label(button, "Text", label, 0f, 0f, labelW, 36f, 15.5f, T.MainText, true, false, TextAlignmentOptions.Center).overflowMode = TextOverflowModes.Overflow;
                 right -= labelW + 10f;
             }
             float nameW = right - 62f;

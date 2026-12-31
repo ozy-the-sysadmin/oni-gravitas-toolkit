@@ -204,6 +204,6 @@ namespace GravitasToolkit.Features.PcHud
         private static bool NewAchievements => SaveGame.Instance.ColonyAchievementTracker.achievementsToDisplay.Count > 0;
 
         /// <summary>The Duplicants with a skill point to spend.</summary>
-        private static int WithPoints() => Components.MinionResumes.Items.Count(who => !who.HasTag(GameTags.Dead) && who.AvailableSkillpoints > 0);
+        private static int WithPoints() => Components.MinionResumes.Items.Count(who => !who.HasTag(GameTags.Dead) && who.AvailableSkillpoints > 0 && !QuietSkillPoints.IsQuiet(who));
     }
 }

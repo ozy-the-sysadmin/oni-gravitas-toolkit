@@ -42,6 +42,8 @@ namespace GravitasToolkit.Features
         private static LocString PreconditionText = "No databanks for off-world control";
         /// <summary>Dock (world, distance, cost with the game's name for databanks).</summary>
         private static LocString SideScreenRowFormat = "{0} ({1}, {2} hex(es): {3} {4}/cycle)";
+        private static LocString CardPlace = "{0}, distance {1}";
+        private static LocString CardCost = "{0} databanks/cycle";
         private static LocString SideScreenRowTooltip = "A dock on {0}, {1} hex(es) away. Operating it costs {2} databank(s) per cycle of work, paid from this controller's storage. Double-click to look at it.";
 
         private const float VanillaDatabankCapacity = 10f;
@@ -155,6 +157,41 @@ namespace GravitasToolkit.Features
             }
         }
 
+        /// <summary>The docks of other discovered worlds this controller may be linked to, grouped by world.</summary>
+        internal static List<RemoteWorkerDock> OtherDocks(RemoteWorkTerminal terminal)
+        {
+            var docks = new List<RemoteWorkerDock>();
+            if (!OffWorldOn)
+            {
+                return docks;
+            }
+            int myWorld = terminal.GetMyWorldId();
+            foreach (int worldId in Components.RemoteWorkerDocks.GetWorldsIds())
+            {
+                WorldContainer world = worldId != myWorld ? ClusterManager.Instance.GetWorld(worldId) : null;
+                if (world != null && world.IsDiscovered)
+                {
+                    docks.AddRange(Components.RemoteWorkerDocks.GetItems(worldId).FindAll(dock => dock != null));
+                }
+            }
+            docks.Sort((x, y) =>
+            {
+                int byWorld = string.CompareOrdinal(WorldName(x.GetMyWorldId()), WorldName(y.GetMyWorldId()));
+                return byWorld != 0 ? byWorld : string.CompareOrdinal(x.GetProperName(), y.GetProperName());
+            });
+            return docks;
+        }
+
+        /// <summary>For the PC interface's card: where a dock of another world is and what operating it costs, with the side screen's tooltip.</summary>
+        internal static void Describe(RemoteWorkTerminal terminal, RemoteWorkerDock dock, out string place, out string cost, out string tip)
+        {
+            bool offWorld = IsOffWorld(terminal.gameObject, dock.gameObject, out int hexes);
+            string world = WorldName(dock.GetMyWorldId()), databanks = FormatDatabanks(offWorld ? DatabanksPerCycle(hexes) : 0f);
+            place = offWorld ? string.Format(CardPlace, world, hexes) : world;
+            cost = offWorld ? string.Format(CardCost, databanks) : string.Empty;
+            tip = string.Format(SideScreenRowTooltip, world, hexes, databanks);
+        }
+
         /// <summary>Appends the docks of other worlds, grouped by world, after the game's rows for this world.</summary>
         private static void SidescreenRefresh_Postfix(RemoteWorkTerminalSidescreen __instance)
         {
@@ -165,37 +202,12 @@ namespace GravitasToolkit.Features
                 {
                     return;
                 }
-                int myWorld = terminal.GetMyWorldId();
-                var docks = new List<RemoteWorkerDock>();
-                foreach (int worldId in Components.RemoteWorkerDocks.GetWorldsIds())
-                {
-                    if (worldId == myWorld)
-                    {
-                        continue;
-                    }
-                    WorldContainer world = ClusterManager.Instance.GetWorld(worldId);
-                    if (world == null || !world.IsDiscovered)
-                    {
-                        continue;
-                    }
-                    foreach (RemoteWorkerDock dock in Components.RemoteWorkerDocks.GetItems(worldId))
-                    {
-                        if (dock != null)
-                        {
-                            docks.Add(dock);
-                        }
-                    }
-                }
+                List<RemoteWorkerDock> docks = OtherDocks(terminal);
                 if (docks.Count == 0)
                 {
                     return;
                 }
-                docks.Sort((x, y) =>
-                {
-                    int byWorld = string.CompareOrdinal(WorldName(x.GetMyWorldId()), WorldName(y.GetMyWorldId()));
-                    return byWorld != 0 ? byWorld : string.CompareOrdinal(x.GetProperName(), y.GetProperName());
-                });
-                int index = 1 + Components.RemoteWorkerDocks.GetItems(myWorld).Count;
+                int index = 1 + Components.RemoteWorkerDocks.GetItems(terminal.GetMyWorldId()).Count;
                 // "Data Banks" in Spaced Out (the only place off-world control exists).
                 string unit = STRINGS.UI.StripLinkFormatting(DatabankHelper.NAME_PLURAL);
                 foreach (RemoteWorkerDock dock in docks)

@@ -11,7 +11,8 @@
     "danger": "255,72,72", "dangerDeep": "150,0,0", "onDanger": "#000000", "dangerText": "#ffffff",
     "good": "#3dff8f", "bad": "#ff6b6b", "pos": "#00e5ff",
     "kcBg": "0,0,0,1", "kcEdge": "255,255,255,0.9", "kcText": "#ffffff",
-    "iconFrame": "255,255,255,0.1"
+    "iconFrame": "255,255,255,0.1",
+    "mainText": "#000000", "knobOn": "#000000", "speedText": "#000000"
   },
   "tints": [
     { "name": "Cyan", "acc": "0,200,255", "accText": "#ffffff" },

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using GravitasToolkit.Features.Space;
 using OniKit.Ui;
 using STRINGS;
 using UnityEngine;
@@ -76,11 +77,12 @@ namespace GravitasToolkit.Features.PcHud
         {
             ResourceHarvestModule.StatesInstance drill = screen.GetResourceHarvestModule(screen.targetCraft);
             Storage diamonds = drill.GetComponent<Storage>();
-            string diamond = UiText.Plain(ElementLoader.FindElementByHash(SimHashes.Diamond).name);
+            bool methane = MethaneDrill.Is(drill);
+            string fuel = UiText.Plain(ElementLoader.FindElementByHash(methane ? SimHashes.LiquidMethane : SimHashes.Diamond).name);
             page.Section(UiText.Plain(UI.UISIDESCREENS.HARVESTMODULESIDESCREEN.TITLE));
             page.Thing(Def.GetUISprite(drill.gameObject).first, null, UiText.Plain(drill.gameObject.GetProperName()),
                 () => diamonds != null && drill.sm.canHarvest.Get(drill) ? PcRocketText.Drilling : PcRocketText.NotDrilling,
-                () => diamonds == null ? string.Empty : diamond + " " + GameUtil.GetFormattedMass(diamonds.MassStored()));
+                () => diamonds == null ? string.Empty : fuel + " " + GameUtil.GetFormattedMass(methane ? MethaneDrill.Available(drill) : diamonds.MassStored()));
         }
 
         // ---- What it drops ----
