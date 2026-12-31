@@ -1,9 +1,9 @@
 {
   "feature": "Germs absorbed",
   "file": "tools/acceptance/GermsAbsorbed.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.29.1-dev.20\u002Bd0f0890",
+  "modVersion": "0.51.0",
   "scenarios": [
     {
       "name": "A Duplicant breathing Slimelung absorbs it, shown on its status",

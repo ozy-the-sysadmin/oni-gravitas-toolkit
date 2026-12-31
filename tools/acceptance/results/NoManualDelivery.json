@@ -1,9 +1,9 @@
 {
   "feature": "Automation-only deliveries",
   "file": "tools/acceptance/NoManualDelivery.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.51.1-dev.0\u002B0a51a38.dirty",
   "scenarios": [
     {
       "name": "A hand-supplied building has an Allow Manual Deliveries box",
