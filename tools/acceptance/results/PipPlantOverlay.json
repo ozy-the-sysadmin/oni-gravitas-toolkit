@@ -1,9 +1,9 @@
 {
   "feature": "Pip planting overlay",
   "file": "tools/acceptance/PipPlantOverlay.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.16\u002Bb9c4b5e.dirty",
+  "modVersion": "0.51.1-dev.0\u002B0a51a38.dirty",
   "scenarios": [
     {
       "name": "The overlay marks the cells where a Pip can plant",

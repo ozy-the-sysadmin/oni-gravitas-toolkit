@@ -1,9 +1,9 @@
 {
   "feature": "Skill queue",
   "file": "tools/acceptance/SkillQueue.feature",
-  "date": "2026-12-22",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
+  "modVersion": "0.51.1-dev.0\u002B0a51a38.dirty",
   "scenarios": [
     {
       "name": "A skill not learnable yet can be queued",

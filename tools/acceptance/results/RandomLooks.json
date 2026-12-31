@@ -1,9 +1,9 @@
 {
   "feature": "Randomise Looks tool",
   "file": "tools/acceptance/RandomLooks.feature",
-  "date": "2026-12-22",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
+  "modVersion": "0.51.0",
   "scenarios": [
     {
       "name": "A drag of the Randomise Looks tool gives a building another look",

@@ -1,9 +1,9 @@
 {
   "feature": "Athletic Manual Generator",
   "file": "tools/acceptance/AthleticGenerator.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.51.0",
   "scenarios": [
     {
       "name": "A more athletic runner makes more power",
@@ -13,6 +13,12 @@
     },
     {
       "name": "The gain stops at the cap",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The gain per point follows its setting",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

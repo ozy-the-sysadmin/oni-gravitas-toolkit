@@ -1,9 +1,9 @@
 {
   "feature": "Grouped debris card",
   "file": "tools/acceptance/DebrisCard.feature",
-  "date": "2026-12-22",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
+  "modVersion": "0.51.0",
   "scenarios": [
     {
       "name": "Loose items on a tile are listed in one card",
@@ -13,6 +13,12 @@
     },
     {
       "name": "The most rows setting cuts a long hover card",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Clicking again and again goes down the rows of the hover window",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

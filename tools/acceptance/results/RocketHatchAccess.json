@@ -1,9 +1,9 @@
 {
   "feature": "Rocket hatch access",
   "file": "tools/acceptance/RocketHatchAccess.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.6\u002B7f71e7d",
+  "modVersion": "0.51.1-dev.0\u002B0a51a38.dirty",
   "scenarios": [
     {
       "name": "A Duplicant forbidden to board cannot get into the rocket",

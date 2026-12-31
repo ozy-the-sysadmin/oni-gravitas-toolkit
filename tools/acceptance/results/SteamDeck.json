@@ -1,9 +1,9 @@
 {
   "feature": "Steam Deck",
   "file": "tools/acceptance/SteamDeck.feature",
-  "date": "2026-12-22",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
+  "modVersion": "0.51.0",
   "scenarios": [
     {
       "name": "Deck mode on a PC replaces the game\u0027s HUD parts with the compact interface",

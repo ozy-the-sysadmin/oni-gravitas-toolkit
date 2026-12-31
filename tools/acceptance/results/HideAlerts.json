@@ -1,12 +1,18 @@
 {
   "feature": "Hide alerts",
   "file": "tools/acceptance/HideAlerts.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.27.1-dev.4\u002Bad8f13b",
+  "modVersion": "0.51.1-dev.0\u002B0a51a38.dirty",
   "scenarios": [
     {
       "name": "A hidden kind of alert no longer shows",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A hidden schedule alert no longer chimes",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

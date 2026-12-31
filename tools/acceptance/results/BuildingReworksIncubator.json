@@ -1,9 +1,9 @@
 {
   "feature": "Building reworks, Incubator",
   "file": "tools/acceptance/BuildingReworksIncubator.feature",
-  "date": "2026-12-21",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.28.2-dev.15\u002B8e41bd0.dirty",
+  "modVersion": "0.51.0",
   "scenarios": [
     {
       "name": "A powered Incubator keeps an egg warm without a lullaby",
@@ -19,6 +19,18 @@
     },
     {
       "name": "A hatched critter waiting inside costs no power",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "The hatching speed with power alone follows its setting",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A lullaby lasts as long as its setting says",
       "verdict": "pass",
       "control": "ok",
       "reason": ""

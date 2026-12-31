@@ -1,9 +1,9 @@
 {
   "feature": "Expanded starmap",
   "file": "tools/acceptance/ExpandedStarmap.feature",
-  "date": "2026-12-22",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.29.1-dev.20\u002Bd0f0890.dirty",
+  "modVersion": "0.51.1-dev.0\u002B0a51a38.dirty",
   "scenarios": [
     {
       "name": "New colony\u0027s Space button opens the Space sheet",
@@ -86,7 +86,7 @@
     {
       "name": "Beside the sun, a rocket\u0027s Solar Panel Module makes more than the game\u0027s 60 W",
       "verdict": "pass",
-      "control": "blocked: setup failed: a rocket with a Solar Panel Module in space: Exception: no 9-cell stretch of surface under open sky on Vitalino for a Launch Pad at OniTests.StarmapSpecsSteps.LaunchRocket(String[] modules, Func\u00602 beforeLaunch)\u002BMoveNext()",
+      "control": "ok",
       "reason": ""
     },
     {
@@ -109,9 +109,9 @@
     },
     {
       "name": "The schematic found in a derelict unlocks its building",
-      "verdict": "pass",
-      "control": "ok",
-      "reason": ""
+      "verdict": "blocked",
+      "control": "",
+      "reason": "setup failed: the Duplicant is aboard a rocket in space: Exception: no 9-cell stretch of surface under open sky on Vitalino for a Launch Pad at OniTests.StarmapSpecsSteps.LaunchRocket(String[] modules, Func\u00602 beforeLaunch)\u002BMoveNext()"
     }
   ]
 }

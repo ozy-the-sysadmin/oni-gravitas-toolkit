@@ -1,14 +1,26 @@
 {
   "feature": "Blueprints",
   "file": "tools/acceptance/Blueprints.feature",
-  "date": "2026-12-15",
+  "date": "2026-12-31",
   "gameBuild": "766861",
-  "modVersion": "0.18.1-dev.68\u002B4a816e1",
+  "modVersion": "0.51.1-dev.0\u002B0a51a38.dirty",
   "scenarios": [
     {
       "name": "A captured area is saved as a blueprint file",
       "verdict": "pass",
       "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "A blueprint is edited in a room of its own, and the colony is as it was",
+      "verdict": "pass",
+      "control": "ok",
+      "reason": ""
+    },
+    {
+      "name": "Base game: parts dragged over in edit mode leave the blueprint",
+      "verdict": "pass",
+      "control": "weak: passes with the option off",
       "reason": ""
     },
     {
