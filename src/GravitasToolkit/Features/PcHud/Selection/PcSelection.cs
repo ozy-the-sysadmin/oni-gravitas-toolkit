@@ -51,6 +51,9 @@ namespace GravitasToolkit.Features.PcHud
         private readonly PcEmbed body = new PcEmbed();
         private readonly PcSecondCard second = new PcSecondCard();
         private readonly List<Tab> tabs = new List<Tab>();
+
+        /// <summary>A material, a loose item or a building site: with nothing to set and no vitals, its properties are the Overview and only the text about it is under Details.</summary>
+        private bool plain;
         private readonly PcSelectionErrands errands = new PcSelectionErrands();
         private RectTransform root;
         private RectTransform card;
@@ -223,8 +226,8 @@ namespace GravitasToolkit.Features.PcHud
             renaming = false;
             PcSettings.Reset();
             PcMaterialFacts.Reset();
-            // A natural tile, a gas or a liquid has none.
-            Tag kind = target.TryGetComponent(out KPrefabID id) ? id.PrefabTag : Tag.Invalid;
+            // A natural tile, a gas or a liquid has none: its material.
+            Tag kind = target.TryGetComponent(out KPrefabID id) ? id.PrefabTag : PcMatter.Of(target)?.tag ?? Tag.Invalid;
             ListTabs();
             if (kind != tabOf || !tabs.Contains(tab))
             {
@@ -266,6 +269,7 @@ namespace GravitasToolkit.Features.PcHud
         private void ListTabs()
         {
             tabs.Clear();
+            plain = false;
             bool settings = PcSettings.Screens().Count > 0;
             if (IsPerson)
             {
@@ -302,7 +306,12 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     tabs.Add(Tab.Settings);
                 }
-                if (!settings && !alive)
+                plain = !settings && !alive && !PcDetails.Serves(target);
+                if (plain)
+                {
+                    tabs.Add(Tab.Overview);
+                }
+                else if (!settings && !alive)
                 {
                     tabs.Add(Tab.Details);
                 }
@@ -311,7 +320,7 @@ namespace GravitasToolkit.Features.PcHud
                 {
                     tabs.Add(Tab.Errands);
                 }
-                if (settings || alive)
+                if (settings || alive || plain)
                 {
                     tabs.Add(Tab.Details);
                 }
@@ -359,7 +368,7 @@ namespace GravitasToolkit.Features.PcHud
         {
             switch (tab)
             {
-                case Tab.Overview:
+                case Tab.Overview when !plain:
                     PcGamePanel.Keep(target, PcGamePanel.Info);
                     break;
                 case Tab.Skills:
@@ -367,6 +376,7 @@ namespace GravitasToolkit.Features.PcHud
                     PcGamePanel.Keep(target, PcGamePanel.Person);
                     break;
                 case Tab.Settings when OnePage:
+                case Tab.Overview:
                 case Tab.Details:
                     PcGamePanel.Keep(target, PcGamePanel.Properties, PcGamePanel.Info);
                     break;
@@ -426,7 +436,7 @@ namespace GravitasToolkit.Features.PcHud
             n = n * 31 + StatusShape() + (PcSettings.Prioritised(target) ? 1 : 0);
             switch (tab)
             {
-                case Tab.Overview: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : SettingsShape()); break;
+                case Tab.Overview when !plain: n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Info)) * 31 + (IsPerson ? errands.ShapeNext(target) : SettingsShape()); break;
                 case Tab.Skills:
                 case Tab.About: n = n * 31 + PcGamePanel.Shape(PcGamePanel.Person); break;
                 case Tab.Settings when !OnePage:
@@ -437,6 +447,7 @@ namespace GravitasToolkit.Features.PcHud
                     }
                     break;
                 case Tab.Settings:
+                case Tab.Overview:
                 case Tab.Details:
                     n = (n * 31 + PcGamePanel.Shape(PcGamePanel.Properties)) * 31 + PcGamePanel.Shape(PcGamePanel.Info);
                     if (tab == Tab.Settings)
@@ -1102,6 +1113,17 @@ namespace GravitasToolkit.Features.PcHud
                         BorrowSettings();
                     }
                     break;
+                case Tab.Overview when PcSite.Serves(target):
+                    PcSite.Draw(page, target, DrawOther);
+                    break;
+                case Tab.Overview when PcMatter.Serves(target):
+                    PcMatter.Draw(page, target);
+                    DrawOther();
+                    break;
+                case Tab.Overview when plain:
+                    DrawProperties();
+                    DrawInfo();
+                    break;
                 case Tab.Overview:
                     bool all = IsPerson || DrawSettings();
                     PcGamePanel.DrawVitals(page, target);
@@ -1157,24 +1179,29 @@ namespace GravitasToolkit.Features.PcHud
                     PcDetails.Draw(page, target, Redraw, null, DrawOther);
                     break;
                 case Tab.Details when PcSite.Serves(target):
-                    PcSite.Draw(page, target, DrawOther);
+                    if (!plain)
+                    {
+                        PcSite.Draw(page, target, DrawOther);
+                    }
+                    PcSite.DrawAbout(page);
                     break;
                 case Tab.Details when PcMatter.Serves(target):
-                    PcMatter.Draw(page, target);
-                    DrawOther();
+                    if (!plain)
+                    {
+                        PcMatter.Draw(page, target);
+                        DrawOther();
+                    }
+                    PcMatter.DrawAbout(page, target);
                     break;
                 case Tab.Details:
-                    foreach (CollapsibleDetailContentPanel section in PcGamePanel.Sections(PcGamePanel.Properties))
+                    if (!plain)
                     {
-                        PcGamePanel.Draw(page, section);
+                        DrawProperties();
                     }
-                    if (PcCritter.Serves(target))
+                    CollapsibleDetailContentPanel about = PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info).infoPanel;
+                    if (about.gameObject.activeSelf)
                     {
-                        CollapsibleDetailContentPanel about = PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info).infoPanel;
-                        if (about.gameObject.activeSelf)
-                        {
-                            PcGamePanel.Draw(page, about);
-                        }
+                        PcGamePanel.Draw(page, about);
                     }
                     if (!tabs.Contains(Tab.Overview) || PcVent.Serves(target) || PcAssign.OnItem(target))
                     {
@@ -1193,8 +1220,16 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
+        private void DrawProperties()
+        {
+            foreach (CollapsibleDetailContentPanel section in PcGamePanel.Sections(PcGamePanel.Properties))
+            {
+                PcGamePanel.Draw(page, section);
+            }
+        }
+
         /// <summary>
-        /// The game's Status panel without what the card shows elsewhere: vitals (meters), a Duplicant's description (About),
+        /// The game's Status panel without what the card shows elsewhere: vitals (meters), the description (Details, or About),
         /// the states in our own list, without the problems. A Duplicant's many states go last.
         /// </summary>
         private void DrawInfo()
@@ -1210,7 +1245,7 @@ namespace GravitasToolkit.Features.PcHud
                         DrawStates();
                     }
                 }
-                else if (section != info.vitalsPanel && !(person && section == info.infoPanel))
+                else if (section != info.vitalsPanel && section != info.infoPanel)
                 {
                     PcGamePanel.Draw(page, section);
                 }

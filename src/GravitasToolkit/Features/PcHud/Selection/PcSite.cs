@@ -80,7 +80,6 @@ namespace GravitasToolkit.Features.PcHud
                 Material(page, site, need.Tag, need.Amount);
             }
             Facts(page, site);
-            About(page);
             others();
         }
 
@@ -147,7 +146,8 @@ namespace GravitasToolkit.Features.PcHud
             }
         }
 
-        private static void About(PcPage page)
+        /// <summary>The game's text about the building.</summary>
+        public static void DrawAbout(PcPage page)
         {
             SimpleInfoScreen info = PcGamePanel.Panel<SimpleInfoScreen>(PcGamePanel.Info);
             string[] about = info.infoPanel.gameObject.activeSelf
