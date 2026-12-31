@@ -2,6 +2,28 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.52.0 - 2026-12-31
+
+### New
+- PC interface: click the morale in the Skills window or on a Duplicant's card to see everything that gives it and what needs it. <!-- PcHud -->
+- Rad pills when needed: Duplicants can wait to take a rad pill until they have absorbed enough rads, instead of one every cycle. <!-- RadPills -->
+- Triage Cots: the Severity Requirement sends hurt Duplicants there by themselves, and you can assign anyone else who is hurt. The list shows everyone's health. <!-- TriageCots -->
+
+### Changed
+- PC interface: in the list of who uses a bed or wears a suit, Duplicants who already have another one are greyed and come after the others. <!-- PcHud -->
+- PC interface: the description of a material, item, plant or building site moved from the first page of its card to the Details tab. <!-- PcHud -->
+- Consumables, Medicine: a line for each medicine with when it is taken. <!-- PcHud -->
+- PC interface: the Skills window lists new skill points, unspent ones and Duplicants with none apart; only new points are yellow. <!-- PcHud -->
+
+### Fixed
+- PC interface: the Sweep tool's list of items shows again. <!-- PcHud -->
+- PC interface: a Remote Controller's card lists the docks on other asteroids. <!-- PcHud -->
+- PC interface: with a single asteroid, a mark beside its name shows its warnings. <!-- PcHud -->
+- PC interface: a Duplicant's About tab shows their immune system. <!-- PcHud -->
+- PC interface: a Gravitas Drillcone shows its methane. <!-- PcHud -->
+- PC interface: High contrast and Gravitas themes: text that was hard to read on buttons and in the overlays' lists. <!-- PcHud -->
+- PC interface: in the Database, a molt's "when happy" is no longer written over its name. <!-- PcHud -->
+
 ## v0.51.0 - 2026-12-30
 
 ### New
