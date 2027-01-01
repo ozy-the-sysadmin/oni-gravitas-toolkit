@@ -917,7 +917,7 @@ namespace GravitasToolkit.Features.PcHud
                         DrawCounted(page, one, one.ingredients[counted]);
                     }
                     DrawUnseen(page, category.Recipes.Where(one => !Found(one.ingredients[counted].material) && fab.GetRecipeQueueCount(one) == 0)
-                        .Select(one => UiText.Plain(one.ingredients[counted].material.ProperName())).ToList(), false);
+                        .Select(one => UiText.Plain(one.ingredients[counted].material.ProperName())).ToList());
                     continue;
                 }
                 DrawIngredient(page, line, category, recipe, i, choose, redraw);
@@ -965,7 +965,7 @@ namespace GravitasToolkit.Features.PcHud
             page.Space(22f);
         }
 
-        /// <summary>One material, or a choice of those that do; the ones never seen are counted, not named, as in the game's list.</summary>
+        /// <summary>One material, or a choice of those that do; the ones never seen are counted.</summary>
         private static void DrawIngredient(PcPage page, Line line, Category category, ComplexRecipe recipe, int place, Action<ComplexRecipe> choose, System.Action redraw)
         {
             List<ComplexRecipe.RecipeElement> choices = category.Recipes.Select(one => one.ingredients[place]).GroupBy(part => part.material).Select(group => group.First()).ToList();
@@ -994,7 +994,29 @@ namespace GravitasToolkit.Features.PcHud
                 Part(page, picture?.first, picture?.second ?? Color.white, UiText.Plain(material.ProperName()), amount, () => Stock(material) < need ? T.Att : T.T2,
                     choice ? recipe.ingredients[place].material == material ? 1 : 0 : -1, click);
             }
-            DrawUnseen(page, unknown, found.Count == 0);
+            if (found.Count > 0)
+            {
+                DrawUnseen(page, unknown);
+            }
+            else
+            {
+                DrawMissing(page, choices[0], unknown);
+            }
+        }
+
+        /// <summary>The line of an ingredient never seen: its name (or those that would do) and how much it takes, its picture dimmed.</summary>
+        private static void DrawMissing(PcPage page, ComplexRecipe.RecipeElement part, List<string> names)
+        {
+            string name = names.Count == 1 ? names[0]
+                : names.Count == 2 ? string.Format(PcSelectionText.EitherOf, names[0], names[1])
+                : string.Format(PcSelectionText.OneOrOthers, names[0], names.Count - 1);
+            string amount = string.Format(PcSelectionText.Subtitle, Amount(part.material, part.amount), PcSelectionText.Unseen);
+            Tuple<Sprite, Color> picture = Def.GetUISprite(part.material);
+            RectTransform row = Part(page, picture?.first, PcTheme.A(picture?.second ?? Color.white, 0.4f), name, () => amount, () => T.Att, -1, null);
+            if (names.Count > 1)
+            {
+                TipUnseen(row, names);
+            }
         }
 
         /// <summary>A material with its own count: how much there is under its name, forever, and − n +.</summary>
@@ -1049,15 +1071,16 @@ namespace GravitasToolkit.Features.PcHud
             page.Space(h);
         }
 
-        private static void DrawUnseen(PcPage page, List<string> unknown, bool all)
+        private static void DrawUnseen(PcPage page, List<string> unknown)
         {
             if (unknown.Count > 0)
             {
-                string text = all ? (string)UI.UISIDESCREENS.FABRICATORSIDESCREEN.NO_DISCOVERED_INGREDIENTS : string.Format(PcSelectionText.NotDiscovered, unknown.Count);
-                RectTransform row = Part(page, null, Color.white, text, null, null, -1, null);
-                PcKit.Tip(row.gameObject, string.Format(UI.UISIDESCREENS.FABRICATORSIDESCREEN.UNDISCOVERED_INGREDIENTS_IN_CATEGORY, "    • " + string.Join("\n    • ", unknown)));
+                TipUnseen(Part(page, null, Color.white, string.Format(PcSelectionText.OtherChoicesUnseen, unknown.Count), null, null, -1, null), unknown);
             }
         }
+
+        private static void TipUnseen(RectTransform row, List<string> unknown) =>
+            PcKit.Tip(row.gameObject, string.Format(UI.UISIDESCREENS.FABRICATORSIDESCREEN.UNDISCOVERED_INGREDIENTS_IN_CATEGORY, "    • " + string.Join("\n    • ", unknown)));
 
         /// <summary>A line of an open recipe; <paramref name="picked"/> 0 or 1 for one of several to choose from.</summary>
         private static RectTransform Part(PcPage page, Sprite icon, Color tint, string name, Func<string> value, Func<Color> colour, int picked, System.Action click)

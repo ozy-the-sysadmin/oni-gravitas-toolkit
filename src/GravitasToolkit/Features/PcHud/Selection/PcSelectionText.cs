@@ -107,6 +107,10 @@ namespace GravitasToolkit.Features.PcHud
         public static LocString FindRecipe = "Find a recipe";
         public static LocString NoRecipeFound = "No recipe with that name.";
         public static LocString NotDiscovered = "{0} not discovered yet";
+        public static LocString Unseen = "not discovered yet";
+        public static LocString OtherChoicesUnseen = "Other choices not discovered yet: {0}";
+        public static LocString EitherOf = "{0} or {1}";
+        public static LocString OneOrOthers = "{0} or {1} others";
         public static LocString Choices = "{0} choices";
         public static LocString NoneInStock = "none in stock";
         public static LocString None = "none";
