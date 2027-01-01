@@ -2,6 +2,11 @@
 
 What each Workshop release brought. Written by the release script from the notes in changes\.
 
+## v0.52.1 - 2026-12-31
+
+### Changed
+- The PC interface names the ingredients of a recipe you have not discovered yet, instead of "No ingredients discovered". <!-- PcHud -->
+
 ## v0.52.0 - 2026-12-31
 
 ### New
